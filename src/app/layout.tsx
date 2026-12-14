@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Nunito } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { RouteTransition } from "@/components/layout/route-transition";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <SiteFooter />
+            <RouteTransition />
             <Toaster />
           </TooltipProvider>
         </ThemeProvider>

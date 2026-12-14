@@ -282,3 +282,54 @@ p {
     animation: none;
   }
 }
+
+/* Page transition: a panda bouncing while the next page arrives. */
+@keyframes bp-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.08, 0.92);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
+  }
+  12% {
+    transform: translateY(-4%) scale(0.96, 1.04);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    transform: translateY(-42%) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+}
+@keyframes bp-bounce-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleX(0.55);
+    opacity: 0.12;
+  }
+}
+.bp-bounce {
+  transform-origin: 50% 100%;
+  animation: bp-bounce 0.62s infinite;
+}
+.bp-bounce-shadow {
+  animation: bp-bounce-shadow 0.62s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes bp-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.bp-pop-in {
+  animation: bp-pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-bounce,
+  .bp-bounce-shadow,
+  .bp-pop-in {
+    animation: none;
+  }
+}

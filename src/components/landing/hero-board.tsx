@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { PandaHead } from "@/components/brand/panda";
 
 /** A finished game, drawn move by move: X takes the centre, forks and wins down the left column. */
 const MOVES: { cell: number; mark: "x" | "o" }[] = [
@@ -18,33 +19,10 @@ const END = START + MOVES.length * STEP;
 const cellOrigin = (i: number) => ({ x: 6 + (i % 3) * 100, y: 6 + Math.floor(i / 3) * 100 });
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-function Panda() {
-  const ink = "fill-[oklch(0.21_0.012_265)]";
-  return (
-    <svg viewBox="0 0 200 112" className="bp-peek relative mx-auto -mb-5 w-44 sm:w-52" style={delay(150)} aria-hidden="true">
-      <g className="stroke-[oklch(1_0_0/0)] dark:stroke-[oklch(1_0_0/0.25)]" strokeWidth={2}>
-        <circle cx="52" cy="34" r="22" className={ink} />
-        <circle cx="148" cy="34" r="22" className={ink} />
-      </g>
-      <ellipse cx="100" cy="74" rx="66" ry="56" className="fill-[oklch(0.99_0.004_85)] stroke-[oklch(0.21_0.012_265/0.12)]" strokeWidth={2} />
-      <ellipse cx="74" cy="70" rx="15" ry="19" transform="rotate(-28 74 70)" className={ink} />
-      <ellipse cx="126" cy="70" rx="15" ry="19" transform="rotate(28 126 70)" className={ink} />
-      <circle cx="77" cy="67" r="6" className="fill-[oklch(0.99_0.004_85)]" />
-      <circle cx="123" cy="67" r="6" className="fill-[oklch(0.99_0.004_85)]" />
-      <circle cx="78.5" cy="68" r="3" className={ink} />
-      <circle cx="121.5" cy="68" r="3" className={ink} />
-      <ellipse cx="62" cy="92" rx="9" ry="5.5" className="fill-player-2/35" />
-      <ellipse cx="138" cy="92" rx="9" ry="5.5" className="fill-player-2/35" />
-      <ellipse cx="100" cy="88" rx="8" ry="5.5" className={ink} />
-      <path d="M92 98q8 7 16 0" fill="none" strokeWidth={3} strokeLinecap="round" className="stroke-[oklch(0.21_0.012_265)]" />
-    </svg>
-  );
-}
-
 export function HeroBoard() {
   return (
     <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-sm">
-      <Panda />
+      <PandaHead crop className="bp-peek relative mx-auto -mb-5 w-44 sm:w-52" style={delay(150)} />
       <div className="relative rounded-[2rem] border border-border bg-card p-4 shadow-clay-lift sm:p-5">
         {/* paws over the top edge */}
         <div aria-hidden="true" className="bp-peek absolute -top-3 left-1/2 flex -translate-x-1/2 gap-16" style={delay(150)}>

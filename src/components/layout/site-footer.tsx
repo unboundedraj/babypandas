@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { Heart } from "lucide-react";
-import { navLinks, site } from "@/lib/site";
-import { Wordmark } from "./wordmark";
+import { ArrowRight, ArrowUp, Heart } from "lucide-react";
+import { PandaHead } from "@/components/brand/panda";
+import { buttonVariants } from "@/components/ui/button";
+import { catalogEntries } from "@/games/catalog";
+import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 /** GitHub's mark, used only to link to a GitHub profile. */
 function GitHubMark({ className }: { className?: string }) {
@@ -17,51 +20,166 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function SiteFooter() {
+const linkClass =
+  "inline-flex min-h-11 items-center gap-2 rounded-md text-[0.95rem] font-semibold text-foreground/80 transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-9";
+
+function CallToAction() {
   return (
-    <footer className="mt-auto border-t border-border/60">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-sm space-y-3">
-          <Wordmark />
-          <p className="text-sm text-muted-foreground">
-            Your online free gaming hangout zone. Games for 2 to 4 players; names and settings stay on this device.
-          </p>
-        </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-bold">
-            {navLinks.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="inline-flex min-h-11 items-center rounded-md text-muted-foreground underline-offset-4 transition-colors duration-150 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-1.5 border-t border-border/60 px-4 py-6 text-center text-xs text-muted-foreground sm:px-6">
-        <p className="inline-flex items-center gap-1.5">
-          Created with love
-          <Heart className="size-3.5 fill-highlight text-highlight" aria-hidden="true" />
-          by
-          <a
-            href="https://github.com/unboundedraj"
-            target="_blank"
-            rel="noopener noreferrer"
-            translate="no"
-            className="inline-flex min-h-11 items-center gap-1 rounded-md font-bold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+    <div className="relative overflow-hidden rounded-[2rem] bg-foreground px-6 py-10 text-background shadow-clay-lift sm:px-12 sm:py-14">
+      <div className="relative z-10 max-w-lg space-y-4">
+        <h2 className="font-heading text-3xl leading-tight font-black tracking-tight sm:text-4xl">
+          Pick a game and play in under a minute
+        </h2>
+        <p className="text-background/70 sm:text-lg">Free, in your browser, on any phone or laptop. Sign-up stays optional.</p>
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+          <Link href="/games" className={cn(buttonVariants({ size: "lg" }), "group/arrow")}>
+            Play Now
+            <ArrowRight className="transition-transform duration-150 group-hover/arrow:translate-x-[3px]" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/#how-it-works"
+            className={cn(
+              buttonVariants({ size: "lg", variant: "outline" }),
+              "border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background dark:border-background/25 dark:bg-transparent dark:hover:bg-background/10",
+            )}
           >
-            <GitHubMark className="size-3.5" />
-            unboundedraj
-            <span className="sr-only">on GitHub (opens in a new tab)</span>
-          </a>
-        </p>
-        <p>
-          © <CopyrightYear /> <span translate="no">{site.name}</span>
-        </p>
+            See How It Works
+          </Link>
+        </div>
+      </div>
+      <PandaHead crop className="pointer-events-none absolute -bottom-3 hidden w-56 rotate-[-8deg] sm:right-6 sm:block md:right-10 md:w-64" />
+    </div>
+  );
+}
+
+function GiantWordmark() {
+  const letters = "babypandas".split("");
+  return (
+    <div aria-hidden="true" className="group/mark select-none" translate="no">
+      {/* The word is about 5.38em wide: size it to fill the content width, scrollbar included. */}
+      <div
+        className="relative inline-flex pt-[0.22em] pb-[0.14em] font-heading leading-[0.8] font-black tracking-[-0.045em]"
+        style={{ fontSize: "calc((min(100vw, 73rem) - 4rem) / 5.4)" }}
+      >
+        <span className="absolute top-0 left-[0.02em] size-[0.3em] rounded-full bg-foreground transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-hover/mark:-translate-y-[0.05em] motion-reduce:transition-none" />
+        <span className="absolute top-0 left-[1.66em] size-[0.3em] rounded-full bg-foreground transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-hover/mark:-translate-y-[0.05em] motion-reduce:transition-none" />
+        {letters.map((letter, i) => (
+          <span
+            key={i}
+            className={cn(
+              "inline-block transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-hover/mark:-translate-y-[0.07em] motion-reduce:transition-none motion-reduce:group-hover/mark:translate-y-0",
+              i >= 4 && "text-primary",
+            )}
+            style={{ transitionDelay: `${i * 35}ms` }}
+          >
+            {letter}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SiteFooter() {
+  const games = catalogEntries();
+  const explore = [
+    { href: "/games", label: "All games" },
+    { href: "/#featured", label: "Featured games" },
+    { href: "/#how-it-works", label: "How it works" },
+    { href: "/#ways-to-play", label: "Ways to play" },
+  ];
+
+  return (
+    <footer className="mt-auto pt-8 sm:pt-12">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <CallToAction />
+      </div>
+
+      <div className="mt-16 border-t border-border/60 sm:mt-24">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr] lg:pt-12">
+          <div className="max-w-sm space-y-3">
+            <p className="font-heading text-2xl leading-snug font-extrabold sm:text-3xl">Your online free gaming hangout zone</p>
+            <p className="text-sm text-muted-foreground">
+              Games for 2 to 4 players. Play as a guest, or sign in later to keep your stats.
+            </p>
+          </div>
+
+          <nav aria-labelledby="footer-games" className="space-y-3">
+            <p id="footer-games" className="text-sm font-bold text-muted-foreground">
+              Games
+            </p>
+            <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-1">
+              {games.map(({ meta, status }) => (
+                <li key={meta.slug}>
+                  {status === "available" ? (
+                    <Link href={`/games/${meta.slug}`} className={linkClass}>
+                      {meta.name}
+                    </Link>
+                  ) : (
+                    <span className={cn(linkClass, "cursor-default text-muted-foreground hover:text-muted-foreground")}>
+                      {meta.name}
+                      <span className="rounded-full bg-highlight-soft px-1.5 py-0.5 whitespace-nowrap text-[0.65rem] font-bold text-highlight-soft-foreground">
+                        Soon
+                      </span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-labelledby="footer-explore" className="space-y-3">
+            <p id="footer-explore" className="text-sm font-bold text-muted-foreground">
+              Explore
+            </p>
+            <ul className="grid grid-cols-2 gap-x-6 lg:grid-cols-1">
+              {explore.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className={linkClass}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="mx-auto w-full max-w-6xl overflow-hidden px-4 pt-12 pb-4 sm:px-6 sm:pt-16">
+          <GiantWordmark />
+        </div>
+
+        <div className="border-t border-border/60">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-2 px-4 py-4 text-xs text-muted-foreground sm:grid-cols-3 sm:px-6">
+            <p className="order-2 text-center sm:order-1 sm:text-left">
+              © <CopyrightYear /> <span translate="no">{site.name}</span>
+            </p>
+            <p className="order-1 inline-flex items-center justify-center gap-1.5 sm:order-2">
+              Created with love
+              <Heart className="size-3.5 fill-highlight text-highlight" aria-hidden="true" />
+              by
+              <a
+                href="https://github.com/unboundedraj"
+                target="_blank"
+                rel="noopener noreferrer"
+                translate="no"
+                className="inline-flex min-h-11 items-center gap-1 rounded-md font-bold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <GitHubMark className="size-3.5" />
+                unboundedraj
+                <span className="sr-only">on GitHub (opens in a new tab)</span>
+              </a>
+            </p>
+            <p className="order-3 text-center sm:text-right">
+              <a
+                href="#main"
+                className="inline-flex min-h-11 items-center gap-1 rounded-md font-bold outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                Back to top
+                <ArrowUp className="size-3.5" aria-hidden="true" />
+              </a>
+            </p>
+          </div>
+        </div>
       </div>
     </footer>
   );
