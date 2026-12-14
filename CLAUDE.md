@@ -69,6 +69,11 @@ Games are plug-ins:
 - `src/games/catalog.ts` merges registered games (`status: "available"`) with `src/games/planned/` (`"coming-soon"` cards with thumbnails). Landing and `/games` read **only** the catalog. When a game ships: add it to the registry, remove it from `planned/` (Tic-Tac-Toe's meta and thumbnail already live in `src/games/tic-tac-toe/`).
 - A game may export a `Thumbnail` (SVG using theme tokens such as `stroke-player-1`; Tailwind class names must be literal, never built from strings).
 - Display labels (modes, categories, player counts) live in `src/games/labels.ts`.
+- `GameDefinition` also has `rules: string[]` (shown on `/games/[slug]`) and an optional `seatLabel(state, seat)` (e.g. "X"/"O" on the scoreboard). `setup(players, { firstSeat })`: the controller rotates `firstSeat` on every rematch.
+- Player colours: `src/games/colors.ts` (`player-1..4`, literal class maps, confetti hex values). `Player.color` holds the token name.
+- Setup → play: `SetupForm` (`src/components/game/setup-form.tsx`, generic and driven by `meta`) builds `/play/<slug>?mode=…&name=…&color=…&level=…` via `playHref`; `parsePlaySetup` (`src/games/setup.ts`) reads it, never throws, and defaults anything invalid. In bot mode seat 0 is the human.
+- **Game controller:** `useGameController(game, setup)` (`src/hooks/use-game-controller.ts`) is the only place moves are applied. It handles bot turns (420–820ms pause), the running score, rematch rotation, sounds, confetti (only when a human wins; `disableForReducedMotion`) and saving each finished game via `useRecordGame`. `PlayScreen` (`src/components/game/play-screen.tsx`) renders the scoreboard, a live status line, `game.Board` and the result panel for any game.
+- Boards get `BoardProps` (`state`, `players`, `onMove`); they allow input only when the current player is not a bot, use real `<button>`s with labels, and support arrow keys.
 
 ### Accounts and stats
 - **Better Auth** (MIT, `better-auth`) in `src/lib/auth.ts`: MongoDB adapter (`better-auth/adapters/mongodb`), email and password (min 6 chars, scrypt hashing built in, no email verification), Google (only when `GOOGLE_CLIENT_ID`/`SECRET` are set), the `username` plugin (3–20 chars, rules in `src/lib/username.ts`), and `nextCookies()` last. Telemetry off.
@@ -99,6 +104,6 @@ Folders: `src/games/`, `src/components/{ui,layout,landing,game}/`, `src/lib/`, `
 ## Roadmap
 1. Setup (done)
 2. Landing page (done): header (wordmark, Games, How it works, theme + mute toggles), hero (*Play now* → `/games`, *Join a room* disabled "coming soon", subtle animated visual), featured games from the registry plus "coming soon" placeholder cards (Four-in-a-Row, Dots & Boxes, Ludo, Snakes & Ladders), how it works, ways to play, footer, metadata/OG/favicon.
-3. Tic-Tac-Toe (next): engine and tests, board, setup form, bot (Easy random, Medium mixed, Hard minimax), move sounds, winning-line highlight, confetti, rematch, running score.
-4. Online rooms layer. Favourite: PartyKit on Cloudflare's free tier; fallback: Upstash Redis (free) with TTL plus a free push service or polling. Check current free limits before deciding.
+3. Tic-Tac-Toe (done): engine and tests, board, setup form, bot (Easy random, Medium mixed, Hard minimax), move sounds, winning-line highlight, confetti, rematch, running score.
+4. Online rooms layer (next). Favourite: PartyKit on Cloudflare's free tier; fallback: Upstash Redis (free) with TTL plus a free push service or polling. Check current free limits before deciding.
 5. Then one game at a time. Optional accounts and stats are built (Better Auth + MongoDB Atlas M0); leaderboards can come later.

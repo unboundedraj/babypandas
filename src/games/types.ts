@@ -36,8 +36,14 @@ export type GameResult =
   | { status: "win"; winners: PlayerId[] }
   | { status: "draw" };
 
+/** Options every engine understands; games may accept more. */
+export interface SetupOptions {
+  /** Seat that moves first (the controller rotates it each rematch). */
+  firstSeat?: number;
+}
+
 export interface GameEngine<S, M> {
-  setup(players: Player[], options?: unknown): S;
+  setup(players: Player[], options?: SetupOptions): S;
   currentPlayer(state: S): PlayerId | null;
   isValidMove(state: S, move: M, by: PlayerId): boolean;
   /** Pure: no side effects, never mutates `state`. */
@@ -59,10 +65,14 @@ export type GameThumbnail = ComponentType<{ className?: string }>;
 
 export interface GameDefinition<S, M> {
   meta: GameMeta;
+  /** How to play, one short sentence per item. */
+  rules: string[];
   engine: GameEngine<S, M>;
   Board: ComponentType<BoardProps<S, M>>;
   Thumbnail?: GameThumbnail;
   bot?: (state: S, me: PlayerId, level: BotLevel) => M;
+  /** Short mark for a seat in this state, e.g. "X" / "O", shown on the scoreboard. */
+  seatLabel?: (state: S, seat: number) => string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

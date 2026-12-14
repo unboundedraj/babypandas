@@ -3,8 +3,6 @@
  * When a game is built, add it to the registry and remove it from this list.
  */
 import type { GameMeta, GameThumbnail } from "../types";
-import { meta as ticTacToe } from "../tic-tac-toe/meta";
-import { TicTacToeThumbnail } from "../tic-tac-toe/thumbnail";
 import {
   DotsAndBoxesThumbnail,
   FourInARowThumbnail,
@@ -18,7 +16,6 @@ export interface PlannedGame {
 }
 
 export const plannedGames: PlannedGame[] = [
-  { meta: ticTacToe, Thumbnail: TicTacToeThumbnail },
   {
     meta: {
       slug: "four-in-a-row",
