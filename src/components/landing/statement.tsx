@@ -43,7 +43,7 @@ export function Statement() {
 
   if (reduce) {
     return (
-      <section aria-labelledby="statement" className="bg-foreground px-4 py-24 text-center text-background">
+      <section ref={ref} aria-labelledby="statement" className="bg-foreground px-4 py-24 text-center text-background">
         <h2 id="statement" className="bp-display text-[clamp(2.6rem,8vw,7.5rem)]">
           {LINES.map((l) => (
             <span key={l.text} className={cn("block", "accent" in l && "text-primary dark:text-[oklch(0.53_0.2_260)]")}>

@@ -23,12 +23,17 @@ function PlayFallback() {
   );
 }
 
-export default async function PlayPage({ params }: PageProps<"/play/[slug]">) {
+async function PlayGame({ params }: { params: PageProps<"/play/[slug]">["params"] }) {
   const { slug } = await params;
   if (!getGame(slug)) notFound();
+  return <PlayScreen slug={slug} />;
+}
+
+export default function PlayPage({ params }: PageProps<"/play/[slug]">) {
+  // The params read (and the search params PlayScreen reads) sit inside Suspense.
   return (
     <Suspense fallback={<PlayFallback />}>
-      <PlayScreen slug={slug} />
+      <PlayGame params={params} />
     </Suspense>
   );
 }

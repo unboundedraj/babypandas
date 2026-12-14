@@ -2,17 +2,17 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PandaHead } from "@/components/brand/panda";
+import { PandaFigure } from "@/components/brand/panda-figure";
 
-/** Shortest time the panda stays, so a fast page change doesn't flicker. */
-const MIN_MS = 700;
+/** Shortest time the pandas stay: long enough for one whole high five. */
+const MIN_MS = 1150;
 /** Give up if a navigation never finishes (e.g. it failed). */
 const MAX_MS = 5000;
 
 /**
- * Shows a small bouncing panda whenever the visitor moves to another page:
- * from the click until the new page is in, and at least MIN_MS.
- * With reduced motion the panda still appears, but stands still (CSS).
+ * Shows a blue and a pink panda giving each other a high five whenever the
+ * visitor moves to another page: from the click until the new page is in,
+ * and at least MIN_MS. With reduced motion they hold the high-five pose (CSS).
  * Purely decorative: never blocks input, hidden from assistive tech.
  */
 export function RouteTransition() {
@@ -83,9 +83,25 @@ export function RouteTransition() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center">
-      <div className="bp-pop-in flex flex-col items-center rounded-[2rem] border border-border bg-card/90 px-6 pt-6 pb-4 shadow-clay-lift backdrop-blur-md">
-        <PandaHead className="bp-bounce w-16" />
-        <span className="bp-bounce-shadow mt-1 h-2 w-11 rounded-full bg-foreground" />
+      <div className="bp-pop-in rounded-[2rem] border border-border bg-card/90 px-6 pt-5 pb-3 shadow-clay-lift backdrop-blur-md">
+        <div className="bp-hf relative h-[77px] w-[108px]">
+          <div className="bp-hf-left absolute top-0 left-0 w-16">
+            <PandaFigure scarf="player-1" />
+            <span className="bp-hf-arm dark:shadow-[0_0_0_1px_rgb(255_255_255/0.45)]" />
+          </div>
+          <div className="bp-hf-right absolute top-0 left-[44px] w-16">
+            <div className="relative -scale-x-100">
+              <PandaFigure scarf="player-2" />
+              <span className="bp-hf-arm dark:shadow-[0_0_0_1px_rgb(255_255_255/0.45)]" />
+            </div>
+          </div>
+          <svg viewBox="0 0 40 40" className="bp-hf-burst absolute -top-[9px] left-[40px] size-7" aria-hidden="true">
+            <g stroke="#f0a23b" strokeWidth={3} strokeLinecap="round">
+              <path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M32 8l-5 5M13 27l-5 5" />
+            </g>
+            <circle cx="20" cy="20" r="4" fill="#e0468f" />
+          </svg>
+        </div>
       </div>
     </div>
   );

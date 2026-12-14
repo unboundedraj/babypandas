@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Geist_Mono, Instrument_Serif, Nunito, Silkscreen } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { AuthStatusProvider } from "@/components/account/auth-status-provider";
@@ -71,10 +72,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${nunito.variable} ${instrumentSerif.variable} ${silkscreen.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
-      </head>
       <body className="flex min-h-full flex-col">
+        <Script id="bp-motion" strategy="beforeInteractive">
+          {motionBootScript}
+        </Script>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

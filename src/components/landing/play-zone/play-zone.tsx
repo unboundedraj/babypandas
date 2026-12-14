@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
-import { PandaFigure, type ScarfColor } from "./panda-figure";
+import { PandaFigure, type ScarfColor } from "@/components/brand/panda-figure";
 
 type State = "walk" | "idle" | "wave" | "jump";
 

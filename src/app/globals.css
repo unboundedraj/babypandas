@@ -412,3 +412,57 @@ html[data-reduce-motion] :is(.bp-panda-svg *, .bp-roamer-hop, .bp-roamer-heart, 
 html[data-reduce-motion] .bp-z {
   opacity: 0.6;
 }
+
+/* Page transition: a blue and a pink panda high-five while the next page loads. */
+.bp-hf {
+  --hf: 1.15s;
+}
+/* The figure's own front arm is replaced by a raised arm drawn in front of the head. */
+.bp-hf .bp-arm-front {
+  visibility: hidden;
+}
+.bp-hf-arm {
+  position: absolute;
+  left: 42.5px;
+  top: 15px;
+  width: 7px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #20222a;
+  transform-origin: 50% calc(100% - 3px);
+  rotate: 172deg;
+  animation: bp-hf-arm var(--hf) ease-in-out infinite;
+}
+.bp-hf-left { animation: bp-hf-left var(--hf) ease-in-out infinite; }
+.bp-hf-right { animation: bp-hf-right var(--hf) ease-in-out infinite; }
+.bp-hf-burst { animation: bp-hf-burst var(--hf) ease-out infinite; opacity: 0; }
+@keyframes bp-hf-left {
+  0%, 100% { translate: -11px 0; }
+  38%, 58% { translate: 0 0; }
+  46% { translate: 0 -4px; }
+}
+@keyframes bp-hf-right {
+  0%, 100% { translate: 11px 0; }
+  38%, 58% { translate: 0 0; }
+  46% { translate: 0 -4px; }
+}
+/* 172° hangs down; 14° is up and toward the partner. Arms stay down while the
+   pandas walk in, then snap up just before contact and drop after the slap. */
+@keyframes bp-hf-arm {
+  0%, 20%, 92%, 100% { rotate: 172deg; animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  36%, 64% { rotate: 14deg; animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4); }
+}
+@keyframes bp-hf-burst {
+  0%, 38% { opacity: 0; scale: 0.3; }
+  46% { opacity: 1; scale: 1.1; }
+  66%, 100% { opacity: 0; scale: 1.45; }
+}
+html[data-reduce-motion] .bp-hf * {
+  animation: none !important;
+}
+html[data-reduce-motion] .bp-hf-arm {
+  rotate: 14deg;
+}
+html[data-reduce-motion] .bp-hf-burst {
+  opacity: 1;
+}

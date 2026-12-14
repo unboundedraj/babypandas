@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeft, Clock, Users } from "lucide-react";
 import { ModeIcon } from "@/components/game/mode-icon";
 import { SetupForm } from "@/components/game/setup-form";
@@ -21,7 +22,31 @@ export async function generateMetadata({ params }: PageProps<"/games/[slug]">): 
   return { title: entry.meta.name, description: `${entry.meta.tagline} ${entry.meta.description}` };
 }
 
-export default async function GamePage({ params }: PageProps<"/games/[slug]">) {
+function GamePageFallback() {
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14" aria-busy="true">
+      <div className="mb-6 h-11 w-32 rounded-full bg-muted/60" />
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-x-10">
+        <div className="space-y-6">
+          <div className="h-28 rounded-3xl bg-muted/60" />
+          <div className="h-64 rounded-3xl bg-muted/60" />
+        </div>
+        <div className="h-[30rem] rounded-[2rem] bg-muted/60" />
+      </div>
+    </div>
+  );
+}
+
+export default function GamePage({ params }: PageProps<"/games/[slug]">) {
+  // The params read sits inside Suspense so navigation to this page stays instant.
+  return (
+    <Suspense fallback={<GamePageFallback />}>
+      <GameDetails params={params} />
+    </Suspense>
+  );
+}
+
+async function GameDetails({ params }: { params: PageProps<"/games/[slug]">["params"] }) {
   const { slug } = await params;
   const entry = catalogEntries().find((e) => e.meta.slug === slug);
   if (!entry) notFound();
