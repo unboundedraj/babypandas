@@ -112,9 +112,18 @@ export function PuzzleBoard({ state, urls, source, ghost, peek, disabled, onDrop
   const suppressClickUntil = useRef(0);
   const zTop = useRef(10);
   const stateRef = useRef(state);
+  const pendingRef = useRef(pending);
   useEffect(() => {
     stateRef.current = state;
-  }, [state]);
+    pendingRef.current = pending;
+  }, [state, pending]);
+
+  // Where piece i is shown now: a drop still waiting for the server counts.
+  const shownPos = useCallback((i: number): Point => {
+    const s = stateRef.current;
+    const p = pendingRef.current;
+    return p && p.base === s && p.i === i ? p.to : s.pos[i];
+  }, []);
 
   const { w, h } = cellSize(state);
   const t = tabSize(state);
@@ -135,7 +144,9 @@ export function PuzzleBoard({ state, urls, source, ghost, peek, disabled, onDrop
 
   const finishDrop = useCallback(
     (i: number, to: Point) => {
-      setPending({ base: stateRef.current, i, to });
+      const next = { base: stateRef.current, i, to };
+      pendingRef.current = next;
+      setPending(next);
       onDrop(i, to);
     },
     [onDrop],
@@ -147,10 +158,10 @@ export function PuzzleBoard({ state, urls, source, ghost, peek, disabled, onDrop
     (i: number, e: React.PointerEvent<HTMLButtonElement>) => {
       if (blocked(i) || e.button > 0) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      dragRef.current = { i, pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, origin: stateRef.current.pos[i], moved: false };
+      dragRef.current = { i, pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, origin: shownPos(i), moved: false };
       bringToFront(i);
     },
-    [blocked, bringToFront],
+    [blocked, bringToFront, shownPos],
   );
 
   const onPointerMove = useCallback(
@@ -200,8 +211,7 @@ export function PuzzleBoard({ state, urls, source, ghost, peek, disabled, onDrop
   const onPieceKey = useCallback(
     (i: number, e: React.KeyboardEvent<HTMLButtonElement>) => {
       if (blocked(i)) return;
-      const s = stateRef.current;
-      const { w: cw, h: ch } = cellSize(s);
+      const { w: cw, h: ch } = cellSize(stateRef.current);
       const step = e.shiftKey ? null : 6;
       const delta: Record<string, Point> = {
         ArrowLeft: { x: -(step ?? cw), y: 0 },
@@ -213,10 +223,10 @@ export function PuzzleBoard({ state, urls, source, ghost, peek, disabled, onDrop
       if (!d) return;
       e.preventDefault();
       bringToFront(i);
-      const from = pending && pending.base === s && pending.i === i ? pending.to : s.pos[i];
+      const from = shownPos(i);
       finishDrop(i, { x: from.x + d.x, y: from.y + d.y });
     },
-    [blocked, bringToFront, finishDrop, pending],
+    [blocked, bringToFront, finishDrop, shownPos],
   );
 
   function onAreaClick(e: React.MouseEvent<HTMLDivElement>) {
