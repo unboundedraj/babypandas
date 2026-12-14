@@ -12,4 +12,5 @@ export const site = {
 export const navLinks = [
   { href: "/games", label: "Games" },
   { href: "/#how-it-works", label: "How it works" },
+  { href: "/me", label: "Your stats" },
 ] as const;

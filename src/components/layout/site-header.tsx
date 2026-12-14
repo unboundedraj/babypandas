@@ -1,4 +1,5 @@
 import { MobileNav, NavLinks } from "./nav-links";
+import { AccountMenu } from "@/components/account/account-menu";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { MuteToggle } from "./mute-toggle";
 import { ThemeToggle } from "./theme-toggle";
@@ -19,10 +20,13 @@ export function SiteHeader() {
           <NavLinks />
         </div>
         <div className="flex items-center gap-0.5">
-          <MuteToggle />
-          <ThemeToggle />
+          <span className="hidden items-center gap-0.5 sm:flex">
+            <MuteToggle />
+            <ThemeToggle />
+          </span>
           <MobileNav />
           <SettingsDialog />
+          <AccountMenu />
         </div>
       </div>
     </header>

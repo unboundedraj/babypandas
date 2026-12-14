@@ -91,6 +91,25 @@ describe("createSettings", () => {
     expect(s.recentGames.get()).toEqual([]);
   });
 
+  it("keeps a device history without duplicates", () => {
+    const storage = memoryStorage();
+    const s = createSettings(() => storage);
+    const record = {
+      id: "game-0001",
+      slug: "tic-tac-toe",
+      mode: "local" as const,
+      playedAt: 5,
+      players: [{ name: "Ana" }, { name: "Ben" }],
+      me: 0,
+      result: { status: "draw" as const },
+    };
+    s.addToHistory(record);
+    s.addToHistory(record);
+    expect(s.history.get()).toEqual([record]);
+    s.resetAll();
+    expect(s.history.get()).toEqual([]);
+  });
+
   it("ignores bad entries in stored data", () => {
     const s = createSettings(() =>
       memoryStorage({

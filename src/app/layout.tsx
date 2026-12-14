@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Nunito } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { AuthStatusProvider } from "@/components/account/auth-status-provider";
 import { RouteTransition } from "@/components/layout/route-transition";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { authStatus } from "@/lib/auth-status";
 import { THEME_STORAGE_KEY } from "@/lib/settings";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -62,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           disableTransitionOnChange
           storageKey={THEME_STORAGE_KEY}
         >
+          <AuthStatusProvider value={authStatus()}>
           <TooltipProvider>
             <SiteHeader />
             <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
@@ -71,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <RouteTransition />
             <Toaster />
           </TooltipProvider>
+          </AuthStatusProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -17,3 +17,7 @@ export function usePlayerNames() {
 export function useRecentGames() {
   return useLocalStore(settings.recentGames);
 }
+
+export function useHistory() {
+  return useLocalStore(settings.history);
+}

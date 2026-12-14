@@ -87,6 +87,7 @@ export function SiteFooter() {
     { href: "/#featured", label: "Featured games" },
     { href: "/#how-it-works", label: "How it works" },
     { href: "/#ways-to-play", label: "Ways to play" },
+    { href: "/me", label: "Your stats" },
   ];
 
   return (

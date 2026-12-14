@@ -7,8 +7,8 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 ## Hard rules
 - **Everything must be free.** Only free tiers, open-source libraries, CC0/MIT assets. No paid services or paid fonts. If anything might cost money or need a credit card, **stop and ask the user first**.
 - Confirm with the user before anything that touches an account, API key or billing.
-- **No accounts for now.** Player names, recent games, theme and mute are saved in `localStorage`. **Later phase:** optional signup to keep player history and stats. Playing must never require an account; guests keep the full game. Keep device data behind `src/lib/settings.ts` so it can later sync to an account. Auth must be free (e.g. Auth.js with GitHub/Google OAuth); ask before choosing.
-- **No database in phases 1–2.**
+- **Accounts are optional.** Guests can play everything; never gate a game behind sign-in. Guests' settings, names and finished games (`settings.history`) live in `localStorage`. Signed-in players' finished games go to MongoDB.
+- Database: MongoDB Atlas M0 (free), used only for accounts and game history. Setup steps for the user are in `docs/setup-accounts.md`.
 - Work in phases. **Stop after each phase**, summarize, and wait for the go-ahead. Ask when a decision is the user's to make. Ask before big design or architecture changes.
 - Commit at the end of each phase with clear messages (conventional style, e.g. `feat: ...`, `chore: ...`). Remote: `origin` = https://github.com/unboundedraj/babypandas (branch `main`).
 - English only.
@@ -70,9 +70,18 @@ Games are plug-ins:
 - A game may export a `Thumbnail` (SVG using theme tokens such as `stroke-player-1`; Tailwind class names must be literal, never built from strings).
 - Display labels (modes, categories, player counts) live in `src/games/labels.ts`.
 
+### Accounts and stats
+- **Better Auth** (MIT, `better-auth`) in `src/lib/auth.ts`: MongoDB adapter (`better-auth/adapters/mongodb`), email and password (min 6 chars, scrypt hashing built in, no email verification), Google (only when `GOOGLE_CLIENT_ID`/`SECRET` are set), the `username` plugin (3–20 chars, rules in `src/lib/username.ts`), and `nextCookies()` last. Telemetry off.
+- **Guest-only mode:** without `MONGODB_URI` + `BETTER_AUTH_SECRET`, `auth` is `null`, `/api/auth/get-session` returns `null`, and the sign-in UI hides (`authStatus()` → `AuthStatusProvider` → `useAuthStatus()`). Pages are prerendered, so env changes need a rebuild or redeploy.
+- Flow: `/sign-in` (Google or email; "Play as a guest") → `/welcome` (pick a username, offer to import device history) → `next` (default `/me`). `/welcome?edit=1` changes the username. `/me` shows account stats when signed in and device stats for guests.
+- Header: `AccountMenu` (Sign In button, or an avatar menu with Your Stats, Change Username and Sign Out). Mute and theme icons hide below `sm` (they're also in Settings).
+- **Game records** (`src/lib/stats/types.ts`): `GameRecord { id, slug, mode, playedAt, players[{name, bot?}], me (seat index or null), result, moves?, durationMs? }`, validated by `parseGameRecord`. Summaries via `summarize`/`outcomeFor`/`winRate`. Saving: `useRecordGame()` sends to the account (server action `saveGames` in `src/app/actions/stats.ts`, idempotent by `id`, max 200 per call), otherwise it saves to the device. Mongo collection `games` (`src/lib/stats/server.ts`).
+- Every game must call `useRecordGame()` once when a game finishes, with `me` = the seat of this device's player (the human in bot mode; Player 1 in pass and play unless the setup says otherwise).
+- Env vars: see `.env.example` (`.env.local` is git-ignored; never commit secrets).
+
 ### Device storage
 - `src/lib/storage.ts`: `createLocalStore` (JSON, validated on read, in-memory fallback, cross-tab sync) for `useSyncExternalStore`.
-- `src/lib/settings.ts`: `settings.muted`, `settings.playerNames`, `settings.recentGames`, plus `rememberPlayerNames()` and `addRecentGame()`. Keys are prefixed `babypandas:`; the theme is `babypandas:theme` (next-themes).
+- `src/lib/settings.ts`: `settings.muted`, `settings.playerNames`, `settings.recentGames`, `settings.history` (guest game records), plus `rememberPlayerNames()`, `addRecentGame()`, `addToHistory()`, `forgetPlayerName()` and `resetAll()`. Keys are prefixed `babypandas:`; the theme is `babypandas:theme` (next-themes).
 - Hooks in `src/hooks/use-settings.ts` (`useMuted`, `usePlayerNames`, `useRecentGames`).
 - `src/lib/sound.ts`: `playSound(name)` synthesises sounds with Web Audio (no files) and stays silent when muted.
 
@@ -92,4 +101,4 @@ Folders: `src/games/`, `src/components/{ui,layout,landing,game}/`, `src/lib/`, `
 2. Landing page (done): header (wordmark, Games, How it works, theme + mute toggles), hero (*Play now* → `/games`, *Join a room* disabled "coming soon", subtle animated visual), featured games from the registry plus "coming soon" placeholder cards (Four-in-a-Row, Dots & Boxes, Ludo, Snakes & Ladders), how it works, ways to play, footer, metadata/OG/favicon.
 3. Tic-Tac-Toe (next): engine and tests, board, setup form, bot (Easy random, Medium mixed, Hard minimax), move sounds, winning-line highlight, confetti, rematch, running score.
 4. Online rooms layer. Favourite: PartyKit on Cloudflare's free tier; fallback: Upstash Redis (free) with TTL plus a free push service or polling. Check current free limits before deciding.
-5. Then one game at a time. MongoDB Atlas M0 (free) only once there's something lasting to store (stats, leaderboards, optional accounts with player history).
+5. Then one game at a time. Optional accounts and stats are built (Better Auth + MongoDB Atlas M0); leaderboards can come later.

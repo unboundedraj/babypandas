@@ -4,6 +4,7 @@
  * The theme is stored by next-themes under THEME_STORAGE_KEY.
  */
 import type { GameMode } from "@/games/types";
+import { parseGameRecord, type GameRecord } from "./stats/types";
 import { createLocalStore, STORAGE_PREFIX, type StorageLike } from "./storage";
 
 export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}theme`;
@@ -11,6 +12,8 @@ export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}theme`;
 export const MAX_NAME_LENGTH = 20;
 export const MAX_SAVED_NAMES = 12;
 export const MAX_RECENT_GAMES = 10;
+/** Finished games kept on the device for guests' stats. */
+export const MAX_HISTORY = 300;
 
 export interface RecentGame {
   slug: string;
@@ -52,6 +55,16 @@ function parseRecentGames(raw: unknown): RecentGame[] | undefined {
     });
   }
   return games.slice(0, MAX_RECENT_GAMES);
+}
+
+function parseHistory(raw: unknown): GameRecord[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.map(parseGameRecord).filter((r): r is GameRecord => Boolean(r)).slice(0, MAX_HISTORY);
+}
+
+/** Newest first, no duplicate ids, capped. */
+export function mergeHistory(saved: GameRecord[], record: GameRecord): GameRecord[] {
+  return [record, ...saved.filter((r) => r.id !== record.id)].slice(0, MAX_HISTORY);
 }
 
 /** Newest names first, no duplicates (case-insensitive), capped. */
@@ -97,10 +110,21 @@ export function createSettings(storage?: () => StorageLike | null) {
     storage,
   });
 
+  const history = createLocalStore<GameRecord[]>({
+    key: `${STORAGE_PREFIX}history`,
+    defaultValue: [],
+    parse: parseHistory,
+    storage,
+  });
+
   return {
     muted,
     playerNames,
     recentGames,
+    history,
+    addToHistory(record: GameRecord) {
+      history.set((saved) => mergeHistory(saved, record));
+    },
     rememberPlayerNames(names: string[]) {
       playerNames.set((saved) => mergeNames(saved, names));
     },
@@ -116,6 +140,7 @@ export function createSettings(storage?: () => StorageLike | null) {
       muted.reset();
       playerNames.reset();
       recentGames.reset();
+      history.reset();
     },
   };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Laptop, Moon, Settings, Sun, Trash2, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState } from "react";
@@ -85,7 +86,7 @@ export function SettingsDialog() {
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto overscroll-contain rounded-3xl p-6 shadow-clay-lift sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-heading text-2xl font-black">Settings</DialogTitle>
-          <DialogDescription>Saved in this browser only. No account needed.</DialogDescription>
+          <DialogDescription>Saved in this browser. No account needed.</DialogDescription>
         </DialogHeader>
 
         <Row title="Sound effects" hint="Move, win and draw sounds.">
@@ -156,7 +157,13 @@ export function SettingsDialog() {
         <Separator />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">Accounts to keep your game history and stats may come later.</p>
+          <p className="text-sm text-muted-foreground">
+            Want your stats on every device?{" "}
+            <Link href="/sign-in" onClick={() => setOpen(false)} className="font-bold text-foreground underline-offset-4 hover:underline">
+              Sign in
+            </Link>{" "}
+            (optional).
+          </p>
           <Button variant="destructive" className="h-11 shrink-0" onClick={resetAll}>
             <Trash2 aria-hidden="true" />
             Reset All
