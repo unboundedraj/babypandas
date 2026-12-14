@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getGame } from "../registry";
 import { isCustomGame } from "../types";
+import { randomFleet, type SeaBattleState } from "../sea-battle/engine";
 import { ONLINE_GAMES } from "./engines";
 import { applyTurnAction, disconnectTurn, newTurnRoom, parseTurnAction, turnViewFor, type TurnAction, type TurnRoomState } from "./room";
 
@@ -142,12 +143,32 @@ describe("online turn rooms", () => {
     expect(turnViewFor(s, B).host).toBe(1);
   });
 
+  it("Sea Battle: both place at once, and nobody sees the other's fleet", () => {
+    let s = run(ready("sea-battle"), { type: "start" }, A).state;
+    const fleet = (seed: number) => {
+      let x = seed;
+      return randomFleet(() => ((x = (x * 9301 + 49297) % 233280) / 233280));
+    };
+    s = move(s, B, { type: "place", ships: fleet(7) }).state; // Ben first, though Ana starts
+    s = move(s, A, { type: "place", ships: fleet(3) }).state;
+    const game = s.game as SeaBattleState;
+    expect(game.phase).toBe("battle");
+    const anaView = turnViewFor(s, A).game as SeaBattleState;
+    const benView = turnViewFor(s, B).game as SeaBattleState;
+    expect(anaView.fleets[0]).toHaveLength(5);
+    expect(anaView.fleets[1]).toEqual([]);
+    expect(benView.fleets[0]).toEqual([]);
+    expect((turnViewFor(s, C).game as SeaBattleState).fleets).toEqual([[], []]);
+    expect(move(s, B, { type: "fire", cell: 0 }).error).toBeTruthy(); // Ana fires first
+    expect(move(s, A, { type: "fire", cell: 0 }).changed).toBe(true);
+  });
+
   it("parses client messages defensively", () => {
     expect(parseTurnAction(null)).toBeNull();
     expect(parseTurnAction({ type: "nope" })).toBeNull();
     expect(parseTurnAction({ type: "join", playerId: 5, name: "x" })).toBeNull();
     expect(parseTurnAction({ type: "move" })).toBeNull();
-    expect(parseTurnAction({ type: "move", move: "x".repeat(500) })).toBeNull();
+    expect(parseTurnAction({ type: "move", move: "x".repeat(1200) })).toBeNull();
     expect(parseTurnAction({ type: "move", move: 3 })).toEqual({ type: "move", move: 3 });
     expect(parseTurnAction({ type: "start", extra: 1 })).toEqual({ type: "start" });
   });

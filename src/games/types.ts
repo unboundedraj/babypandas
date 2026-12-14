@@ -52,6 +52,21 @@ export interface GameEngine<S, M> {
   getResult(state: S): GameResult;
   /** Used by bots. */
   getValidMoves?(state: S, by: PlayerId): M[];
+  /**
+   * Whether `by` may move now. Defaults to `currentPlayer(state) === by`; a game
+   * where players act at the same time (e.g. placing fleets) answers itself.
+   */
+  canAct?(state: S, by: PlayerId): boolean;
+  /**
+   * Hidden information: the state as `by` may see it (null: a watcher). Online
+   * rooms send each player only this. Games without secrets leave it out.
+   */
+  viewFor?(state: S, by: PlayerId | null): S;
+}
+
+/** Whether `by` may move now (see `GameEngine.canAct`). */
+export function canAct<S, M>(engine: GameEngine<S, M>, state: S, by: PlayerId): boolean {
+  return engine.canAct ? engine.canAct(state, by) : engine.currentPlayer(state) === by;
 }
 
 export interface BoardProps<S, M> {

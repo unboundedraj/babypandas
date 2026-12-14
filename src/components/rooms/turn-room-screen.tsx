@@ -12,7 +12,7 @@ import { classesFor, confettiHex, isPlayerColor } from "@/games/colors";
 import { isRoomCode } from "@/games/jigsaw/room";
 import { enginePlayers, seatId, type TurnRoomView } from "@/games/online/room";
 import { getGame } from "@/games/registry";
-import { isCustomGame, type AnyTurnGame, type GameResult } from "@/games/types";
+import { canAct, isCustomGame, type AnyTurnGame, type GameResult } from "@/games/types";
 import { celebrate } from "@/hooks/use-game-controller";
 import { useRecordGame } from "@/hooks/use-record-game";
 import { playerId as getPlayerId } from "@/lib/rooms/identity";
@@ -200,7 +200,10 @@ function Match({
   const currentId = engine.currentPlayer(state);
   const currentSeat = players.findIndex((p) => p.id === currentId);
   const current = currentSeat >= 0 ? view.seats[currentSeat] : null;
-  const myTurn = !finished && view.you !== null && currentSeat === view.you && status === "open";
+  // Some games let several players act at once (Sea Battle: both place their fleets).
+  const myTurn = !finished && view.you !== null && status === "open" && canAct(engine, state, seatId(view.you));
+  // Games with secrets get a partial state, so a move can't be predicted here: wait for the server.
+  const predictable = !engine.viewFor;
   const isHost = view.you !== null && view.you === view.host;
   const someoneLeft = view.seats.some((s) => !s.connected);
   const winners = result.status === "win" ? result.winners.map((w) => players.findIndex((p) => p.id === w)) : [];
@@ -247,7 +250,7 @@ function Match({
     if (!myTurn || pending || view.you === null) return;
     const id = seatId(view.you);
     if (!engine.isValidMove(state, move, id)) return;
-    setPending({ version: view.version, game: engine.applyMove(state, move, id) });
+    setPending({ version: view.version, game: predictable ? engine.applyMove(state, move, id) : state });
     playSound("move");
     send({ type: "move", move });
   }
@@ -260,7 +263,7 @@ function Match({
     }
     if (!current) return "";
     if (!current.connected) return `Waiting for ${current.name} to come back…`;
-    return currentSeat === view.you ? "Your turn" : `${current.name}'s turn`;
+    return myTurn || currentSeat === view.you ? "Your turn" : `${current.name}'s turn`;
   })();
   const note = !finished ? game.turnNote?.(state, players) : null;
   const hostName = view.seats[view.host]?.name ?? "the host";
@@ -294,7 +297,7 @@ function Match({
       {note && <p className="-mt-3 mb-4 text-center text-sm font-bold text-muted-foreground">{note}</p>}
 
       {/* One move at a time: wait for the server to confirm before the next (e.g. a Dots & Boxes extra turn). */}
-      <Board state={state} players={players} onMove={onMove} interactive={myTurn && !pending} />
+      <Board state={state} players={players} me={view.you !== null ? seatId(view.you) : "watching"} onMove={onMove} interactive={myTurn && !pending} />
 
       <div className="mt-6 min-h-32">
         {finished ? (

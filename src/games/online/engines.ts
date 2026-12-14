@@ -6,6 +6,8 @@ import { dotsAndBoxesEngine } from "../dots-and-boxes/engine";
 import { meta as dotsAndBoxesMeta } from "../dots-and-boxes/meta";
 import { fourInARowEngine } from "../four-in-a-row/engine";
 import { meta as fourInARowMeta } from "../four-in-a-row/meta";
+import { seaBattleEngine } from "../sea-battle/engine";
+import { meta as seaBattleMeta } from "../sea-battle/meta";
 import { ticTacToeEngine } from "../tic-tac-toe/engine";
 import { meta as ticTacToeMeta } from "../tic-tac-toe/meta";
 import type { GameEngine, GameMeta } from "../types";
@@ -20,6 +22,7 @@ export const ONLINE_GAMES: Record<string, OnlineGame> = {
   [ticTacToeMeta.slug]: { meta: ticTacToeMeta, engine: ticTacToeEngine },
   [fourInARowMeta.slug]: { meta: fourInARowMeta, engine: fourInARowEngine },
   [dotsAndBoxesMeta.slug]: { meta: dotsAndBoxesMeta, engine: dotsAndBoxesEngine },
+  [seaBattleMeta.slug]: { meta: seaBattleMeta, engine: seaBattleEngine },
 };
 
 export const onlineGame = (slug: string | null | undefined): OnlineGame | null =>

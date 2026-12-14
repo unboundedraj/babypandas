@@ -8,11 +8,10 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 |---|------|--------|---------|-------|
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
-| 3 | Sea Battle (Battleship-style) | idea | 2 | pass and play, bot, online |
-| 4 | 8-Ball Pool | idea | 2 | pass and play, bot, online |
-| 5 | Dumb Charades assistant | idea | 2+ teams, one device | offline |
+| 3 | 8-Ball Pool | idea | 2 | pass and play, bot, online |
+| 4 | Dumb Charades assistant | idea | 2+ teams, one device | offline |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Jigsaw Puzzle (all with online rooms).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, Jigsaw Puzzle (all with online rooms).
 
 ---
 
@@ -24,7 +23,7 @@ Roll the die and race four tokens around the board; landing on a rival sends it 
 
 Roll and move along 100 squares; ladders lift you up, snakes slide you down. 2–4 players. Pure luck, so no bot levels needed.
 
-## Sea Battle (idea)
+## Sea Battle (built)
 
 The classic grid game of hidden fleets. Two players take turns calling out grid coordinates to find and sink each other's hidden ships before losing their own.
 

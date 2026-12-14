@@ -8,13 +8,13 @@
  * only ever show seat numbers.
  */
 import { PLAYER_COLORS, type PlayerColor } from "../colors";
-import type { GameResult, Player } from "../types";
+import { canAct, type GameResult, type Player } from "../types";
 import { onlineGame } from "./engines";
 
 export type TurnPhase = "lobby" | "playing" | "finished";
 export const MAX_NAME = 20;
-/** Largest JSON a move may take; every current game's move is a small number. */
-const MAX_MOVE_CHARS = 200;
+/** Largest JSON a move may take (a Sea Battle fleet is about 300 characters). */
+const MAX_MOVE_CHARS = 1000;
 
 export interface TurnSeat {
   id: string;
@@ -143,7 +143,7 @@ export function applyTurnAction(s: TurnRoomState, action: TurnAction, by: string
       const id = seatId(seat);
       let valid = false;
       try {
-        valid = engine.currentPlayer(s.game) === id && engine.isValidMove(s.game, action.move, id);
+        valid = canAct(engine, s.game, id) && engine.isValidMove(s.game, action.move, id);
       } catch {
         valid = false;
       }
@@ -197,7 +197,8 @@ export function turnViewFor(s: TurnRoomState, playerId: string): TurnRoomView {
     seats: s.seats.map(({ name, color, connected }) => ({ name, color, connected })),
     minPlayers: g?.meta.minPlayers ?? 2,
     maxPlayers: g?.meta.maxPlayers ?? 2,
-    game: s.game,
+    // Hidden information (e.g. Sea Battle fleets): each player gets only their own view.
+    game: s.game !== null && g?.engine.viewFor ? g.engine.viewFor(s.game, you >= 0 ? seatId(you) : null) : s.game,
     round: s.round,
     score: s.score,
     result: s.result,
