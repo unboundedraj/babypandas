@@ -1,0 +1,65 @@
+/**
+ * Core game plug-in contract. Engines must be plain TypeScript (no React, no
+ * browser APIs) so the same code can later run on the online room server.
+ */
+import type { ComponentType } from "react";
+
+export type PlayerId = string;
+
+export interface Player {
+  id: PlayerId;
+  name: string;
+  color: string;
+  isBot?: boolean;
+}
+
+export type GameMode = "local" | "bot" | "online";
+export type GameCategory = "classic" | "strategy" | "party" | "board" | "card" | "word";
+export type BotLevel = "easy" | "medium" | "hard";
+
+export interface GameMeta {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  minPlayers: number;
+  maxPlayers: number;
+  modes: GameMode[];
+  category: GameCategory;
+  avgDurationMin: number;
+  featured?: boolean;
+  thumbnail?: string;
+}
+
+export type GameResult =
+  | { status: "playing" }
+  | { status: "win"; winners: PlayerId[] }
+  | { status: "draw" };
+
+export interface GameEngine<S, M> {
+  setup(players: Player[], options?: unknown): S;
+  currentPlayer(state: S): PlayerId | null;
+  isValidMove(state: S, move: M, by: PlayerId): boolean;
+  /** Pure: no side effects, never mutates `state`. */
+  applyMove(state: S, move: M, by: PlayerId): S;
+  getResult(state: S): GameResult;
+  /** Used by bots. */
+  getValidMoves?(state: S, by: PlayerId): M[];
+}
+
+export interface BoardProps<S, M> {
+  state: S;
+  me?: PlayerId;
+  onMove(move: M): void;
+  players: Player[];
+}
+
+export interface GameDefinition<S, M> {
+  meta: GameMeta;
+  engine: GameEngine<S, M>;
+  Board: ComponentType<BoardProps<S, M>>;
+  bot?: (state: S, me: PlayerId, level: BotLevel) => M;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyGameDefinition = GameDefinition<any, any>;
