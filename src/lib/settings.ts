@@ -1,5 +1,6 @@
 /**
- * Everything babypandas remembers on this device. No accounts, no server.
+ * Everything babypandas remembers on this device. No accounts, no server (yet:
+ * optional accounts may later sync this data; guests keep working without one).
  * The theme is stored by next-themes under THEME_STORAGE_KEY.
  */
 import type { GameMode } from "@/games/types";
@@ -105,6 +106,16 @@ export function createSettings(storage?: () => StorageLike | null) {
     },
     addRecentGame(game: RecentGame) {
       recentGames.set((saved) => mergeRecentGames(saved, game));
+    },
+    forgetPlayerName(name: string) {
+      const id = cleanName(name).toLocaleLowerCase();
+      playerNames.set((saved) => saved.filter((n) => n.toLocaleLowerCase() !== id));
+    },
+    /** Forget everything saved on this device except the theme. */
+    resetAll() {
+      muted.reset();
+      playerNames.reset();
+      recentGames.reset();
     },
   };
 }

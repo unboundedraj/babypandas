@@ -1,4 +1,5 @@
 import { MobileNav, NavLinks } from "./nav-links";
+import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { MuteToggle } from "./mute-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
@@ -21,6 +22,7 @@ export function SiteHeader() {
           <MuteToggle />
           <ThemeToggle />
           <MobileNav />
+          <SettingsDialog />
         </div>
       </div>
     </header>

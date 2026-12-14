@@ -58,7 +58,8 @@ describe("mergeRecentGames", () => {
 
 describe("createSettings", () => {
   it("defaults to sound on, no names and no recent games", () => {
-    const s = createSettings(() => memoryStorage());
+    const storage = memoryStorage();
+    const s = createSettings(() => storage);
     expect(s.muted.get()).toBe(false);
     expect(s.playerNames.get()).toEqual([]);
     expect(s.recentGames.get()).toEqual([]);
@@ -74,6 +75,20 @@ describe("createSettings", () => {
     expect(reloaded.muted.get()).toBe(true);
     expect(reloaded.playerNames.get()).toEqual(["Ana", "Ben"]);
     expect(reloaded.recentGames.get()).toEqual([game()]);
+  });
+
+  it("forgets one name and resets everything", () => {
+    const storage = memoryStorage();
+    const s = createSettings(() => storage);
+    s.muted.set(true);
+    s.rememberPlayerNames(["Ana", "Ben"]);
+    s.addRecentGame(game());
+    s.forgetPlayerName(" ana ");
+    expect(s.playerNames.get()).toEqual(["Ben"]);
+    s.resetAll();
+    expect(s.muted.get()).toBe(false);
+    expect(s.playerNames.get()).toEqual([]);
+    expect(s.recentGames.get()).toEqual([]);
   });
 
   it("ignores bad entries in stored data", () => {

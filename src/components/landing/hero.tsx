@@ -16,6 +16,15 @@ export function Hero() {
       </div>
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-10 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.15fr_1fr] lg:py-16">
         <div className="max-w-xl space-y-6">
+          <p className="bp-enter inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-bold shadow-clay">
+            <span aria-hidden="true" className="flex gap-0.5">
+              <span className="size-2 rounded-full bg-player-1" />
+              <span className="size-2 rounded-full bg-player-2" />
+              <span className="size-2 rounded-full bg-player-3" />
+              <span className="size-2 rounded-full bg-player-4" />
+            </span>
+            Your online free gaming hangout zone
+          </p>
           <h1 id="hero-title" className="bp-enter font-heading text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl lg:text-6xl">
             Play with friends in seconds. <span className="text-primary">No signup.</span>
           </h1>

@@ -7,7 +7,7 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 ## Hard rules
 - **Everything must be free.** Only free tiers, open-source libraries, CC0/MIT assets. No paid services or paid fonts. If anything might cost money or need a credit card, **stop and ask the user first**.
 - Confirm with the user before anything that touches an account, API key or billing.
-- **No accounts.** Player names, recent games, theme and mute are saved in `localStorage`.
+- **No accounts for now.** Player names, recent games, theme and mute are saved in `localStorage`. **Later phase:** optional signup to keep player history and stats. Playing must never require an account; guests keep the full game. Keep device data behind `src/lib/settings.ts` so it can later sync to an account. Auth must be free (e.g. Auth.js with GitHub/Google OAuth); ask before choosing.
 - **No database in phases 1–2.**
 - Work in phases. **Stop after each phase**, summarize, and wait for the go-ahead. Ask when a decision is the user's to make. Ask before big design or architecture changes.
 - Commit at the end of each phase with clear messages (conventional style, e.g. `feat: ...`, `chore: ...`). Remote: `origin` = https://github.com/unboundedraj/babypandas (branch `main`).
@@ -39,7 +39,9 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 - **Title Case for button labels and button-like chips** ("Play Now", "See All Games", "Pass & Play"). Headings, labels and body text stay in sentence case.
 - Depth: soft "clay" shadows from tokens in `globals.css`: `shadow-clay` on cards and panels, `shadow-clay-lift` on hover or for raised items, `shadow-puffy` on solid buttons. They are tuned separately for light and dark. Don't add one-off shadows.
 - Layout: bento grids (tiles of different sizes) where a section has one lead item, e.g. "Ways to play". (Ideas taken from bergside/awesome-design-skills: claymorphism and bento. Only the ideas, not its palettes or fonts.)
-- Footer ends with the centred credit "Created with love by unboundedraj" and the copyright line. Keep it.
+- Footer ends with the centred credit "Created with love by unboundedraj" (linked to https://github.com/unboundedraj) and the copyright line. Keep it.
+- Tagline: "Your online free gaming hangout zone" (hero pill above the h1, footer blurb).
+- Header, right side: mute toggle, theme menu, (mobile) nav menu, then the **settings** gear. It opens `src/components/settings/settings-dialog.tsx` (sound, theme, saved names, recent games, Reset All). Destructive actions there offer Undo in a toast.
 
 ### Design and copy rules (from the installed skills)
 Skills are installed project-locally from `skills-lock.json` (`npx skills install`; the `.claude/skills/` folder is gitignored):
@@ -89,4 +91,4 @@ Folders: `src/games/`, `src/components/{ui,layout,landing,game}/`, `src/lib/`, `
 2. Landing page (done): header (wordmark, Games, How it works, theme + mute toggles), hero (*Play now* → `/games`, *Join a room* disabled "coming soon", subtle animated visual), featured games from the registry plus "coming soon" placeholder cards (Four-in-a-Row, Dots & Boxes, Ludo, Snakes & Ladders), how it works, ways to play, footer, metadata/OG/favicon.
 3. Tic-Tac-Toe (next): engine and tests, board, setup form, bot (Easy random, Medium mixed, Hard minimax), move sounds, winning-line highlight, confetti, rematch, running score.
 4. Online rooms layer. Favourite: PartyKit on Cloudflare's free tier; fallback: Upstash Redis (free) with TTL plus a free push service or polling. Check current free limits before deciding.
-5. Then one game at a time. MongoDB Atlas M0 (free) only once there's something lasting to store (stats, leaderboards).
+5. Then one game at a time. MongoDB Atlas M0 (free) only once there's something lasting to store (stats, leaderboards, optional accounts with player history).
