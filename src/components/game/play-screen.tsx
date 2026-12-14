@@ -13,6 +13,9 @@ import { useAuthStatus } from "@/components/account/auth-status-provider";
 import { useGameController } from "@/hooks/use-game-controller";
 import { cn } from "@/lib/utils";
 
+/** Focus the rematch button for keyboard players, without scrolling the board away. */
+const focusWithoutScroll = (el: HTMLButtonElement | null) => el?.focus({ preventScroll: true });
+
 export function PlayScreen({ slug }: { slug: string }) {
   const params = useSearchParams();
   const game = getGame(slug);
@@ -105,7 +108,7 @@ function Match({ game, setup }: { game: AnyGameDefinition; setup: PlaySetup }) {
                 <Settings2 aria-hidden="true" />
                 Change Setup
               </Link>
-              <Button size="lg" onClick={c.rematch} autoFocus>
+              <Button size="lg" onClick={c.rematch} ref={focusWithoutScroll}>
                 <RotateCcw aria-hidden="true" />
                 Play Again
               </Button>

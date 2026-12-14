@@ -240,7 +240,24 @@ p {
   animation: bp-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
   animation-delay: var(--d, 0ms);
 }
-html[data-reduce-motion] :is(.bp-pop, .bp-draw) {
+/* Four-in-a-Row: a disc falls through its column (--drop SVG units) and bounces. */
+@keyframes bp-drop {
+  0% { transform: translateY(calc(var(--drop) * -1px)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  72% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  84% { transform: translateY(-14px); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  100% { transform: translateY(0); }
+}
+.bp-drop {
+  animation: bp-drop calc(0.22s + var(--rows, 1) * 0.06s) both;
+}
+@keyframes bp-win-ring {
+  from { stroke-opacity: 1; }
+  to { stroke-opacity: 0.35; }
+}
+.bp-win-ring {
+  animation: bp-win-ring 0.7s ease-in-out infinite alternate;
+}
+html[data-reduce-motion] :is(.bp-pop, .bp-draw, .bp-drop, .bp-win-ring) {
   animation: none;
 }
 

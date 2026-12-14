@@ -5,7 +5,6 @@
 import type { GameMeta, GameThumbnail } from "../types";
 import {
   DotsAndBoxesThumbnail,
-  FourInARowThumbnail,
   LudoThumbnail,
   SnakesAndLaddersThumbnail,
 } from "./thumbnails";
@@ -16,21 +15,6 @@ export interface PlannedGame {
 }
 
 export const plannedGames: PlannedGame[] = [
-  {
-    meta: {
-      slug: "four-in-a-row",
-      name: "Four-in-a-Row",
-      tagline: "Drop discs, connect four.",
-      description: "Drop discs into a standing grid. Line up four of your colour in any direction to win.",
-      minPlayers: 2,
-      maxPlayers: 2,
-      modes: ["local", "bot"],
-      category: "strategy",
-      avgDurationMin: 8,
-      featured: true,
-    },
-    Thumbnail: FourInARowThumbnail,
-  },
   {
     meta: {
       slug: "dots-and-boxes",
