@@ -321,3 +321,91 @@ html[data-hero-mark] .bp-header-mark {
   translate: 0 -6px;
   pointer-events: none;
 }
+
+/* Panda play zone (hero): limbs animate per state. */
+.bp-panda-svg .bp-leg,
+.bp-panda-svg .bp-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+}
+.bp-panda-svg .bp-panda-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.bp-roamer-flip {
+  display: block;
+  transition: transform 0.18s ease;
+}
+.bp-roamer[data-dir="-1"] .bp-roamer-flip {
+  transform: scaleX(-1);
+}
+@keyframes bp-leg-swing {
+  from { rotate: -24deg; }
+  to { rotate: 24deg; }
+}
+@keyframes bp-arm-swing {
+  from { rotate: 20deg; }
+  to { rotate: -20deg; }
+}
+@keyframes bp-step-bob {
+  from { translate: 0 0; }
+  to { translate: 0 -2.5px; }
+}
+@keyframes bp-breathe {
+  from { scale: 1 1; }
+  to { scale: 1.012 1.03; }
+}
+@keyframes bp-wave {
+  from { rotate: -155deg; }
+  to { rotate: -118deg; }
+}
+@keyframes bp-reach {
+  0%, 100% { rotate: 0deg; }
+  40%, 60% { rotate: -72deg; }
+}
+@keyframes bp-hop {
+  0%, 100% { translate: 0 0; scale: 1 1; }
+  12% { translate: 0 0; scale: 1.08 0.92; }
+  45% { translate: 0 -40px; scale: 0.96 1.05; }
+  80% { translate: 0 0; scale: 1.06 0.94; }
+}
+@keyframes bp-float-z {
+  0% { opacity: 0; translate: 0 0; scale: 0.6; }
+  25% { opacity: 1; }
+  100% { opacity: 0; translate: 16px -40px; scale: 1.15; }
+}
+@keyframes bp-heart {
+  0% { opacity: 0; translate: -50% 0; scale: 0.5; }
+  25% { opacity: 1; }
+  100% { opacity: 0; translate: -50% -46px; scale: 1.15; }
+}
+@keyframes bp-tumble {
+  0% { rotate: 0deg; translate: 0 0; }
+  45% { translate: 0 -30px; }
+  100% { rotate: 360deg; translate: 0 0; }
+}
+.bp-roamer[data-state="walk"] .bp-leg-back { animation: bp-leg-swing 0.42s ease-in-out infinite alternate; }
+.bp-roamer[data-state="walk"] .bp-leg-front { animation: bp-leg-swing 0.42s ease-in-out infinite alternate-reverse; }
+.bp-roamer[data-state="walk"] .bp-arm-back { animation: bp-arm-swing 0.42s ease-in-out infinite alternate; }
+.bp-roamer[data-state="walk"] .bp-arm-front { animation: bp-arm-swing 0.42s ease-in-out infinite alternate-reverse; }
+.bp-roamer[data-state="walk"] .bp-panda-bob { animation: bp-step-bob 0.21s ease-in-out infinite alternate; }
+.bp-roamer[data-state="idle"] .bp-panda-bob,
+.bp-sitter .bp-panda-bob { animation: bp-breathe 1.8s ease-in-out infinite alternate; }
+.bp-roamer[data-state="wave"] .bp-arm-front { animation: bp-wave 0.34s ease-in-out infinite alternate; }
+.bp-roamer[data-state="jump"] .bp-roamer-hop { animation: bp-hop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); }
+.bp-roamer[data-state="jump"] .bp-roamer-heart { animation: bp-heart 0.9s ease-out; }
+.bp-sitter[data-reach="true"] .bp-arm-front { animation: bp-reach 0.9s ease-in-out; }
+.bp-z { animation: bp-float-z 3s ease-out infinite; }
+.bp-tumble { animation: bp-tumble 0.55s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .bp-panda-svg *,
+  .bp-roamer-hop,
+  .bp-roamer-heart,
+  .bp-z,
+  .bp-tumble {
+    animation: none !important;
+  }
+  .bp-z {
+    opacity: 0.6;
+  }
+}

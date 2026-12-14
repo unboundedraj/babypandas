@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HeroPanda } from "./hero-panda";
+import { PlayZone } from "./play-zone/play-zone";
 
 function HangoutPill() {
   return (
@@ -70,8 +71,8 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} aria-labelledby="hero-title" className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-x-clip py-12">
-      <motion.div style={reduce ? undefined : { opacity, y, scale }} className="flex flex-col items-center px-4">
+    <section ref={sectionRef} aria-labelledby="hero-title" className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-x-clip pt-10 sm:pt-12">
+      <motion.div style={reduce ? undefined : { opacity, y, scale }} className="my-auto flex flex-col items-center px-4">
         <HangoutPill />
         <div className="mt-3 w-full max-w-[100rem]">
           <GiantMark markRef={markRef} />
@@ -113,13 +114,9 @@ export function Hero() {
           </p>
         </div>
       </motion.div>
-      <a
-        href="#how-it-works"
-        className="bp-pixel mx-auto mt-10 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        See how it works
-        <ArrowDown className="size-3.5" aria-hidden="true" />
-      </a>
+      <div className="mx-auto mt-8 w-full max-w-[100rem] px-4">
+        <PlayZone />
+      </div>
     </section>
   );
 }
