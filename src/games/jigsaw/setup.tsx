@@ -68,7 +68,7 @@ export function JigsawSetup({ meta }: { meta: GameMeta }) {
         picture: picture === UPLOAD_ID ? { kind: "upload" } : { kind: "builtin", id: picture },
       };
       sessionStorage.setItem(roomCreateKey(code), JSON.stringify(info));
-      router.push(`/room/${code}`);
+      router.push(`/room/${code}?game=jigsaw`);
       return;
     }
     const q = new URLSearchParams({ img: picture, pieces: String(pieces), ghost: ghost ? "1" : "0" });

@@ -59,6 +59,8 @@ export interface BoardProps<S, M> {
   me?: PlayerId;
   onMove(move: M): void;
   players: Player[];
+  /** False while this device must wait (online: another player's turn). Defaults to true. */
+  interactive?: boolean;
 }
 
 /** Small decorative picture of the game, drawn with theme colours. */

@@ -7,7 +7,7 @@ export const meta: GameMeta = {
   description: "Take turns dropping discs into a standing grid. The first to line up four of their colour in any direction wins.",
   minPlayers: 2,
   maxPlayers: 2,
-  modes: ["local", "bot"],
+  modes: ["local", "bot", "online"],
   category: "strategy",
   avgDurationMin: 8,
   featured: true,

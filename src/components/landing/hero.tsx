@@ -126,7 +126,7 @@ export function Hero() {
             </form>
           </div>
           <p id="room-code-note" aria-live="polite" className={cn("bp-pixel text-[0.65rem] text-muted-foreground", codeError && "text-destructive")}>
-            {!roomsEnabled ? "Online rooms coming soon" : codeError ? "Room codes have 5 letters and numbers, like K7P2Q" : "Got a code from a friend? Jigsaw rooms are live"}
+            {!roomsEnabled ? "Online rooms coming soon" : codeError ? "Room codes have 5 letters and numbers, like K7P2Q" : "Got a code from a friend? Type it to join their game"}
           </p>
         </div>
       </motion.div>

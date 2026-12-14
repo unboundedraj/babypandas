@@ -1,7 +1,10 @@
 /**
  * babypandas rooms: one Durable Object per room code (Cloudflare Workers).
- * The rules live in src/games/jigsaw/room.ts (pure, tested); this file only
+ * The rules live in pure, tested modules (src/games/jigsaw/room.ts for
+ * puzzles, src/games/online/room.ts for turn-based games); this file only
  * connects WebSockets to them, saves state, and cleans up.
+ *
+ * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE.
  */
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import {
@@ -14,6 +17,7 @@ import {
   viewFor,
   type RoomState,
 } from "../src/games/jigsaw/room";
+import { applyTurnAction, disconnectTurn, newTurnRoom, parseTurnAction, turnViewFor, type TurnRoomState } from "../src/games/online/room";
 
 type ConnState = { playerId?: string; tokens?: number; refilledAt?: number };
 
@@ -26,9 +30,64 @@ const PER_SECOND = 40;
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff;
 const open = (c: Connection) => c.readyState === WebSocket.OPEN;
 
-export class JigsawRoom extends Server {
+/** What every room shares: origin and code checks, a message budget, and cleanup once empty. */
+abstract class BaseRoom extends Server {
   static options = { hibernate: true };
 
+  protected allowedOrigins(): string[] {
+    return (this.env.ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  protected originAllowed(origin: string | null) {
+    const allowed = this.allowedOrigins();
+    return allowed.length === 0 || (origin !== null && allowed.includes(origin));
+  }
+
+  onConnect(connection: Connection<ConnState>, ctx: ConnectionContext) {
+    if (!isRoomCode(this.name) || !this.originAllowed(ctx.request.headers.get("Origin"))) {
+      connection.close(1008, "Not allowed");
+      return;
+    }
+    void this.ctx.storage.deleteAlarm();
+  }
+
+  protected send(connection: Connection, message: unknown) {
+    if (open(connection)) connection.send(JSON.stringify(message));
+  }
+
+  /** Simple token bucket so one client can't flood the room. */
+  protected allow(connection: Connection<ConnState>) {
+    const now = Date.now();
+    const s = connection.state ?? {};
+    const tokens = Math.min(BURST, (s.tokens ?? BURST) + ((now - (s.refilledAt ?? now)) / 1000) * PER_SECOND);
+    if (tokens < 1) return false;
+    connection.setState({ ...s, tokens: tokens - 1, refilledAt: now });
+    return true;
+  }
+
+  /** Connections still open other than this one. */
+  protected others(connection: Connection) {
+    return [...this.getConnections<ConnState>()].filter((c) => c.id !== connection.id && open(c));
+  }
+
+  /** Starts the clock that deletes an empty room. */
+  protected async scheduleCleanup(connection: Connection) {
+    if (this.others(connection).length === 0) await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+  }
+
+  protected abstract reset(): void;
+
+  async onAlarm() {
+    if ([...this.getConnections()].some(open)) return;
+    await this.ctx.storage.deleteAll();
+    this.reset();
+  }
+}
+
+export class JigsawRoom extends BaseRoom {
   room!: RoomState;
   picture: string | null = null;
 
@@ -38,21 +97,9 @@ export class JigsawRoom extends Server {
     this.picture = (await this.ctx.storage.get<string>("picture")) ?? null;
   }
 
-  onConnect(connection: Connection<ConnState>, ctx: ConnectionContext) {
-    const origin = ctx.request.headers.get("Origin");
-    const allowed = (this.env.ALLOWED_ORIGINS ?? "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (!isRoomCode(this.name) || (allowed.length > 0 && (!origin || !allowed.includes(origin)))) {
-      connection.close(1008, "Not allowed");
-      return;
-    }
-    void this.ctx.storage.deleteAlarm();
-  }
-
-  private send(connection: Connection, message: unknown) {
-    if (open(connection)) connection.send(JSON.stringify(message));
+  protected reset() {
+    this.picture = null;
+    this.room = newRoom(this.name, randomSeed());
   }
 
   private sendViews() {
@@ -64,16 +111,6 @@ export class JigsawRoom extends Server {
 
   private async save() {
     await this.ctx.storage.put("room", { ...this.room, held: {} });
-  }
-
-  /** Simple token bucket so one client can't flood the room. */
-  private allow(connection: Connection<ConnState>) {
-    const now = Date.now();
-    const s = connection.state ?? {};
-    const tokens = Math.min(BURST, (s.tokens ?? BURST) + ((now - (s.refilledAt ?? now)) / 1000) * PER_SECOND);
-    if (tokens < 1) return false;
-    connection.setState({ ...s, tokens: tokens - 1, refilledAt: now });
-    return true;
   }
 
   async onMessage(connection: Connection<ConnState>, message: WSMessage) {
@@ -132,21 +169,83 @@ export class JigsawRoom extends Server {
 
   async onClose(connection: Connection<ConnState>) {
     const id = connection.state?.playerId;
-    const others = [...this.getConnections<ConnState>()].filter((c) => c.id !== connection.id && open(c));
     // The same player may still be connected from another tab.
-    if (id && !others.some((c) => c.state?.playerId === id)) {
+    if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
       this.room = disconnect(this.room, id, Date.now());
       await this.save();
       this.sendViews();
     }
-    if (others.length === 0) await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+    await this.scheduleCleanup(connection);
+  }
+}
+
+/** Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes: moves are checked by the game's engine here. */
+export class TurnRoom extends BaseRoom {
+  room!: TurnRoomState;
+
+  async onStart() {
+    this.room = (await this.ctx.storage.get<TurnRoomState>("room")) ?? newTurnRoom(this.name);
   }
 
-  async onAlarm() {
-    if ([...this.getConnections()].some(open)) return;
-    await this.ctx.storage.deleteAll();
-    this.picture = null;
-    this.room = newRoom(this.name, randomSeed());
+  protected reset() {
+    this.room = newTurnRoom(this.name);
+  }
+
+  /** GET tells the site which game a code belongs to (for the Join Room box). */
+  async onRequest(request: Request) {
+    const origin = request.headers.get("Origin");
+    const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store", vary: "Origin" };
+    if (origin && this.originAllowed(origin)) headers["access-control-allow-origin"] = origin;
+    if (request.method !== "GET" || !isRoomCode(this.name)) return new Response("{}", { status: 405, headers });
+    const live = this.room.seats.length > 0;
+    return new Response(JSON.stringify({ slug: live ? this.room.slug : null, phase: live ? this.room.phase : null }), { headers });
+  }
+
+  private sendViews() {
+    for (const c of this.getConnections<ConnState>()) {
+      const id = c.state?.playerId;
+      if (id) this.send(c, { type: "state", room: turnViewFor(this.room, id) });
+    }
+  }
+
+  async onMessage(connection: Connection<ConnState>, message: WSMessage) {
+    if (typeof message !== "string" || message.length > 2000) return;
+    if (!this.allow(connection)) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(message);
+    } catch {
+      return;
+    }
+    const action = parseTurnAction(data);
+    if (!action) return;
+    if (action.type === "join") connection.setState({ ...(connection.state ?? {}), playerId: action.playerId });
+    const by = connection.state?.playerId;
+    if (!by) return this.send(connection, { type: "error", message: "Join the room first." });
+
+    const result = applyTurnAction(this.room, action, by, Date.now());
+    this.room = result.state;
+    if (result.error) this.send(connection, { type: "error", message: result.error });
+    if (result.changed) {
+      await this.ctx.storage.put("room", this.room);
+      this.sendViews();
+    } else if (action.type === "join") {
+      // A watcher, or nothing changed: still send this connection the room.
+      this.send(connection, { type: "state", room: turnViewFor(this.room, by) });
+    }
+  }
+
+  async onClose(connection: Connection<ConnState>) {
+    const id = connection.state?.playerId;
+    if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
+      const next = disconnectTurn(this.room, id);
+      if (next !== this.room) {
+        this.room = next;
+        await this.ctx.storage.put("room", this.room);
+        this.sendViews();
+      }
+    }
+    await this.scheduleCleanup(connection);
   }
 }
 

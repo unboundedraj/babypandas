@@ -19,7 +19,7 @@ export type SavedTo = "account" | "device" | null;
 
 const BOT_DELAY_MS = [420, 820] as const;
 
-function celebrate(colors: string[]) {
+export function celebrate(colors: string[]) {
   if (motionReducedNow()) return;
   void import("canvas-confetti").then(({ default: confetti }) => {
     const palette = [...colors, "#e0468f", "#ffffff"];

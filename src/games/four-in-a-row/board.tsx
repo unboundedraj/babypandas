@@ -28,13 +28,13 @@ const FRAME_PATH = (() => {
   return d;
 })();
 
-export function FourInARowBoard({ state, onMove, players }: BoardProps<FourInARowState, FourInARowMove>) {
+export function FourInARowBoard({ state, onMove, players, interactive = true }: BoardProps<FourInARowState, FourInARowMove>) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [aim, setAim] = useState<number | null>(null);
   const result = engine.getResult(state);
   const playing = result.status === "playing";
   const current = players.find((p) => p.id === engine.currentPlayer(state));
-  const canMove = playing && Boolean(current) && !current?.isBot;
+  const canMove = interactive && playing && Boolean(current) && !current?.isBot;
   const win = result.status === "win" ? winningCells(state.board) : null;
   const winSet = new Set(win?.cells ?? []);
 

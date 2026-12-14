@@ -6,7 +6,7 @@ const STEPS = [
   {
     Icon: Share2,
     title: "Play on one device or share a link",
-    text: "Pass the phone between turns or play the computer. Room links for friends elsewhere are coming soon.",
+    text: "Pass the phone between turns, play the computer, or send a room link to friends on their own devices.",
     tint: "bg-player-3/15 text-player-3",
   },
 ];

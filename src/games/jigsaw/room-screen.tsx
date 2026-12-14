@@ -1,18 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Crown, Eye, Flag, ImageUp, Link2, Medal, Share2, Timer, Trophy, Users, WifiOff } from "lucide-react";
+import { Crown, Eye, Flag, ImageUp, Medal, Timer, Trophy, Users, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { formatDuration } from "@/components/account/stats-view";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { usePlayerNames } from "@/hooks/use-settings";
+import { ConnectionChip, NameGate, RoomMessage, ShareBox, useJoinName } from "@/components/rooms/room-ui";
+import { Button } from "@/components/ui/button";
 import { useRecordGame } from "@/hooks/use-record-game";
-import { displayName, useSession } from "@/lib/auth-client";
 import { playerId as getPlayerId, roomCreateKey } from "@/lib/rooms/identity";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
-import { MAX_NAME_LENGTH, settings } from "@/lib/settings";
 import { playSound } from "@/lib/sound";
 import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
@@ -83,74 +79,6 @@ function useRoom(code: string, name: string | null) {
   return { view, status, picture, remote, send, me };
 }
 
-function NameGate({ code, onJoin }: { code: string; onJoin(name: string): void }) {
-  const saved = usePlayerNames();
-  const { data: session } = useSession();
-  const suggestion = session?.user ? displayName(session.user) : (saved[0] ?? "");
-  const [typed, setTyped] = useState<string | null>(null);
-  const value = typed ?? suggestion;
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        const name = value.trim() || "Player";
-        settings.rememberPlayerNames([name]);
-        onJoin(name);
-      }}
-      className="mx-auto flex max-w-sm flex-col gap-4 rounded-[2rem] border border-border bg-card p-6 shadow-clay-lift"
-    >
-      <h1 className="bp-display text-4xl">Join room {code}</h1>
-      <label htmlFor="room-name" className="text-sm font-bold">
-        Your name
-      </label>
-      <Input id="room-name" value={value} onChange={(e) => setTyped(e.target.value)} maxLength={MAX_NAME_LENGTH} autoComplete="nickname" placeholder="Your name…" className="h-12 rounded-full px-4 text-base" />
-      <Button type="submit" size="lg">
-        Join Room
-      </Button>
-    </form>
-  );
-}
-
-function ShareBox({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? `/room/${code}` : `${window.location.origin}/room/${code}`;
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      toast.success("Link copied. Send it to your friends.");
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Couldn't copy. Select the link and copy it instead.");
-    }
-  }
-  const canShare = typeof navigator !== "undefined" && "share" in navigator;
-  return (
-    <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-clay">
-      <p className="bp-pixel text-xs text-muted-foreground">Room code</p>
-      <p className="font-mono text-4xl font-black tracking-[0.2em]" translate="no">
-        {code}
-      </p>
-      <p className="flex items-center gap-2 truncate text-sm text-muted-foreground">
-        <Link2 className="size-4 shrink-0" aria-hidden="true" />
-        <span className="truncate">{link}</span>
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" className="h-11" onClick={copy}>
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy Link"}
-        </Button>
-        {canShare && (
-          <Button variant="outline" className="h-11" onClick={() => navigator.share({ title: "Play a jigsaw on babypandas", url: link }).catch(() => {})}>
-            <Share2 aria-hidden="true" />
-            Share Link
-          </Button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function PlayerList({ view, extra }: { view: RoomView; extra?: (id: string) => React.ReactNode }) {
   return (
     <ul className="space-y-2">
@@ -195,7 +123,7 @@ function Lobby({ view, send, picture }: { view: RoomView; send(m: unknown): void
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
       <div className="space-y-6">
-        <ShareBox code={view.code} />
+        <ShareBox code={view.code} shareTitle="Play a jigsaw on babypandas" />
         <section aria-labelledby="players-title" className="space-y-3">
           <h2 id="players-title" className="flex items-center gap-2 font-heading text-lg font-extrabold">
             <Users className="size-5" aria-hidden="true" /> Players ({view.players.filter((p) => p.connected).length}/8)
@@ -526,12 +454,8 @@ function Game({ view, send, picture, remote }: { view: RoomView; send(m: unknown
 }
 
 export function JigsawRoomScreen({ code }: { code: string }) {
-  const [name, setName] = useState<string | null>(null);
-  const saved = usePlayerNames();
-  const { data: session, isPending } = useSession();
-  const auto = session?.user ? displayName(session.user) : saved[0];
-  const joinName = name ?? auto ?? null;
-  const { view, status, picture, remote, send } = useRoom(code, isPending && !name ? null : joinName);
+  const { name: joinName, ready, setName } = useJoinName();
+  const { view, status, picture, remote, send } = useRoom(code, ready ? joinName : null);
   const record = useRecordGame();
   const recordedRound = useRef(0);
   const configured = useRef(false);
@@ -585,28 +509,12 @@ export function JigsawRoomScreen({ code }: { code: string }) {
   }, [record, view]);
 
   if (!roomsEnabled) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <h1 className="bp-display mb-3 text-4xl">Rooms aren&rsquo;t switched on yet</h1>
-        <p className="mb-6 text-muted-foreground">This copy of babypandas has no room server. Solo puzzles still work.</p>
-        <Link href="/games/jigsaw" className={buttonVariants({ size: "lg" })}>
-          Play Solo
-        </Link>
-      </div>
-    );
+    return <RoomMessage title="Rooms aren’t switched on yet" text="This copy of babypandas has no room server. Solo puzzles still work." href="/games/jigsaw" action="Play Solo" />;
   }
   if (!isRoomCode(code)) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <h1 className="bp-display mb-3 text-4xl">That room code doesn&rsquo;t look right</h1>
-        <p className="mb-6 text-muted-foreground">Room codes have 5 letters and numbers, like K7P2Q.</p>
-        <Link href="/games/jigsaw" className={buttonVariants({ size: "lg" })}>
-          Create a Room
-        </Link>
-      </div>
-    );
+    return <RoomMessage title="That room code doesn’t look right" text="Room codes have 5 letters and numbers, like K7P2Q." href="/games/jigsaw" action="Create a Room" />;
   }
-  if (!joinName && !isPending) {
+  if (!joinName && ready) {
     return (
       <div className="px-4 py-12">
         <NameGate code={code} onJoin={setName} />
@@ -620,12 +528,7 @@ export function JigsawRoomScreen({ code }: { code: string }) {
         <h1 className="bp-display text-4xl sm:text-5xl">
           Jigsaw room <span className="font-mono text-3xl font-black tracking-[0.15em] sm:text-4xl">{code}</span>
         </h1>
-        {status !== "open" && (
-          <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm font-bold text-muted-foreground" aria-live="polite">
-            <WifiOff className="size-4" aria-hidden="true" />
-            {status === "connecting" ? "Connecting…" : "Disconnected"}
-          </span>
-        )}
+        <ConnectionChip status={status} />
       </div>
       {!view ? (
         <p className="py-20 text-center text-muted-foreground" aria-live="polite">

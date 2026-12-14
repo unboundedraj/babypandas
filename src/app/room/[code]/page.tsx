@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { JigsawRoomScreen } from "@/games/jigsaw/room-screen";
+import { RoomRouter } from "@/components/rooms/room-router";
 
 export function generateStaticParams() {
   // Rooms are created on the fly; one placeholder lets the route prerender its shell.
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/room/[code]">): P
 
 async function Room({ params }: { params: PageProps<"/room/[code]">["params"] }) {
   const { code } = await params;
-  return <JigsawRoomScreen code={code.toUpperCase()} />;
+  return <RoomRouter code={code.toUpperCase()} />;
 }
 
 export default function RoomPage({ params }: PageProps<"/room/[code]">) {

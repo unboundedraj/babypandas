@@ -4,9 +4,15 @@
   "main": "server.ts",
   "compatibility_date": "2026-11-01",
   "durable_objects": {
-    "bindings": [{ "name": "JigsawRoom", "class_name": "JigsawRoom" }]
+    "bindings": [
+      { "name": "JigsawRoom", "class_name": "JigsawRoom" },
+      { "name": "TurnRoom", "class_name": "TurnRoom" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JigsawRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["JigsawRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["TurnRoom"] }
+  ],
   "vars": {
     "ALLOWED_ORIGINS": "https://babypandas.vercel.app,http://localhost:3000,http://localhost:3210"
   }

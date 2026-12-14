@@ -14,14 +14,14 @@ function centre(state: DotsAndBoxesState, line: number) {
 
 const DIRS: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
 
-export function DotsAndBoxesBoard({ state, onMove, players }: BoardProps<DotsAndBoxesState, DotsAndBoxesMove>) {
+export function DotsAndBoxesBoard({ state, onMove, players, interactive = true }: BoardProps<DotsAndBoxesState, DotsAndBoxesMove>) {
   const { rows, cols } = state;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [focusLine, setFocusLine] = useState(0);
   const result = engine.getResult(state);
   const playing = result.status === "playing";
   const current = players.find((p) => p.id === engine.currentPlayer(state));
-  const canMove = playing && Boolean(current) && !current?.isBot;
+  const canMove = interactive && playing && Boolean(current) && !current?.isBot;
   const hover = current ? classesFor(current.color) : null;
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 

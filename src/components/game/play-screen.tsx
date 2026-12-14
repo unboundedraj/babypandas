@@ -125,7 +125,7 @@ function Match({ game, setup }: { game: AnyTurnGame; setup: PlaySetup }) {
   );
 }
 
-function Scoreboard({
+export function Scoreboard({
   players,
   wins,
   draws,

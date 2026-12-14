@@ -21,12 +21,12 @@ function Mark({ mark, className, ghost = false }: { mark: "X" | "O"; className: 
   );
 }
 
-export function TicTacToeBoard({ state, onMove, players }: BoardProps<TicTacToeState, TicTacToeMove>) {
+export function TicTacToeBoard({ state, onMove, players, interactive = true }: BoardProps<TicTacToeState, TicTacToeMove>) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const result = engine.getResult(state);
   const win = winningLine(state.board);
   const current = players.find((p) => p.id === engine.currentPlayer(state));
-  const canMove = result.status === "playing" && Boolean(current) && !current?.isBot;
+  const canMove = interactive && result.status === "playing" && Boolean(current) && !current?.isBot;
   const turnSeat = state.turn;
 
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {

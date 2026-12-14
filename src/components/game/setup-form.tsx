@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { PLAYER_COLORS, classesFor, colorNames, type PlayerColor } from "@/games/colors";
 import { modeLabels } from "@/games/labels";
 import { BOT_LEVELS, BOT_NAME, playHref, type PlaySetup } from "@/games/setup";
+import { newRoomCode } from "@/lib/rooms/code";
+import { roomsEnabled } from "@/lib/rooms/transport";
 import type { BotLevel, GameMeta } from "@/games/types";
 import { usePlayerNames } from "@/hooks/use-settings";
 import { displayName, useSession } from "@/lib/auth-client";
@@ -25,20 +27,23 @@ const levelInfo: Record<BotLevel, string> = {
 const segment =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-muted-foreground transition-[color,background-color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-clay";
 
+type SetupMode = PlaySetup["mode"] | "online";
+
 export function SetupForm({ meta }: { meta: GameMeta }) {
   const router = useRouter();
   const saved = usePlayerNames();
   const { data: session } = useSession();
-  const modes = meta.modes.filter((m): m is PlaySetup["mode"] => m !== "online");
+  const modes = meta.modes.filter((m): m is SetupMode => m === "local" || m === "bot" || (m === "online" && roomsEnabled));
 
-  const [mode, setMode] = useState<PlaySetup["mode"]>(modes[0] ?? "local");
+  const [mode, setMode] = useState<SetupMode>(modes[0] ?? "local");
+  const online = mode === "online";
   const [count, setCount] = useState(meta.minPlayers);
   const [typed, setTyped] = useState<(string | undefined)[]>([]);
   const [colors, setColors] = useState<PlayerColor[]>(PLAYER_COLORS.slice(0, meta.maxPlayers));
   const [level, setLevel] = useState<BotLevel>("medium");
 
-  const humans = mode === "bot" ? 1 : count;
-  const seats = mode === "bot" ? Math.max(2, meta.minPlayers) : count;
+  const humans = mode === "local" ? count : 1;
+  const seats = mode === "bot" ? Math.max(2, meta.minPlayers) : mode === "online" ? 1 : count;
 
   // Suggestions until the player types: their username, then names saved on this device.
   const suggestions = useMemo(() => {
@@ -70,6 +75,11 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
     event.preventDefault();
     const names = Array.from({ length: humans }, (_, i) => nameAt(i).trim());
     settings.rememberPlayerNames(names.filter(Boolean));
+    if (online) {
+      // The room screen joins with the name just saved; colours are handed out in the room.
+      router.push(`/room/${newRoomCode()}?game=${meta.slug}`);
+      return;
+    }
     settings.addRecentGame({ slug: meta.slug, mode, players: names.map((n, i) => n || `Player ${i + 1}`), playedAt: Date.now() });
     router.push(playHref(meta.slug, { mode, names, colors: colors.slice(0, seats), level }));
   }
@@ -79,7 +89,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
       {modes.length > 1 && (
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-bold">How do you want to play?</legend>
-          <div role="radiogroup" aria-label="Mode" className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+          <div role="radiogroup" aria-label="Mode" className={cn("grid gap-1 rounded-full bg-muted p-1", modes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
             {modes.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={segment}>
                 <ModeIcon mode={m} className="size-4" />
@@ -104,7 +114,12 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
       )}
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-sm font-bold">{mode === "bot" ? "You and the bot" : "Names and colours"}</legend>
+        <legend className="mb-2 text-sm font-bold">{mode === "bot" ? "You and the bot" : online ? "Your name" : "Names and colours"}</legend>
+        {online && (
+          <p className="-mt-1 text-sm text-muted-foreground">
+            You&rsquo;ll get a room code and a link to send. {meta.maxPlayers > 2 ? `Up to ${meta.maxPlayers} players` : "Your friend"} can join from any device.
+          </p>
+        )}
         {Array.from({ length: seats }, (_, seat) => {
           const isBot = mode === "bot" && seat > 0;
           const color = colors[seat];
@@ -125,7 +140,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
                 ) : (
                   <>
                     <label htmlFor={`name-${seat}`} className="sr-only">
-                      {mode === "bot" ? "Your name" : `Player ${seat + 1} name`}
+                      {mode !== "local" ? "Your name" : `Player ${seat + 1} name`}
                     </label>
                     <Input
                       id={`name-${seat}`}
@@ -133,7 +148,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
                       value={nameAt(seat)}
                       onChange={(e) => setName(seat, e.target.value)}
                       maxLength={MAX_NAME_LENGTH}
-                      placeholder={mode === "bot" ? "Your name…" : `Player ${seat + 1}…`}
+                      placeholder={mode !== "local" ? "Your name…" : `Player ${seat + 1}…`}
                       autoComplete="off"
                       spellCheck={false}
                       list="saved-player-names"
@@ -142,25 +157,27 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
                   </>
                 )}
               </div>
-              <div role="radiogroup" aria-label={`Colour for ${isBot ? BOT_NAME : `player ${seat + 1}`}`} className="flex gap-1.5">
-                {PLAYER_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={color === c}
-                    aria-label={colorNames[c]}
-                    onClick={() => pickColor(seat, c)}
-                    className={cn(
-                      "flex size-11 items-center justify-center rounded-full outline-none transition-transform duration-150 hover:scale-105 focus-visible:ring-3 focus-visible:ring-ring/50",
-                    )}
-                  >
-                    <span className={cn("flex size-7 items-center justify-center rounded-full text-white ring-offset-2 dark:text-[oklch(0.17_0.02_265)] ring-offset-card", classesFor(c).bg, color === c && "ring-2 " + classesFor(c).ring)}>
-                      {color === c && <Check className="size-4" strokeWidth={3} aria-hidden="true" />}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {!online && (
+                <div role="radiogroup" aria-label={`Colour for ${isBot ? BOT_NAME : `player ${seat + 1}`}`} className="flex gap-1.5">
+                  {PLAYER_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={color === c}
+                      aria-label={colorNames[c]}
+                      onClick={() => pickColor(seat, c)}
+                      className={cn(
+                        "flex size-11 items-center justify-center rounded-full outline-none transition-transform duration-150 hover:scale-105 focus-visible:ring-3 focus-visible:ring-ring/50",
+                      )}
+                    >
+                      <span className={cn("flex size-7 items-center justify-center rounded-full text-white ring-offset-2 dark:text-[oklch(0.17_0.02_265)] ring-offset-card", classesFor(c).bg, color === c && "ring-2 " + classesFor(c).ring)}>
+                        {color === c && <Check className="size-4" strokeWidth={3} aria-hidden="true" />}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}
@@ -193,7 +210,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
       )}
 
       <Button type="submit" size="lg" className="group/arrow w-full">
-        Start Game
+        {online ? "Create Room" : "Start Game"}
         <ArrowRight className="transition-transform duration-150 group-hover/arrow:translate-x-[3px]" aria-hidden="true" />
       </Button>
     </form>

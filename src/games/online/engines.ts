@@ -1,0 +1,26 @@
+/**
+ * Turn-based games that can be played in an online room. Server-safe: only
+ * engines and metadata (no React), so the room server can import this file.
+ */
+import { dotsAndBoxesEngine } from "../dots-and-boxes/engine";
+import { meta as dotsAndBoxesMeta } from "../dots-and-boxes/meta";
+import { fourInARowEngine } from "../four-in-a-row/engine";
+import { meta as fourInARowMeta } from "../four-in-a-row/meta";
+import { ticTacToeEngine } from "../tic-tac-toe/engine";
+import { meta as ticTacToeMeta } from "../tic-tac-toe/meta";
+import type { GameEngine, GameMeta } from "../types";
+
+export interface OnlineGame {
+  meta: GameMeta;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  engine: GameEngine<any, any>;
+}
+
+export const ONLINE_GAMES: Record<string, OnlineGame> = {
+  [ticTacToeMeta.slug]: { meta: ticTacToeMeta, engine: ticTacToeEngine },
+  [fourInARowMeta.slug]: { meta: fourInARowMeta, engine: fourInARowEngine },
+  [dotsAndBoxesMeta.slug]: { meta: dotsAndBoxesMeta, engine: dotsAndBoxesEngine },
+};
+
+export const onlineGame = (slug: string | null | undefined): OnlineGame | null =>
+  slug && Object.prototype.hasOwnProperty.call(ONLINE_GAMES, slug) ? ONLINE_GAMES[slug] : null;

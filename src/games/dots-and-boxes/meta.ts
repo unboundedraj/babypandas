@@ -7,7 +7,7 @@ export const meta: GameMeta = {
   description: "Take turns joining two dots with a line. Draw the fourth side of a box to claim it and move again. Most boxes wins.",
   minPlayers: 2,
   maxPlayers: 4,
-  modes: ["local", "bot"],
+  modes: ["local", "bot", "online"],
   category: "strategy",
   avgDurationMin: 10,
   featured: true,

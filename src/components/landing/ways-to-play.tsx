@@ -45,7 +45,7 @@ const WAYS: { mode: GameMode; title: string; text: string; soon?: boolean; pills
   {
     mode: "online",
     title: "Online rooms",
-    text: "Share a room code or link, and each friend plays from their own device. Live now for the Jigsaw Puzzle.",
+    text: "Share a room code or link, and each friend plays from their own device. Every game has rooms.",
     pills: [
       { label: "Room codes", x: 8, y: 0, r: -10, tone: "ink" },
       { label: "Share a link", x: 48, y: 4, r: 8, tone: "blue" },
