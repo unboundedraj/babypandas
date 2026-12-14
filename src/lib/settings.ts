@@ -4,6 +4,7 @@
  * The theme is stored by next-themes under THEME_STORAGE_KEY.
  */
 import type { GameMode } from "@/games/types";
+import { MOTION_STORAGE_KEY, type MotionPreference } from "./motion";
 import { parseGameRecord, type GameRecord } from "./stats/types";
 import { createLocalStore, STORAGE_PREFIX, type StorageLike } from "./storage";
 
@@ -110,6 +111,12 @@ export function createSettings(storage?: () => StorageLike | null) {
     storage,
   });
 
+  const motion = createLocalStore<MotionPreference>({
+    key: MOTION_STORAGE_KEY,
+    defaultValue: "auto",
+    parse: (v) => (v === "auto" || v === "on" || v === "off" ? v : undefined),
+    storage,
+  });
   const history = createLocalStore<GameRecord[]>({
     key: `${STORAGE_PREFIX}history`,
     defaultValue: [],
@@ -122,6 +129,7 @@ export function createSettings(storage?: () => StorageLike | null) {
     playerNames,
     recentGames,
     history,
+    motion,
     addToHistory(record: GameRecord) {
       history.set((saved) => mergeHistory(saved, record));
     },
@@ -141,6 +149,7 @@ export function createSettings(storage?: () => StorageLike | null) {
       playerNames.reset();
       recentGames.reset();
       history.reset();
+      motion.reset();
     },
   };
 }

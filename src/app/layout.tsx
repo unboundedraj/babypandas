@@ -2,12 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Serif, Nunito, Silkscreen } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { AuthStatusProvider } from "@/components/account/auth-status-provider";
+import { MotionSync } from "@/components/layout/motion-sync";
 import { RouteTransition } from "@/components/layout/route-transition";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { authStatus } from "@/lib/auth-status";
+import { motionBootScript } from "@/lib/motion";
 import { THEME_STORAGE_KEY } from "@/lib/settings";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -69,6 +71,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${nunito.variable} ${instrumentSerif.variable} ${silkscreen.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <ThemeProvider
           attribute="class"
@@ -85,6 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </main>
             <SiteFooter />
             <RouteTransition />
+            <MotionSync />
             <Toaster />
           </TooltipProvider>
           </AuthStatusProvider>

@@ -63,6 +63,7 @@ describe("createSettings", () => {
     expect(s.muted.get()).toBe(false);
     expect(s.playerNames.get()).toEqual([]);
     expect(s.recentGames.get()).toEqual([]);
+    expect(s.motion.get()).toBe("auto");
   });
 
   it("saves mute, names and recent games", () => {
@@ -108,6 +109,14 @@ describe("createSettings", () => {
     expect(s.history.get()).toEqual([record]);
     s.resetAll();
     expect(s.history.get()).toEqual([]);
+  });
+
+  it("saves the animations choice and rejects unknown values", () => {
+    const storage = memoryStorage({ "babypandas:motion": '"sometimes"' });
+    const s = createSettings(() => storage);
+    expect(s.motion.get()).toBe("auto");
+    s.motion.set("on");
+    expect(createSettings(() => storage).motion.get()).toBe("on");
   });
 
   it("ignores bad entries in stored data", () => {

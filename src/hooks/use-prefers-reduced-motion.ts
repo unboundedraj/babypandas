@@ -1,19 +1,19 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-
-const QUERY = "(prefers-reduced-motion: reduce)";
+import { MOTION_ATTR, motionReducedNow } from "@/lib/motion";
 
 function subscribe(onChange: () => void) {
-  const mql = window.matchMedia(QUERY);
-  mql.addEventListener("change", onChange);
-  return () => mql.removeEventListener("change", onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: [MOTION_ATTR] });
+  return () => observer.disconnect();
 }
 
 /**
- * Hydration-safe reduced-motion check: false on the server and during
- * hydration, then the real value (and live updates) in the browser.
+ * Whether to keep things still: the player's Animations setting, or the
+ * device's reduced-motion setting on "Auto". Hydration-safe (false on the
+ * server and during hydration).
  */
 export function usePrefersReducedMotion() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
+  return useSyncExternalStore(subscribe, motionReducedNow, () => false);
 }

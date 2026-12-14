@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { confettiHex, isPlayerColor } from "@/games/colors";
 import type { PlaySetup } from "@/games/setup";
 import type { GameDefinition, GameResult, PlayerId } from "@/games/types";
+import { motionReducedNow } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { newRecordId, type GameRecord } from "@/lib/stats/types";
 import { useRecordGame } from "./use-record-game";
@@ -19,9 +20,10 @@ export type SavedTo = "account" | "device" | null;
 const BOT_DELAY_MS = [420, 820] as const;
 
 function celebrate(colors: string[]) {
+  if (motionReducedNow()) return;
   void import("canvas-confetti").then(({ default: confetti }) => {
     const palette = [...colors, "#e0468f", "#ffffff"];
-    const base = { particleCount: 70, spread: 70, startVelocity: 45, ticks: 180, colors: palette, disableForReducedMotion: true, zIndex: 70 };
+    const base = { particleCount: 70, spread: 70, startVelocity: 45, ticks: 180, colors: palette, zIndex: 70 };
     confetti({ ...base, origin: { x: 0.2, y: 0.7 }, angle: 60 });
     confetti({ ...base, origin: { x: 0.8, y: 0.7 }, angle: 120 });
   });

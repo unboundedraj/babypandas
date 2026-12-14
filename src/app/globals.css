@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Reduced motion follows <html data-reduce-motion> (the Animations setting), not just the device. */
+@custom-variant motion-reduce (&:where([data-reduce-motion] *));
+@custom-variant motion-safe (&:where(:not([data-reduce-motion]) *));
 
 @theme inline {
   --color-background: var(--background);
@@ -177,15 +180,13 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ---- babypandas base ---- */
@@ -197,10 +198,8 @@ html {
 html.dark {
   color-scheme: dark;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+html:not([data-reduce-motion]) {
+  scroll-behavior: smooth;
 }
 h1, h2, h3 {
   text-wrap: balance;
@@ -241,11 +240,8 @@ p {
   animation: bp-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
   animation-delay: var(--d, 0ms);
 }
-@media (prefers-reduced-motion: reduce) {
-  .bp-pop,
-  .bp-draw {
-    animation: none;
-  }
+html[data-reduce-motion] :is(.bp-pop, .bp-draw) {
+  animation: none;
 }
 
 /* Page transition: a panda bouncing while the next page arrives. */
@@ -291,12 +287,8 @@ p {
 .bp-pop-in {
   animation: bp-pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bp-bounce,
-  .bp-bounce-shadow,
-  .bp-pop-in {
-    animation: none;
-  }
+html[data-reduce-motion] :is(.bp-bounce, .bp-bounce-shadow, .bp-pop-in) {
+  animation: none;
 }
 
 /* Display type: big serif titles and small pixel labels. */
@@ -397,15 +389,9 @@ html[data-hero-mark] .bp-header-mark {
 .bp-sitter[data-reach="true"] .bp-arm-front { animation: bp-reach 0.9s ease-in-out; }
 .bp-z { animation: bp-float-z 3s ease-out infinite; }
 .bp-tumble { animation: bp-tumble 0.55s cubic-bezier(0.3, 0.7, 0.4, 1); }
-@media (prefers-reduced-motion: reduce) {
-  .bp-panda-svg *,
-  .bp-roamer-hop,
-  .bp-roamer-heart,
-  .bp-z,
-  .bp-tumble {
-    animation: none !important;
-  }
-  .bp-z {
-    opacity: 0.6;
-  }
+html[data-reduce-motion] :is(.bp-panda-svg *, .bp-roamer-hop, .bp-roamer-heart, .bp-z, .bp-tumble) {
+  animation: none !important;
+}
+html[data-reduce-motion] .bp-z {
+  opacity: 0.6;
 }

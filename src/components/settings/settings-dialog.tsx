@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Laptop, Moon, Settings, Sun, Trash2, X } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { useLocalStore } from "@/hooks/use-local-store";
 import { useMuted, usePlayerNames, useRecentGames } from "@/hooks/use-settings";
+import { REDUCE_QUERY, type MotionPreference } from "@/lib/motion";
 import { settings } from "@/lib/settings";
 import { playSound } from "@/lib/sound";
 
@@ -24,6 +26,18 @@ const themes = [
   { value: "dark", label: "Dark", Icon: Moon },
   { value: "system", label: "Device", Icon: Laptop },
 ] as const;
+
+const motionOptions: { value: MotionPreference; label: string }[] = [
+  { value: "auto", label: "Auto" },
+  { value: "on", label: "On" },
+  { value: "off", label: "Off" },
+];
+
+function subscribeDevice(onChange: () => void) {
+  const mql = window.matchMedia(REDUCE_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -43,6 +57,16 @@ export function SettingsDialog() {
   const names = usePlayerNames();
   const recent = useRecentGames();
   const { theme, setTheme } = useTheme();
+  const motion = useLocalStore(settings.motion);
+  const deviceReduces = useSyncExternalStore(subscribeDevice, () => window.matchMedia(REDUCE_QUERY).matches, () => false);
+  const motionHint =
+    motion === "auto"
+      ? deviceReduces
+        ? "Auto: your device asks for less motion, so things stay still. Choose On to see them."
+        : "Auto follows your device's motion setting."
+      : motion === "on"
+        ? "Pandas, page transitions, scroll effects and confetti always play."
+        : "Everything stays still.";
 
   function toggleSound() {
     setMuted(!muted);
@@ -50,7 +74,7 @@ export function SettingsDialog() {
   }
 
   function resetAll() {
-    const before = { muted, names, recent, theme };
+    const before = { muted, names, recent, theme, motion };
     settings.resetAll();
     setTheme("system");
     toast.success("Saved data cleared from this device.", {
@@ -60,6 +84,7 @@ export function SettingsDialog() {
           settings.muted.set(before.muted);
           settings.playerNames.set(before.names);
           settings.recentGames.set(before.recent);
+          settings.motion.set(before.motion);
           setTheme(before.theme ?? "system");
         },
       },
@@ -114,6 +139,23 @@ export function SettingsDialog() {
                 className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-muted-foreground transition-[color,background-color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-clay"
               >
                 <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </Row>
+
+        <Row title="Animations" hint={motionHint}>
+          <div role="radiogroup" aria-label="Animations" className="flex gap-1 rounded-full bg-muted p-1">
+            {motionOptions.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={motion === value}
+                onClick={() => settings.motion.set(value)}
+                className="inline-flex h-10 min-w-14 items-center justify-center rounded-full px-3 text-sm font-bold text-muted-foreground transition-[color,background-color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-clay"
+              >
                 {label}
               </button>
             ))}
