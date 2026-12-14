@@ -1,72 +1,108 @@
+"use client";
+
+import { motion } from "motion/react";
 import { ModeIcon } from "@/components/game/mode-icon";
 import type { GameMode } from "@/games/types";
 import { cn } from "@/lib/utils";
-import { Section } from "./section";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-const tile = "flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-clay";
+type Pill = { label: string; x: number; y: number; r: number; tone: "ink" | "blue" | "pink" | "mint" | "amber" | "light" };
 
-function ModeChip({ mode, tint }: { mode: GameMode; tint: string }) {
+const tones: Record<Pill["tone"], string> = {
+  ink: "bg-foreground text-background",
+  blue: "bg-player-1 text-white dark:text-[oklch(0.17_0.02_265)]",
+  pink: "bg-player-2 text-white dark:text-[oklch(0.17_0.02_265)]",
+  mint: "bg-player-3 text-white dark:text-[oklch(0.17_0.02_265)]",
+  amber: "bg-player-4 text-white dark:text-[oklch(0.17_0.02_265)]",
+  light: "bg-card text-foreground border border-border",
+};
+
+const WAYS: { mode: GameMode; title: string; text: string; soon?: boolean; pills: Pill[] }[] = [
+  {
+    mode: "local",
+    title: "Pass and play",
+    text: "Everyone shares one phone, tablet or laptop and hands it over each turn. The screen always shows whose move it is.",
+    pills: [
+      { label: "One device", x: 4, y: 0, r: -4, tone: "blue" },
+      { label: "2 to 4 players", x: 46, y: 0, r: 6, tone: "ink" },
+      { label: "Hand it over", x: 14, y: 40, r: 14, tone: "light" },
+      { label: "Same sofa", x: 52, y: 42, r: -18, tone: "mint" },
+      { label: "No accounts", x: 26, y: 82, r: -8, tone: "pink" },
+    ],
+  },
+  {
+    mode: "bot",
+    title: "Play the computer",
+    text: "Practise alone against Panda Bot. Easy makes mistakes, Medium mixes it up, Hard plays perfectly.",
+    pills: [
+      { label: "Easy", x: 6, y: 0, r: 8, tone: "mint" },
+      { label: "Medium", x: 32, y: 0, r: -6, tone: "amber" },
+      { label: "Hard", x: 64, y: 2, r: 12, tone: "ink" },
+      { label: "Instant rematch", x: 10, y: 42, r: -14, tone: "light" },
+      { label: "Solo practice", x: 44, y: 76, r: 10, tone: "pink" },
+    ],
+  },
+  {
+    mode: "online",
+    title: "Online rooms",
+    text: "Share a room code or link, and each friend plays from their own device.",
+    soon: true,
+    pills: [
+      { label: "Room codes", x: 8, y: 0, r: -10, tone: "ink" },
+      { label: "Share a link", x: 48, y: 4, r: 8, tone: "blue" },
+      { label: "Any device", x: 20, y: 44, r: 16, tone: "light" },
+      { label: "Coming soon", x: 40, y: 80, r: -6, tone: "pink" },
+    ],
+  },
+];
+
+function PillPile({ pills, delay }: { pills: Pill[]; delay: number }) {
+  const reduce = usePrefersReducedMotion();
   return (
-    <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", tint)}>
-      <ModeIcon mode={mode} className="size-6" />
-    </span>
-  );
-}
-
-/** One phone handed from Player 1 to Player 2. */
-function PassAndPlayArt({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 320 180" className={className} aria-hidden="true" fill="none" strokeLinecap="round">
-      <circle cx="48" cy="112" r="30" className="fill-player-1/15" />
-      <circle cx="48" cy="102" r="10" className="fill-player-1" />
-      <path d="M30 132a18 14 0 0 1 36 0" className="fill-player-1" />
-      <circle cx="272" cy="112" r="30" className="fill-player-2/15" />
-      <circle cx="272" cy="102" r="10" className="fill-player-2" />
-      <path d="M254 132a18 14 0 0 1 36 0" className="fill-player-2" />
-      <path d="M88 64c40-48 104-48 144 0" className="stroke-foreground/30" strokeWidth={4} strokeDasharray="2 10" />
-      <path d="m222 50 11 15-18 3" className="stroke-foreground/30" strokeWidth={4} strokeLinejoin="round" />
-      <rect x="122" y="52" width="76" height="120" rx="18" className="fill-card stroke-foreground/70" strokeWidth={5} />
-      <path d="M150 74v76M170 74v76M134 100h52M134 124h52" className="stroke-foreground/20" strokeWidth={3} />
-      <path d="m137 79 8 8m0-8-8 8M155 103l8 8m0-8-8 8" className="stroke-player-1" strokeWidth={4} />
-      <circle cx="180" cy="83" r="5" className="stroke-player-2" strokeWidth={3.5} />
-      <circle cx="141" cy="137" r="5" className="stroke-player-2" strokeWidth={3.5} />
-    </svg>
+    <div className="relative mt-auto h-36" aria-hidden="true">
+      {pills.map((p, i) => (
+        <motion.span
+          key={p.label}
+          initial={reduce ? false : { y: -260, rotate: p.r * 3, opacity: 0 }}
+          whileInView={{ y: 0, rotate: p.r, opacity: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 13, mass: 0.9, delay: delay + i * 0.09 }}
+          className={cn("bp-pixel absolute rounded-full px-4 py-2.5 text-[0.7rem] whitespace-nowrap shadow-clay", tones[p.tone])}
+          style={{ left: `${p.x}%`, bottom: `${p.y}px` }}
+        >
+          {p.label}
+        </motion.span>
+      ))}
+    </div>
   );
 }
 
 export function WaysToPlay() {
   return (
-    <Section id="ways-to-play" title="Ways to play" lead="Each game supports pass and play first. Bots and online rooms follow, game by game.">
-      <ul className="grid gap-4 md:grid-cols-3 md:grid-rows-2 lg:gap-5">
-        <li className={cn(tile, "md:col-span-2 md:row-span-2 md:justify-between md:p-8")}>
-          <div className="space-y-4">
-            <ModeChip mode="local" tint="bg-player-1/15 text-player-1" />
-            <h3 className="font-heading text-2xl leading-tight font-extrabold sm:text-3xl">Pass and play</h3>
-            <p className="max-w-md text-muted-foreground sm:text-lg">
-              Everyone shares one phone, tablet or laptop and hands it over each turn. The screen always shows whose
-              move it is.
-            </p>
-          </div>
-          <div className="flex justify-center rounded-2xl bg-secondary/60 p-4 dark:bg-secondary/40">
-            <PassAndPlayArt className="h-36 w-auto sm:h-44" />
-          </div>
-        </li>
-        <li className={tile}>
-          <ModeChip mode="bot" tint="bg-player-2/15 text-player-2" />
-          <h3 className="font-heading text-xl leading-tight font-extrabold">Play the computer</h3>
-          <p className="text-muted-foreground">Practise alone against a bot set to Easy, Medium or Hard.</p>
-        </li>
-        <li className={tile}>
-          <div className="flex items-start justify-between gap-3">
-            <ModeChip mode="online" tint="bg-player-3/15 text-player-3" />
-            <span className="rounded-full bg-highlight-soft px-2.5 py-1 text-xs font-bold text-highlight-soft-foreground">
-              Coming soon
-            </span>
-          </div>
-          <h3 className="font-heading text-xl leading-tight font-extrabold">Online rooms</h3>
-          <p className="text-muted-foreground">Share a room code or link, and each friend plays from their own device.</p>
-        </li>
-      </ul>
-    </Section>
+    <section id="ways-to-play" aria-labelledby="ways-title" className="py-20 sm:py-28">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="mb-10 space-y-2">
+          <p className="bp-pixel text-xs text-muted-foreground">Three ways in</p>
+          <h2 id="ways-title" className="bp-display text-5xl sm:text-7xl">
+            Ways to play
+          </h2>
+        </div>
+        <ul className="grid gap-4 md:grid-cols-3 lg:gap-5">
+          {WAYS.map((w, i) => (
+            <li key={w.mode} className="flex min-h-[26rem] flex-col gap-4 overflow-hidden rounded-[2rem] border border-border bg-card p-6 shadow-clay">
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+                  <ModeIcon mode={w.mode} className="size-6" />
+                </span>
+                {w.soon && <span className="rounded-full bg-highlight-soft px-2.5 py-1 text-xs font-bold text-highlight-soft-foreground">Coming soon</span>}
+              </div>
+              <h3 className="bp-display text-4xl">{w.title}</h3>
+              <p className="text-muted-foreground">{w.text}</p>
+              <PillPile pills={w.pills} delay={i * 0.15} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

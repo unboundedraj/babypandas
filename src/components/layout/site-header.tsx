@@ -16,7 +16,7 @@ export function SiteHeader() {
       </a>
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <div className="flex items-center gap-6">
-          <Wordmark />
+          <Wordmark className="bp-header-mark" />
           <NavLinks />
         </div>
         <div className="flex items-center gap-0.5">

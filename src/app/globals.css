@@ -10,6 +10,8 @@
   --font-sans: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-nunito);
+  --font-display: var(--font-instrument-serif);
+  --font-pixel: var(--font-silkscreen);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight-soft: var(--highlight-soft);
@@ -332,4 +334,27 @@ p {
   .bp-pop-in {
     animation: none;
   }
+}
+
+/* Display type: big serif titles and small pixel labels. */
+.bp-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+.bp-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Landing: hide the header wordmark while the giant hero wordmark is on screen. */
+.bp-header-mark {
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+html[data-hero-mark] .bp-header-mark {
+  opacity: 0;
+  translate: 0 -6px;
+  pointer-events: none;
 }

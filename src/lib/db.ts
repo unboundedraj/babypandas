@@ -9,7 +9,7 @@ const globalForMongo = globalThis as unknown as { __bpMongo?: MongoClient };
 export function mongoClient(): MongoClient {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
-  globalForMongo.__bpMongo ??= new MongoClient(uri, { appName: "babypandas", timeoutMS: 15_000 });
+  globalForMongo.__bpMongo ??= new MongoClient(uri, { appName: "babypandas", serverSelectionTimeoutMS: 10_000 });
   return globalForMongo.__bpMongo;
 }
 
