@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { catalogEntries } from "@/games/catalog";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { VisitorCounter } from "./visitor-counter";
 
 /** GitHub's mark, used only to link to a GitHub profile. */
 function GitHubMark({ className }: { className?: string }) {
@@ -151,8 +152,11 @@ export function SiteFooter() {
 
         <div className="border-t border-border/60">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-2 px-4 py-4 text-xs text-muted-foreground sm:grid-cols-3 sm:px-6">
-            <p className="order-2 text-center sm:order-1 sm:text-left">
-              © <CopyrightYear /> <span translate="no">{site.name}</span>
+            <p className="order-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:order-1 sm:justify-start">
+              <span>
+                © <CopyrightYear /> <span translate="no">{site.name}</span>
+              </span>
+              <VisitorCounter />
             </p>
             <p className="order-1 inline-flex items-center justify-center gap-1.5 sm:order-2">
               Created with love

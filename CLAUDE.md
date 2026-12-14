@@ -88,6 +88,9 @@ Games are plug-ins:
 - Every game must call `useRecordGame()` once when a game finishes, with `me` = the seat of this device's player (the human in bot mode; Player 1 in pass and play unless the setup says otherwise).
 - Env vars: see `.env.example` (`.env.local` is git-ignored; never commit secrets).
 
+### Visit counter
+- Footer shows site-wide visits (`VisitorCounter`, `src/components/layout/visitor-counter.tsx`). The first page of a browser session POSTs `/api/visits` (atomic `$inc` in Mongo collection `counters`); later pages GET. Same-origin POSTs only. One document per environment (`visits:production` / `preview` / `development`, `src/lib/visits.ts`), so local runs never touch the live count. Hidden without `MONGODB_URI`.
+
 ### Device storage
 - `src/lib/storage.ts`: `createLocalStore` (JSON, validated on read, in-memory fallback, cross-tab sync) for `useSyncExternalStore`.
 - `src/lib/settings.ts`: `settings.muted`, `settings.playerNames`, `settings.recentGames`, `settings.history` (guest game records), plus `rememberPlayerNames()`, `addRecentGame()`, `addToHistory()`, `forgetPlayerName()` and `resetAll()`. Keys are prefixed `babypandas:`; the theme is `babypandas:theme` (next-themes).
