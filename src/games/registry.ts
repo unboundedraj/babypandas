@@ -3,11 +3,12 @@
  * and add its definition here (and remove it from `planned/` if listed).
  * Pages never import games directly; they read `catalog.ts`.
  */
+import { dotsAndBoxes } from "./dots-and-boxes";
 import { fourInARow } from "./four-in-a-row";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);

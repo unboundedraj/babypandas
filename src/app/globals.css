@@ -257,7 +257,15 @@ p {
 .bp-win-ring {
   animation: bp-win-ring 0.7s ease-in-out infinite alternate;
 }
-html[data-reduce-motion] :is(.bp-pop, .bp-draw, .bp-drop, .bp-win-ring) {
+/* Dots & Boxes: the newest line flashes once. */
+@keyframes bp-line-flash {
+  0% { scale: 1.2; filter: brightness(1.4); }
+  100% { scale: 1; filter: none; }
+}
+.bp-line-flash {
+  animation: bp-line-flash 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-reduce-motion] :is(.bp-pop, .bp-draw, .bp-drop, .bp-win-ring, .bp-line-flash) {
   animation: none;
 }
 

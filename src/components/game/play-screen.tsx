@@ -67,6 +67,7 @@ function Match({ game, setup }: { game: AnyGameDefinition; setup: PlaySetup }) {
         activeSeat={finished ? -1 : c.currentSeat}
         winners={winners}
         labelFor={(seat) => game.seatLabel?.(c.state, seat)}
+        detailFor={(seat) => game.seatDetail?.(c.state, seat)}
       />
 
       <p
@@ -79,6 +80,9 @@ function Match({ game, setup }: { game: AnyGameDefinition; setup: PlaySetup }) {
         {c.botTurn && <PandaHead className="bp-bounce w-7" />}
         {status}
       </p>
+      {!finished && game.turnNote?.(c.state, players) && (
+        <p className="-mt-3 mb-4 text-center text-sm font-bold text-muted-foreground">{game.turnNote(c.state, players)}</p>
+      )}
 
       <Board state={c.state} players={players} onMove={c.play} />
 
@@ -127,6 +131,7 @@ function Scoreboard({
   activeSeat,
   winners,
   labelFor,
+  detailFor,
 }: {
   players: Player[];
   wins: number[];
@@ -134,10 +139,47 @@ function Scoreboard({
   activeSeat: number;
   winners: number[];
   labelFor: (seat: number) => string | undefined;
+  detailFor: (seat: number) => string | undefined;
 }) {
   const two = players.length === 2;
+  if (!two) {
+    // Three or four players: compact one-line cards so the board stays on screen.
+    return (
+      <div className="space-y-2">
+        <div className={cn("grid gap-2", players.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4")}>
+          {players.map((p, seat) => {
+            const cls = classesFor(p.color);
+            const label = labelFor(seat);
+            const detail = detailFor(seat);
+            return (
+              <div
+                key={p.id}
+                className={cn(
+                  "flex min-w-0 items-center gap-2 rounded-2xl border-2 bg-card p-2.5 shadow-clay transition-[border-color,transform] duration-200",
+                  seat === activeSeat ? cn(cls.border, "-translate-y-0.5") : "border-transparent",
+                  winners.includes(seat) && "border-highlight",
+                )}
+              >
+                <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full font-heading text-sm font-black text-white dark:text-[oklch(0.17_0.02_265)]", cls.bg)} aria-hidden="true">
+                  {label ?? seat + 1}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                  <span className="truncate font-bold">{p.name}</span>
+                  {detail && <span className="text-xs font-bold text-muted-foreground tabular-nums">{detail}</span>}
+                </span>
+                <span className="font-heading text-2xl font-black tabular-nums" aria-label={`${p.name}: ${wins[seat]} ${wins[seat] === 1 ? "win" : "wins"}`}>
+                  {wins[seat]}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-center text-xs font-bold text-muted-foreground tabular-nums">Draws: {draws}</p>
+      </div>
+    );
+  }
   return (
-    <div className={cn("grid items-stretch gap-2 sm:gap-3", two ? "grid-cols-[1fr_auto_1fr]" : "grid-cols-2 sm:grid-cols-4")}>
+    <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 sm:gap-3">
       {players.map((p, seat) => {
         const cls = classesFor(p.color);
         const active = seat === activeSeat;
@@ -149,21 +191,22 @@ function Scoreboard({
               "relative flex min-w-0 flex-col gap-1 rounded-3xl border-2 bg-card p-3 shadow-clay transition-[border-color,transform] duration-200 sm:p-4",
               active ? cn(cls.border, "-translate-y-0.5") : "border-transparent",
               winners.includes(seat) && "border-highlight",
-              two && seat === 1 && "items-end text-right",
+              seat === 1 && "items-end text-right",
             )}
           >
-            <div className={cn("flex min-w-0 items-center gap-2", two && seat === 1 && "flex-row-reverse")}>
+            <div className={cn("flex min-w-0 items-center gap-2", seat === 1 && "flex-row-reverse")}>
               <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full font-heading text-sm font-black text-white dark:text-[oklch(0.17_0.02_265)]", cls.bg)} aria-hidden="true">
                 {label ?? seat + 1}
               </span>
               <span className="truncate font-bold">{p.name}</span>
             </div>
+            {detailFor(seat) && <span className="text-xs font-bold text-muted-foreground tabular-nums">{detailFor(seat)}</span>}
             <span className="font-heading text-3xl font-black tabular-nums sm:text-4xl" aria-label={`${p.name}: ${wins[seat]} ${wins[seat] === 1 ? "win" : "wins"}`}>
               {wins[seat]}
             </span>
           </div>
         );
-        if (two && seat === 1) {
+        if (seat === 1) {
           return [
             <div key="draws" className="flex flex-col items-center justify-center px-1 text-center">
               <span className="text-xs font-bold text-muted-foreground">Draws</span>
@@ -174,9 +217,6 @@ function Scoreboard({
         }
         return card;
       })}
-      {!two && (
-        <p className="col-span-full text-center text-sm font-bold text-muted-foreground tabular-nums">Draws: {draws}</p>
-      )}
     </div>
   );
 }

@@ -71,8 +71,12 @@ export interface GameDefinition<S, M> {
   Board: ComponentType<BoardProps<S, M>>;
   Thumbnail?: GameThumbnail;
   bot?: (state: S, me: PlayerId, level: BotLevel) => M;
-  /** Short mark for a seat in this state, e.g. "X" / "O", shown on the scoreboard. */
+  /** Short mark for a seat in this state, e.g. "X" / "O", shown in the scoreboard badge. */
   seatLabel?: (state: S, seat: number) => string;
+  /** A live detail for a seat in this game, e.g. "3 boxes", shown under the name. */
+  seatDetail?: (state: S, seat: number) => string;
+  /** Extra line under the turn status, e.g. "Ana closed a box and goes again". */
+  turnNote?: (state: S, players: Player[]) => string | null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
