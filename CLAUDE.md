@@ -10,7 +10,7 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 - **No accounts.** Player names, recent games, theme and mute are saved in `localStorage`.
 - **No database in phases 1–2.**
 - Work in phases. **Stop after each phase**, summarize, and wait for the go-ahead. Ask when a decision is the user's to make. Ask before big design or architecture changes.
-- Commit at the end of each phase with clear messages (conventional style, e.g. `feat: ...`, `chore: ...`).
+- Commit at the end of each phase with clear messages (conventional style, e.g. `feat: ...`, `chore: ...`). Remote: `origin` = https://github.com/unboundedraj/babypandas (branch `main`).
 - English only.
 
 ## Stack
@@ -36,6 +36,10 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 - Sounds: on by default, mute toggle saved in `localStorage`. Web Audio API or CC0 sounds (e.g. Kenney).
 - Mobile-first.
 - Buttons are pills (`rounded-full`); sizes `default` h-10, `lg` h-12, `icon-lg` 44px. Controls outside running text are at least 44px tall on phones.
+- **Title Case for button labels and button-like chips** ("Play Now", "See All Games", "Pass & Play"). Headings, labels and body text stay in sentence case.
+- Depth: soft "clay" shadows from tokens in `globals.css`: `shadow-clay` on cards and panels, `shadow-clay-lift` on hover or for raised items, `shadow-puffy` on solid buttons. They are tuned separately for light and dark. Don't add one-off shadows.
+- Layout: bento grids (tiles of different sizes) where a section has one lead item, e.g. "Ways to play". (Ideas taken from bergside/awesome-design-skills: claymorphism and bento. Only the ideas, not its palettes or fonts.)
+- Footer ends with the centred credit "Created with love by unboundedraj" and the copyright line. Keep it.
 
 ### Design and copy rules (from the installed skills)
 Skills are installed project-locally from `skills-lock.json` (`npx skills install`; the `.claude/skills/` folder is gitignored):

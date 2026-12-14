@@ -1,8 +1,8 @@
 import type { GameCategory, GameMeta, GameMode } from "./types";
 
 export const modeLabels: Record<GameMode, string> = {
-  local: "Pass & play",
-  bot: "Vs bot",
+  local: "Pass & Play",
+  bot: "Vs Bot",
   online: "Online",
 };
 

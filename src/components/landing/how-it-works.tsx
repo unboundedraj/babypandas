@@ -32,7 +32,7 @@ export function HowItWorks() {
     >
       <ol className="grid gap-4 md:grid-cols-3 lg:gap-5">
         {steps.map(({ Icon, title, text, tint }, i) => (
-          <li key={title} className="relative flex flex-col gap-4 rounded-3xl border border-border bg-card p-6">
+          <li key={title} className="relative flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-clay">
             <div className="flex items-center gap-3">
               <span className={`flex size-12 items-center justify-center rounded-2xl ${tint}`}>
                 <Icon className="size-6" aria-hidden="true" />

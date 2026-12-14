@@ -64,7 +64,7 @@ function FilterGroup({
                 className={cn(
                   chip,
                   active
-                    ? "border-primary bg-primary text-primary-foreground"
+                    ? "border-primary bg-primary text-primary-foreground shadow-puffy"
                     : "border-border bg-card text-foreground hover:border-foreground/25 hover:bg-muted",
                 )}
               >
@@ -88,7 +88,7 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/games">["se
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-col gap-5 rounded-3xl border border-border bg-muted/40 p-5 sm:p-6">
+      <div className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-clay sm:p-6">
         <FilterGroup
           label="Players"
           name="players"
@@ -129,7 +129,7 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/games">["se
             Online rooms and more games are on the way. Clear the filters to see every game.
           </p>
           <Link href="/games" scroll={false} className={buttonVariants({ variant: "outline", className: "h-11" })}>
-            Clear filters
+            Clear Filters
           </Link>
         </div>
       )}

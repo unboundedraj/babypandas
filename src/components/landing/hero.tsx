@@ -25,7 +25,7 @@ export function Hero() {
           </p>
           <div className="bp-enter flex flex-col gap-6" style={enter(240)}>
             <Link href="/games" className={cn(buttonVariants({ size: "lg" }), "group/arrow w-full sm:w-fit")}>
-              Play now
+              Play Now
               <ArrowRight className="transition-transform duration-150 group-hover/arrow:translate-x-[3px]" aria-hidden="true" />
             </Link>
             <div className="space-y-2">
@@ -45,7 +45,7 @@ export function Hero() {
                   className="h-11 rounded-full px-4 font-mono"
                 />
                 <Button variant="secondary" disabled className="h-11 px-5">
-                  Join room
+                  Join Room
                 </Button>
               </div>
               <p id="room-code-note" className="text-sm text-muted-foreground">

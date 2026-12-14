@@ -45,7 +45,7 @@ export function HeroBoard() {
   return (
     <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-sm">
       <Panda />
-      <div className="relative rounded-[2rem] border border-border bg-card p-4 shadow-[0_24px_48px_-24px_oklch(0.3_0.08_260/0.35)] sm:p-5">
+      <div className="relative rounded-[2rem] border border-border bg-card p-4 shadow-clay-lift sm:p-5">
         {/* paws over the top edge */}
         <div aria-hidden="true" className="bp-peek absolute -top-3 left-1/2 flex -translate-x-1/2 gap-16" style={delay(150)}>
           <span className="h-6 w-9 rounded-full bg-[oklch(0.21_0.012_265)] dark:ring-2 dark:ring-white/25" />

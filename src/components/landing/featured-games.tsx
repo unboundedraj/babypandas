@@ -15,7 +15,7 @@ export function FeaturedGames() {
       lead="Quick classics for two, and board games for up to four. New games are added one at a time, starting with Tic-Tac-Toe."
       action={
         <Link href="/games" className={cn(buttonVariants({ variant: "outline" }), "group/arrow h-11 self-start sm:self-auto")}>
-          See all games
+          See All Games
           <ArrowRight className="transition-transform duration-150 group-hover/arrow:translate-x-[3px]" aria-hidden="true" />
         </Link>
       }

@@ -8,7 +8,7 @@ export default function NotFound() {
       <h1 className="font-heading text-3xl font-black tracking-tight">This page is not here</h1>
       <p className="text-muted-foreground">The link may be old, or the game may not be built yet.</p>
       <Link href="/games" className={buttonVariants({ size: "lg" })}>
-        See all games
+        See All Games
       </Link>
     </div>
   );

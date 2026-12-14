@@ -55,7 +55,7 @@ export function GameCard({ entry, className, headingLevel = 3 }: { entry: Catalo
   );
 
   const base =
-    "group/card flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground";
+    "group/card flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-clay";
 
   if (!available) {
     return (
@@ -71,7 +71,7 @@ export function GameCard({ entry, className, headingLevel = 3 }: { entry: Catalo
       aria-labelledby={titleId}
       className={cn(
         base,
-        "outline-none transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_12px_24px_-12px_oklch(0_0_0/0.18)] focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0",
+        "outline-none transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-clay-lift focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0",
         className,
       )}
     >

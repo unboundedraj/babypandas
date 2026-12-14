@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { navLinks, site } from "@/lib/site";
 import { Wordmark } from "./wordmark";
 
@@ -32,8 +33,15 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <div className="mx-auto w-full max-w-6xl px-4 pb-8 text-xs text-muted-foreground sm:px-6">
-        © <CopyrightYear /> <span translate="no">{site.name}</span>
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-1.5 border-t border-border/60 px-4 py-6 text-center text-xs text-muted-foreground sm:px-6">
+        <p className="inline-flex items-center gap-1.5">
+          Created with love
+          <Heart className="size-3.5 fill-highlight text-highlight" aria-hidden="true" />
+          by <span translate="no" className="font-bold text-foreground">unboundedraj</span>
+        </p>
+        <p>
+          © <CopyrightYear /> <span translate="no">{site.name}</span>
+        </p>
       </div>
     </footer>
   );
