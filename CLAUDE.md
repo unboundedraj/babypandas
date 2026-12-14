@@ -17,7 +17,9 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 - Next.js 16 (App Router, TypeScript, `src/`, `@/*` alias). **Read `node_modules/next/dist/docs/` before using Next APIs** (see AGENTS.md).
 - Tailwind CSS v4, shadcn/ui (style `base-nova`, built on `@base-ui/react`, not Radix; `cn` comes from the `cn` package via `@/lib/utils`).
 - `next-themes`, `motion` (Framer Motion), `lucide-react`, `canvas-confetti`, `sonner`.
-- Tests: Vitest (`npm test`). Type check: `npm run typecheck`. Lint: `npm run lint`.
+- Tests: Vitest (`npm test`, config `vitest.config.mts`). Type check: `npm run typecheck`. Lint: `npm run lint`.
+- `next.config.ts` has `cacheComponents` on: request data (`searchParams`, `cookies`) must sit inside `<Suspense>`; `Date.now()`/random values need `"use cache"` or `connection()`. Read `node_modules/next/dist/docs/app/getting-started/caching.md`.
+- shadcn components are Base UI: compose with the `render` prop (`<DropdownMenuTrigger render={<Button … />} />`), not `asChild`. Style a `<Link>` as a button with `buttonVariants()`.
 - Hosting: Vercel Hobby (free). Package manager: npm.
 
 ## Theme and design
@@ -33,6 +35,14 @@ Free, no-signup multiplayer web games for 2, 3 and 4+ players. Players type name
 - Respect `prefers-reduced-motion` for animations and confetti (a global CSS rule exists; also check it in JS before running confetti or `motion` animations).
 - Sounds: on by default, mute toggle saved in `localStorage`. Web Audio API or CC0 sounds (e.g. Kenney).
 - Mobile-first.
+- Buttons are pills (`rounded-full`); sizes `default` h-10, `lg` h-12, `icon-lg` 44px. Controls outside running text are at least 44px tall on phones.
+
+### Design and copy rules (from the installed skills)
+Skills are installed project-locally from `skills-lock.json` (`npx skills install`; the `.claude/skills/` folder is gitignored):
+- **web-design-guidelines** (Vercel): apply its checklist (`.claude/skills/web-design-guidelines/references/command.md`) to every UI change: aria-labels on icon buttons, visible focus rings, `…` not `...`, no `transition: all`, URL holds filter state, reduced motion, touch targets, `color-scheme`/`theme-color`.
+- **design-taste-frontend** (taste-skill): used **selectively**. Keep: its copy rules (plain words that name the thing, no filler words, no exclamation marks, no invented stats, reviews or testimonials, buttons are a verb plus an object), hero entrance once on load, nothing fades in on scroll, hover layer (linked card lifts 2px, button steps up 1px and presses down), its `copy-lint.mjs` on rendered HTML. **Skip:** its dealt palettes and fonts (our theme is fixed), stock photographs, shader effects, static export and the finish gate, unless the user asks.
+- Run copy-lint: `node .claude/skills/design-taste-frontend/scripts/copy-lint.mjs page.html --kind gaming` on HTML saved from the running app.
+- Verify UI by screenshots in light and dark at 390 and 1440 wide (headless Chrome with emulated `prefers-color-scheme`), plus a console-error check.
 
 ## Modes (eventually for every game)
 - `local`: pass and play on one device
@@ -49,6 +59,16 @@ Games are plug-ins:
 - Online connection goes behind a `RoomTransport` interface so PartyKit or Upstash can be swapped.
 - Every engine gets Vitest unit tests (`src/games/<slug>/*.test.ts`): wins, draws, invalid moves, turn order.
 
+- `src/games/catalog.ts` merges registered games (`status: "available"`) with `src/games/planned/` (`"coming-soon"` cards with thumbnails). Landing and `/games` read **only** the catalog. When a game ships: add it to the registry, remove it from `planned/` (Tic-Tac-Toe's meta and thumbnail already live in `src/games/tic-tac-toe/`).
+- A game may export a `Thumbnail` (SVG using theme tokens such as `stroke-player-1`; Tailwind class names must be literal, never built from strings).
+- Display labels (modes, categories, player counts) live in `src/games/labels.ts`.
+
+### Device storage
+- `src/lib/storage.ts`: `createLocalStore` (JSON, validated on read, in-memory fallback, cross-tab sync) for `useSyncExternalStore`.
+- `src/lib/settings.ts`: `settings.muted`, `settings.playerNames`, `settings.recentGames`, plus `rememberPlayerNames()` and `addRecentGame()`. Keys are prefixed `babypandas:`; the theme is `babypandas:theme` (next-themes).
+- Hooks in `src/hooks/use-settings.ts` (`useMuted`, `usePlayerNames`, `useRecentGames`).
+- `src/lib/sound.ts`: `playSound(name)` synthesises sounds with Web Audio (no files) and stays silent when muted.
+
 Folders: `src/games/`, `src/components/{ui,layout,landing,game}/`, `src/lib/`, `src/hooks/`.
 
 ### Routes
@@ -62,7 +82,7 @@ Folders: `src/games/`, `src/components/{ui,layout,landing,game}/`, `src/lib/`, `
 
 ## Roadmap
 1. Setup (done)
-2. Landing page: header (wordmark, Games, How it works, theme + mute toggles), hero (*Play now* → `/games`, *Join a room* disabled "coming soon", subtle animated visual), featured games from the registry plus "coming soon" placeholder cards (Four-in-a-Row, Dots & Boxes, Ludo, Snakes & Ladders), how it works, ways to play, footer, metadata/OG/favicon.
-3. Tic-Tac-Toe: engine and tests, board, setup form, bot (Easy random, Medium mixed, Hard minimax), move sounds, winning-line highlight, confetti, rematch, running score.
+2. Landing page (done): header (wordmark, Games, How it works, theme + mute toggles), hero (*Play now* → `/games`, *Join a room* disabled "coming soon", subtle animated visual), featured games from the registry plus "coming soon" placeholder cards (Four-in-a-Row, Dots & Boxes, Ludo, Snakes & Ladders), how it works, ways to play, footer, metadata/OG/favicon.
+3. Tic-Tac-Toe (next): engine and tests, board, setup form, bot (Easy random, Medium mixed, Hard minimax), move sounds, winning-line highlight, confetti, rematch, running score.
 4. Online rooms layer. Favourite: PartyKit on Cloudflare's free tier; fallback: Upstash Redis (free) with TTL plus a free push service or polling. Check current free limits before deciding.
 5. Then one game at a time. MongoDB Atlas M0 (free) only once there's something lasting to store (stats, leaderboards).

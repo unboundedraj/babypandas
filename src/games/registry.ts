@@ -1,19 +1,12 @@
 /**
- * Central list of games. To add a game, create `src/games/<slug>/` and add its
- * definition here. Landing page and catalog read only from this file.
+ * Central list of playable games. To add a game, create `src/games/<slug>/`
+ * and add its definition here (and remove it from `planned/` if listed).
+ * Pages never import games directly; they read `catalog.ts`.
  */
-import type { AnyGameDefinition, GameMeta } from "./types";
+import type { AnyGameDefinition } from "./types";
 
 export const games: AnyGameDefinition[] = [];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);
-}
-
-export function allGameMeta(): GameMeta[] {
-  return games.map((g) => g.meta);
-}
-
-export function featuredGameMeta(): GameMeta[] {
-  return allGameMeta().filter((m) => m.featured);
 }

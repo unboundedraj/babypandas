@@ -54,10 +54,14 @@ export interface BoardProps<S, M> {
   players: Player[];
 }
 
+/** Small decorative picture of the game, drawn with theme colours. */
+export type GameThumbnail = ComponentType<{ className?: string }>;
+
 export interface GameDefinition<S, M> {
   meta: GameMeta;
   engine: GameEngine<S, M>;
   Board: ComponentType<BoardProps<S, M>>;
+  Thumbnail?: GameThumbnail;
   bot?: (state: S, me: PlayerId, level: BotLevel) => M;
 }
 

@@ -1,0 +1,113 @@
+/**
+ * Everything babypandas remembers on this device. No accounts, no server.
+ * The theme is stored by next-themes under THEME_STORAGE_KEY.
+ */
+import type { GameMode } from "@/games/types";
+import { createLocalStore, STORAGE_PREFIX, type StorageLike } from "./storage";
+
+export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}theme`;
+
+export const MAX_NAME_LENGTH = 20;
+export const MAX_SAVED_NAMES = 12;
+export const MAX_RECENT_GAMES = 10;
+
+export interface RecentGame {
+  slug: string;
+  mode: GameMode;
+  players: string[];
+  /** Milliseconds since epoch. */
+  playedAt: number;
+}
+
+const MODES: readonly GameMode[] = ["local", "bot", "online"];
+
+export function cleanName(name: string): string {
+  return name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
+}
+
+function parseNames(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw
+    .filter((n): n is string => typeof n === "string")
+    .map(cleanName)
+    .filter(Boolean)
+    .slice(0, MAX_SAVED_NAMES);
+}
+
+function parseRecentGames(raw: unknown): RecentGame[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const games: RecentGame[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const { slug, mode, players, playedAt } = item as Record<string, unknown>;
+    if (typeof slug !== "string" || !slug) continue;
+    if (!MODES.includes(mode as GameMode)) continue;
+    if (typeof playedAt !== "number" || !Number.isFinite(playedAt)) continue;
+    games.push({
+      slug,
+      mode: mode as GameMode,
+      players: parseNames(players) ?? [],
+      playedAt,
+    });
+  }
+  return games.slice(0, MAX_RECENT_GAMES);
+}
+
+/** Newest names first, no duplicates (case-insensitive), capped. */
+export function mergeNames(saved: string[], used: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const name of [...used.map(cleanName), ...saved]) {
+    const id = name.toLocaleLowerCase();
+    if (!name || seen.has(id)) continue;
+    seen.add(id);
+    result.push(name);
+  }
+  return result.slice(0, MAX_SAVED_NAMES);
+}
+
+/** Newest first; the same game, mode and line-up appears once. */
+export function mergeRecentGames(saved: RecentGame[], game: RecentGame): RecentGame[] {
+  const entry = { ...game, players: game.players.map(cleanName).filter(Boolean) };
+  const sameLineUp = (g: RecentGame) =>
+    g.slug === entry.slug &&
+    g.mode === entry.mode &&
+    g.players.join("\n").toLocaleLowerCase() === entry.players.join("\n").toLocaleLowerCase();
+  return [entry, ...saved.filter((g) => !sameLineUp(g))].slice(0, MAX_RECENT_GAMES);
+}
+
+export function createSettings(storage?: () => StorageLike | null) {
+  const muted = createLocalStore<boolean>({
+    key: `${STORAGE_PREFIX}muted`,
+    defaultValue: false,
+    parse: (v) => (typeof v === "boolean" ? v : undefined),
+    storage,
+  });
+  const playerNames = createLocalStore<string[]>({
+    key: `${STORAGE_PREFIX}player-names`,
+    defaultValue: [],
+    parse: parseNames,
+    storage,
+  });
+  const recentGames = createLocalStore<RecentGame[]>({
+    key: `${STORAGE_PREFIX}recent-games`,
+    defaultValue: [],
+    parse: parseRecentGames,
+    storage,
+  });
+
+  return {
+    muted,
+    playerNames,
+    recentGames,
+    rememberPlayerNames(names: string[]) {
+      playerNames.set((saved) => mergeNames(saved, names));
+    },
+    addRecentGame(game: RecentGame) {
+      recentGames.set((saved) => mergeRecentGames(saved, game));
+    },
+  };
+}
+
+/** The app-wide settings, backed by localStorage. */
+export const settings = createSettings();
