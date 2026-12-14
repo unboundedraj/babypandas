@@ -10,6 +10,10 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HeroPanda } from "./hero-panda";
 import { PlayZone } from "./play-zone/play-zone";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { normaliseRoomCode } from "@/lib/rooms/code";
+import { roomsEnabled } from "@/lib/rooms/transport";
 
 function HangoutPill() {
   return (
@@ -46,6 +50,15 @@ export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const reduce = usePrefersReducedMotion();
+  const router = useRouter();
+  const [codeError, setCodeError] = useState(false);
+
+  function joinRoom(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = normaliseRoomCode(String(new FormData(event.currentTarget).get("room-code") ?? ""));
+    if (!code) return setCodeError(true);
+    router.push(`/room/${code}`);
+  }
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
   const y = useTransform(scrollYProgress, [0, 1], [0, -90]);
@@ -89,7 +102,7 @@ export function Hero() {
               Play Now
               <ArrowRight className="transition-transform duration-150 group-hover/arrow:translate-x-[3px]" aria-hidden="true" />
             </Link>
-            <div className="flex w-full gap-2 sm:w-auto" role="group" aria-labelledby="room-code-label">
+            <form onSubmit={joinRoom} className="flex w-full gap-2 sm:w-auto" aria-labelledby="room-code-label">
               <label id="room-code-label" htmlFor="room-code" className="sr-only">
                 Room code
               </label>
@@ -100,17 +113,20 @@ export function Hero() {
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                disabled
+                maxLength={7}
+                disabled={!roomsEnabled}
                 aria-describedby="room-code-note"
-                className="h-12 min-w-0 flex-1 rounded-full bg-card/80 px-4 font-mono sm:w-36"
+                aria-invalid={codeError || undefined}
+                onChange={() => setCodeError(false)}
+                className="h-12 min-w-0 flex-1 rounded-full bg-card/80 px-4 font-mono uppercase sm:w-36"
               />
-              <Button variant="secondary" disabled size="lg">
+              <Button type="submit" variant="secondary" disabled={!roomsEnabled} size="lg">
                 Join Room
               </Button>
-            </div>
+            </form>
           </div>
-          <p id="room-code-note" className="bp-pixel text-[0.65rem] text-muted-foreground">
-            Online rooms coming soon
+          <p id="room-code-note" aria-live="polite" className={cn("bp-pixel text-[0.65rem] text-muted-foreground", codeError && "text-destructive")}>
+            {!roomsEnabled ? "Online rooms coming soon" : codeError ? "Room codes have 5 letters and numbers, like K7P2Q" : "Got a code from a friend? Jigsaw rooms are live"}
           </p>
         </div>
       </motion.div>

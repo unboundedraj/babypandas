@@ -45,13 +45,12 @@ const WAYS: { mode: GameMode; title: string; text: string; soon?: boolean; pills
   {
     mode: "online",
     title: "Online rooms",
-    text: "Share a room code or link, and each friend plays from their own device.",
-    soon: true,
+    text: "Share a room code or link, and each friend plays from their own device. Live now for the Jigsaw Puzzle.",
     pills: [
       { label: "Room codes", x: 8, y: 0, r: -10, tone: "ink" },
       { label: "Share a link", x: 48, y: 4, r: 8, tone: "blue" },
       { label: "Any device", x: 20, y: 44, r: 16, tone: "light" },
-      { label: "Coming soon", x: 40, y: 80, r: -6, tone: "pink" },
+      { label: "Together or Race", x: 34, y: 80, r: -6, tone: "pink" },
     ],
   },
 ];

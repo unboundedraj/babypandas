@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowRight, Check, ImageUp, Users } from "lucide-react";
+import { ArrowRight, Check, Flag, ImageUp, User, Users } from "lucide-react";
 import { formatDuration } from "@/components/account/stats-view";
 import { Button } from "@/components/ui/button";
 import { useLocalStore } from "@/hooks/use-local-store";
@@ -12,6 +12,17 @@ import type { GameMeta } from "../types";
 import { GRID, PIECE_OPTIONS, type PieceCount } from "./engine";
 import { PICTURES, UPLOAD_ID, UPLOAD_STORAGE_KEY } from "./pictures";
 import { prepareUpload } from "./render";
+import type { RoomCreateInfo } from "./room-screen";
+import { roomCreateKey } from "@/lib/rooms/identity";
+import { newRoomCode } from "@/lib/rooms/code";
+import { roomsEnabled } from "@/lib/rooms/transport";
+
+type PlayMode = "solo" | "together" | "race";
+const playModes: { value: PlayMode; label: string; text: string; Icon: typeof User }[] = [
+  { value: "solo", label: "Solo", text: "Just you, at your own pace.", Icon: User },
+  { value: "together", label: "Together", text: "Friends join with a link; everyone works on one board.", Icon: Users },
+  { value: "race", label: "Race", text: "Everyone gets the same puzzle; the fastest finisher wins.", Icon: Flag },
+];
 
 const tile =
   "group/tile relative overflow-hidden rounded-2xl border-2 bg-muted text-left outline-none transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-primary aria-checked:shadow-clay";
@@ -26,6 +37,7 @@ export function JigsawSetup({ meta }: { meta: GameMeta }) {
   const [error, setError] = useState<string | null>(null);
   const [pieces, setPieces] = useState<PieceCount>(35);
   const [ghost, setGhost] = useState(true);
+  const [playMode, setPlayMode] = useState<PlayMode>("solo");
 
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -47,12 +59,45 @@ export function JigsawSetup({ meta }: { meta: GameMeta }) {
 
   function start(event: React.FormEvent) {
     event.preventDefault();
+    if (playMode !== "solo") {
+      const code = newRoomCode();
+      const info: RoomCreateInfo = {
+        mode: playMode,
+        pieces,
+        ghost,
+        picture: picture === UPLOAD_ID ? { kind: "upload" } : { kind: "builtin", id: picture },
+      };
+      sessionStorage.setItem(roomCreateKey(code), JSON.stringify(info));
+      router.push(`/room/${code}`);
+      return;
+    }
     const q = new URLSearchParams({ img: picture, pieces: String(pieces), ghost: ghost ? "1" : "0" });
     router.push(`/play/${meta.slug}?${q}`);
   }
 
   return (
     <form onSubmit={start} className="space-y-7">
+      {roomsEnabled && (
+        <fieldset>
+          <legend className="mb-2 text-sm font-bold">How do you want to play?</legend>
+          <div role="radiogroup" aria-label="Play mode" className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
+            {playModes.map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={playMode === value}
+                onClick={() => setPlayMode(value)}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold text-muted-foreground transition-[color,background-color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-clay"
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">{playModes.find((m) => m.value === playMode)?.text}</p>
+        </fieldset>
+      )}
       <fieldset>
         <legend className="mb-2 text-sm font-bold">Picture</legend>
         <div role="radiogroup" aria-label="Picture" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -90,7 +135,7 @@ export function JigsawSetup({ meta }: { meta: GameMeta }) {
         <input ref={fileInput} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
           <p aria-live="polite" className={cn(error && "font-bold text-destructive")}>
-            {error ?? "Your photo stays on this device. It's cropped to 4:3."}
+            {error ?? (playMode === "solo" ? "Your photo stays on this device. It's cropped to 4:3." : "Your photo is shared with your room only and deleted when the room closes.")}
           </p>
           {upload && (
             <button type="button" onClick={() => fileInput.current?.click()} className="min-h-11 rounded-md font-bold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -138,13 +183,15 @@ export function JigsawSetup({ meta }: { meta: GameMeta }) {
       </div>
 
       <Button type="submit" size="lg" className="group/arrow w-full" disabled={busy}>
-        Start Puzzle
+        {playMode === "solo" ? "Start Puzzle" : "Create Room"}
         <ArrowRight className="transition-transform duration-150 group-hover/arrow:translate-x-[3px]" aria-hidden="true" />
       </Button>
-      <p className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-        <Users className="size-4" aria-hidden="true" />
-        Together and Race rooms are coming soon.
-      </p>
+      {!roomsEnabled && (
+        <p className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+          <Users className="size-4" aria-hidden="true" />
+          Together and Race rooms are coming soon.
+        </p>
+      )}
     </form>
   );
 }

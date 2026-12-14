@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Installed agent skills (third-party tooling, not app code):
     ".claude/**",
     ".taste-skill/**",
+    ".wrangler/**",
+    "party/.wrangler/**",
   ]),
 ]);
 

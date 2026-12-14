@@ -45,3 +45,7 @@ next-env.d.ts
 /.taste-skill/
 /shots/
 /.claude/skills/
+
+# Cloudflare local state
+/.wrangler/
+/party/.wrangler/
