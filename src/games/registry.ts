@@ -5,10 +5,11 @@
  */
 import { dotsAndBoxes } from "./dots-and-boxes";
 import { fourInARow } from "./four-in-a-row";
+import { jigsaw } from "./jigsaw";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, jigsaw];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);

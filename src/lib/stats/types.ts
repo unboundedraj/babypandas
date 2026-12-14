@@ -2,7 +2,7 @@
  * One finished game, from the point of view of this device's player ("me").
  * Same shape on the device (guests) and in MongoDB (signed-in players).
  */
-import type { BotLevel, GameMode } from "@/games/types";
+import { GAME_MODES, type BotLevel, type GameMode } from "@/games/types";
 
 export interface GamePlayerRecord {
   name: string;
@@ -25,11 +25,13 @@ export interface GameRecord {
   result: GameRecordResult;
   moves?: number;
   durationMs?: number;
+  /** Variant played, e.g. "35 pieces". */
+  variant?: string;
 }
 
 export type Outcome = "won" | "lost" | "drawn" | "played";
 
-const MODES: readonly GameMode[] = ["local", "bot", "online"];
+const MODES: readonly GameMode[] = GAME_MODES;
 const LEVELS: readonly BotLevel[] = ["easy", "medium", "hard"];
 
 /** Validate anything (stored JSON, a request body) into a GameRecord, or undefined. */
@@ -65,6 +67,7 @@ export function parseGameRecord(raw: unknown): GameRecord | undefined {
   const record: GameRecord = { id: r.id, slug: r.slug, mode: r.mode as GameMode, playedAt: r.playedAt, players, me, result };
   if (typeof r.moves === "number" && Number.isInteger(r.moves) && r.moves >= 0) record.moves = r.moves;
   if (typeof r.durationMs === "number" && Number.isFinite(r.durationMs) && r.durationMs >= 0) record.durationMs = r.durationMs;
+  if (typeof r.variant === "string" && r.variant.trim() && r.variant.length <= 40) record.variant = r.variant.trim();
   return record;
 }
 

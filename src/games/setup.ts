@@ -12,7 +12,7 @@ export const BOT_LEVELS: readonly BotLevel[] = ["easy", "medium", "hard"];
 export const BOT_NAME = "Panda Bot";
 
 export interface PlaySetup {
-  mode: Exclude<GameMode, "online">;
+  mode: Exclude<GameMode, "online" | "solo">;
   /** Seats in order. In bot mode, seat 0 is the human and the rest are bots. */
   players: Player[];
   level: BotLevel;

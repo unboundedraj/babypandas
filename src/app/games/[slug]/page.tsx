@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { catalogEntries } from "@/games/catalog";
 import { durationLabel, modeLabels, playerCountLabel } from "@/games/labels";
 import { getGame } from "@/games/registry";
+import { isCustomGame } from "@/games/types";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -120,7 +121,7 @@ async function GameDetails({ params }: { params: PageProps<"/games/[slug]">["par
               <h2 id="setup" className="mb-6 font-heading text-2xl font-black">
                 Set up a game
               </h2>
-              <SetupForm meta={meta} />
+              {isCustomGame(game) ? <game.Setup meta={meta} /> : <SetupForm meta={meta} />}
             </>
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-4 py-10 text-center">

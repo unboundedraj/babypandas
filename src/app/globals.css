@@ -265,7 +265,15 @@ p {
 .bp-line-flash {
   animation: bp-line-flash 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-html[data-reduce-motion] :is(.bp-pop, .bp-draw, .bp-drop, .bp-win-ring, .bp-line-flash) {
+/* Jigsaw: a piece settles into place. */
+@keyframes bp-snap {
+  0% { scale: 1.08; filter: brightness(1.25); }
+  100% { scale: 1; filter: none; }
+}
+.bp-snap {
+  animation: bp-snap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-reduce-motion] :is(.bp-pop, .bp-draw, .bp-drop, .bp-win-ring, .bp-line-flash, .bp-snap) {
   animation: none;
 }
 

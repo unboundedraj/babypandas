@@ -4,7 +4,7 @@
  */
 import { plannedGames } from "./planned";
 import { games } from "./registry";
-import type { GameCategory, GameMeta, GameMode, GameThumbnail } from "./types";
+import { GAME_MODES, type GameCategory, type GameMeta, type GameMode, type GameThumbnail } from "./types";
 
 export type CatalogStatus = "available" | "coming-soon";
 
@@ -27,7 +27,7 @@ export function featuredEntries(): CatalogEntry[] {
   return catalogEntries().filter((e) => e.meta.featured);
 }
 
-export type PlayerCountFilter = "2" | "3" | "4+";
+export type PlayerCountFilter = "1" | "2" | "3" | "4+";
 
 export interface CatalogFilters {
   players?: PlayerCountFilter;
@@ -35,8 +35,8 @@ export interface CatalogFilters {
   category?: GameCategory;
 }
 
-export const PLAYER_COUNT_FILTERS: readonly PlayerCountFilter[] = ["2", "3", "4+"];
-export const MODE_FILTERS: readonly GameMode[] = ["local", "bot", "online"];
+export const PLAYER_COUNT_FILTERS: readonly PlayerCountFilter[] = ["1", "2", "3", "4+"];
+export const MODE_FILTERS: readonly GameMode[] = GAME_MODES;
 export const CATEGORIES: readonly GameCategory[] = ["classic", "strategy", "party", "board", "card", "word"];
 
 export function supportsPlayerCount(meta: GameMeta, filter: PlayerCountFilter): boolean {

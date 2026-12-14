@@ -111,6 +111,15 @@ describe("createSettings", () => {
     expect(s.history.get()).toEqual([]);
   });
 
+  it("keeps the best puzzle time per variant", () => {
+    const storage = memoryStorage();
+    const s = createSettings(() => storage);
+    expect(s.recordPuzzleTime("35", 90_000)).toBe(true);
+    expect(s.recordPuzzleTime("35", 95_000)).toBe(false);
+    expect(s.recordPuzzleTime("35", 80_000)).toBe(true);
+    expect(s.puzzleBest.get()).toEqual({ "35": 80_000 });
+  });
+
   it("saves the animations choice and rejects unknown values", () => {
     const storage = memoryStorage({ "babypandas:motion": '"sometimes"' });
     const s = createSettings(() => storage);

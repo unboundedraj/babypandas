@@ -1,7 +1,7 @@
-import { Bot, Globe, Smartphone, type LucideProps } from "lucide-react";
+import { Bot, Globe, Smartphone, User, type LucideProps } from "lucide-react";
 import type { GameMode } from "@/games/types";
 
-const icons = { local: Smartphone, bot: Bot, online: Globe } as const;
+const icons = { solo: User, local: Smartphone, bot: Bot, online: Globe } as const;
 
 export function ModeIcon({ mode, ...props }: { mode: GameMode } & LucideProps) {
   const Icon = icons[mode];

@@ -3,7 +3,7 @@
  * optional accounts may later sync this data; guests keep working without one).
  * The theme is stored by next-themes under THEME_STORAGE_KEY.
  */
-import type { GameMode } from "@/games/types";
+import { GAME_MODES, type GameMode } from "@/games/types";
 import { MOTION_STORAGE_KEY, type MotionPreference } from "./motion";
 import { parseGameRecord, type GameRecord } from "./stats/types";
 import { createLocalStore, STORAGE_PREFIX, type StorageLike } from "./storage";
@@ -24,7 +24,7 @@ export interface RecentGame {
   playedAt: number;
 }
 
-const MODES: readonly GameMode[] = ["local", "bot", "online"];
+const MODES: readonly GameMode[] = GAME_MODES;
 
 export function cleanName(name: string): string {
   return name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
@@ -117,6 +117,16 @@ export function createSettings(storage?: () => StorageLike | null) {
     parse: (v) => (v === "auto" || v === "on" || v === "off" ? v : undefined),
     storage,
   });
+  /** Fastest solve per puzzle variant (e.g. "35"), in ms, on this device. */
+  const puzzleBest = createLocalStore<Record<string, number>>({
+    key: `${STORAGE_PREFIX}puzzle-best`,
+    defaultValue: {},
+    parse: (v) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v).filter(([k, ms]) => /^\d{1,3}$/.test(k) && typeof ms === "number" && ms > 0))
+        : undefined,
+    storage,
+  });
   const history = createLocalStore<GameRecord[]>({
     key: `${STORAGE_PREFIX}history`,
     defaultValue: [],
@@ -130,6 +140,14 @@ export function createSettings(storage?: () => StorageLike | null) {
     recentGames,
     history,
     motion,
+    puzzleBest,
+    /** Save a solve time; returns true if it is a new best. */
+    recordPuzzleTime(variant: string, ms: number) {
+      const best = puzzleBest.get()[variant];
+      if (best !== undefined && best <= ms) return false;
+      puzzleBest.set((all) => ({ ...all, [variant]: ms }));
+      return true;
+    },
     addToHistory(record: GameRecord) {
       history.set((saved) => mergeHistory(saved, record));
     },
@@ -150,6 +168,7 @@ export function createSettings(storage?: () => StorageLike | null) {
       recentGames.reset();
       history.reset();
       motion.reset();
+      puzzleBest.reset();
     },
   };
 }

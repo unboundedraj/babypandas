@@ -1,6 +1,7 @@
 import type { GameCategory, GameMeta, GameMode } from "./types";
 
 export const modeLabels: Record<GameMode, string> = {
+  solo: "Solo",
   local: "Pass & Play",
   bot: "Vs Bot",
   online: "Online",
@@ -16,7 +17,7 @@ export const categoryLabels: Record<GameCategory, string> = {
 };
 
 export function playerCountLabel({ minPlayers, maxPlayers }: Pick<GameMeta, "minPlayers" | "maxPlayers">): string {
-  if (minPlayers === maxPlayers) return `${minPlayers} players`;
+  if (minPlayers === maxPlayers) return minPlayers === 1 ? "1 player" : `${minPlayers} players`;
   return `${minPlayers}–${maxPlayers} players`;
 }
 

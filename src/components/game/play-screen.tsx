@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { classesFor } from "@/games/colors";
 import { getGame } from "@/games/registry";
 import { parsePlaySetup, type PlaySetup } from "@/games/setup";
-import type { AnyGameDefinition, Player } from "@/games/types";
+import { isCustomGame, type AnyTurnGame, type Player } from "@/games/types";
 import { useAuthStatus } from "@/components/account/auth-status-provider";
 import { useGameController } from "@/hooks/use-game-controller";
 import { cn } from "@/lib/utils";
@@ -20,12 +20,13 @@ export function PlayScreen({ slug }: { slug: string }) {
   const params = useSearchParams();
   const game = getGame(slug);
   if (!game) return null;
+  if (isCustomGame(game)) return <game.Play />;
   const setup = parsePlaySetup(params, game.meta);
   // A new setup in the URL starts a fresh match.
   return <Match key={params.toString()} game={game} setup={setup} />;
 }
 
-function Match({ game, setup }: { game: AnyGameDefinition; setup: PlaySetup }) {
+function Match({ game, setup }: { game: AnyTurnGame; setup: PlaySetup }) {
   const { enabled: accountsOn } = useAuthStatus();
   const c = useGameController(game, setup);
   const { Board } = game;

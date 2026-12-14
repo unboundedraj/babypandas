@@ -13,7 +13,8 @@ export interface Player {
   isBot?: boolean;
 }
 
-export type GameMode = "local" | "bot" | "online";
+export type GameMode = "solo" | "local" | "bot" | "online";
+export const GAME_MODES: readonly GameMode[] = ["solo", "local", "bot", "online"];
 export type GameCategory = "classic" | "strategy" | "party" | "board" | "card" | "word";
 export type BotLevel = "easy" | "medium" | "hard";
 
@@ -64,6 +65,7 @@ export interface BoardProps<S, M> {
 export type GameThumbnail = ComponentType<{ className?: string }>;
 
 export interface GameDefinition<S, M> {
+  kind?: "turns";
   meta: GameMeta;
   /** How to play, one short sentence per item. */
   rules: string[];
@@ -79,5 +81,23 @@ export interface GameDefinition<S, M> {
   turnNote?: (state: S, players: Player[]) => string | null;
 }
 
+/**
+ * A game with its own setup and play screens (e.g. the jigsaw, which has no
+ * turns). Its rules still live in a pure engine module inside the game folder.
+ */
+export interface CustomGameDefinition {
+  kind: "custom";
+  meta: GameMeta;
+  rules: string[];
+  Thumbnail?: GameThumbnail;
+  /** Rendered on /games/[slug] in place of the standard setup form. */
+  Setup: ComponentType<{ meta: GameMeta }>;
+  /** Rendered on /play/[slug] (inside Suspense, so it may read search params). */
+  Play: ComponentType;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyGameDefinition = GameDefinition<any, any>;
+export type AnyTurnGame = GameDefinition<any, any>;
+export type AnyGameDefinition = AnyTurnGame | CustomGameDefinition;
+
+export const isCustomGame = (g: AnyGameDefinition): g is CustomGameDefinition => g.kind === "custom";

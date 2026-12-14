@@ -19,7 +19,17 @@ function gameName(slug: string) {
   return catalogEntries().find((e) => e.meta.slug === slug)?.meta.name ?? slug;
 }
 
+export function formatDuration(ms: number) {
+  const total = Math.round(ms / 1000);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
 function versus(record: GameRecord) {
+  if (record.mode === "solo") {
+    return [record.variant, record.durationMs !== undefined ? `solved in ${formatDuration(record.durationMs)}` : null].filter(Boolean).join(" · ");
+  }
   const others = opponents(record);
   if (others.length === 0) return "Solo";
   return others.map((p) => (p.bot ? `Bot (${p.bot.charAt(0).toUpperCase()}${p.bot.slice(1)})` : p.name)).join(", ");
@@ -117,7 +127,7 @@ export function StatsView({ records, emptyAction = true }: { records: GameRecord
         </h2>
         <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-clay">
           {recent.map((record) => {
-            const outcome = outcomeStyle[outcomeFor(record)];
+            const outcome = record.mode === "solo" ? { label: "Solved", className: outcomeStyle.won.className } : outcomeStyle[outcomeFor(record)];
             return (
               <li key={record.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 sm:flex-nowrap">
                 <span className={cn("w-16 shrink-0 rounded-full px-2.5 py-1 text-center text-xs font-bold", outcome.className)}>{outcome.label}</span>
@@ -125,8 +135,8 @@ export function StatsView({ records, emptyAction = true }: { records: GameRecord
                   <span className="block font-bold">{gameName(record.slug)}</span>
                   <span className="flex items-center gap-1 truncate text-sm text-muted-foreground">
                     {record.mode === "bot" && <Bot className="size-3.5 shrink-0" aria-hidden="true" />}
-                    vs {versus(record)}
-                    {record.mode !== "bot" && ` · ${modeLabels[record.mode]}`}
+                    {record.mode === "solo" ? versus(record) : `vs ${versus(record)}`}
+                    {record.mode !== "bot" && record.mode !== "solo" && ` · ${modeLabels[record.mode]}`}
                   </span>
                 </span>
                 <time dateTime={new Date(record.playedAt).toISOString()} className="text-sm text-muted-foreground tabular-nums">
