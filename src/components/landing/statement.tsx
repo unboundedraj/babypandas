@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
-import { PixelDissolve } from "./scene/pixel-dissolve";
+import { PixelDissolve } from "./pixel-dissolve";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 const LINES = [
