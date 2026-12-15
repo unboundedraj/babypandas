@@ -7,7 +7,18 @@
  * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE,
  * CharadesRoom → /parties/charades-room/CODE.
  */
+import { DurableObject } from "cloudflare:workers";
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
+import {
+  RELAY_TTL_SECONDS,
+  STUN_ONLY,
+  USAGE_MAX_AGE_MS,
+  parseIceServers,
+  parseUsage,
+  relayStatus,
+  usageQuery,
+  type RelayStatus,
+} from "../src/games/charades/relay";
 import {
   MAX_PICTURE_CHARS,
   applyAction,
@@ -339,8 +350,86 @@ export class CharadesRoom extends BaseRoom {
   }
 }
 
+/**
+ * The video relay budget: one object for the whole account ("global"). It
+ * reads Cloudflare's TURN usage at most every few minutes and hands out short
+ * relay logins only while usage is under the limit (see src/games/charades/relay.ts).
+ */
+export class RelayBudget extends DurableObject<Cloudflare.Env> {
+  private configured() {
+    const e = this.env;
+    return Boolean(e.TURN_KEY_ID && e.TURN_KEY_API_TOKEN && e.CF_ANALYTICS_TOKEN && e.CF_ACCOUNT_ID);
+  }
+
+  /** Account TURN egress over the window, cached; null when it can't be read. */
+  private async usage(): Promise<number | null> {
+    const cached = await this.ctx.storage.get<{ bytes: number | null; at: number }>("usage");
+    if (cached && Date.now() - cached.at < USAGE_MAX_AGE_MS) return cached.bytes;
+    let bytes: number | null = null;
+    try {
+      const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+        method: "POST",
+        headers: { authorization: `Bearer ${this.env.CF_ANALYTICS_TOKEN}`, "content-type": "application/json" },
+        body: JSON.stringify({ query: usageQuery(this.env.CF_ACCOUNT_ID!, Date.now()) }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      bytes = res.ok ? parseUsage(await res.json()) : null;
+    } catch {
+      bytes = null;
+    }
+    // A failed reading is kept for one minute only, then tried again.
+    await this.ctx.storage.put("usage", { bytes, at: bytes === null ? Date.now() - USAGE_MAX_AGE_MS + 60_000 : Date.now() });
+    return bytes;
+  }
+
+  async status(): Promise<RelayStatus> {
+    if (!this.configured()) return relayStatus(false, null);
+    return relayStatus(true, await this.usage());
+  }
+
+  /** ICE servers for one player: with a relay login while the budget allows, else free STUN only. */
+  async iceServers(): Promise<{ status: RelayStatus; iceServers: unknown }> {
+    const status = await this.status();
+    if (!status.relay) return { status, iceServers: STUN_ONLY };
+    try {
+      const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${this.env.TURN_KEY_ID}/credentials/generate-ice-servers`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${this.env.TURN_KEY_API_TOKEN}`, "content-type": "application/json" },
+        body: JSON.stringify({ ttl: RELAY_TTL_SECONDS, customIdentifier: "charades" }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const servers = res.ok ? parseIceServers(await res.json()) : null;
+      if (servers) return { status, iceServers: servers };
+    } catch {
+      // fall through to STUN only
+    }
+    return { status: { ...status, relay: false }, iceServers: STUN_ONLY };
+  }
+}
+
+function corsHeaders(request: Request, env: Cloudflare.Env): Record<string, string> | null {
+  const origin = request.headers.get("Origin");
+  const allowed = (env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (allowed.length && (!origin || !allowed.includes(origin))) return null;
+  return { "content-type": "application/json", "cache-control": "no-store", vary: "Origin", ...(origin ? { "access-control-allow-origin": origin } : {}) };
+}
+
 export default {
   async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    // GET /relay/status → { online, relay }; POST /relay/ice → { status, iceServers }.
+    if (pathname === "/relay/status" || pathname === "/relay/ice") {
+      const headers = corsHeaders(request, env);
+      if (!headers) return new Response("{}", { status: 403 });
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...headers, "access-control-allow-methods": "GET, POST" } });
+      const budget = env.RelayBudget.get(env.RelayBudget.idFromName("global"));
+      if (pathname === "/relay/status" && request.method === "GET") return new Response(JSON.stringify(await budget.status()), { headers });
+      if (pathname === "/relay/ice" && request.method === "POST") return new Response(JSON.stringify(await budget.iceServers()), { headers });
+      return new Response("{}", { status: 405, headers });
+    }
     return (await routePartykitRequest(request, env)) ?? new Response("babypandas rooms", { status: 404 });
   },
 } satisfies ExportedHandler<Cloudflare.Env>;

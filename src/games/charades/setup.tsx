@@ -12,6 +12,7 @@ import { roomsEnabled } from "@/lib/rooms/transport";
 import { MAX_NAME_LENGTH, settings as stored } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import type { GameMeta } from "../types";
+import { useCharadesOnline } from "./use-online";
 import {
   DEFAULT_SETTINGS,
   ERAS,
@@ -106,6 +107,19 @@ export function CharadesSetup({ meta }: { meta: GameMeta }) {
 }
 
 function OnlineSetup({ slug }: { slug: string }) {
+  const online = useCharadesOnline();
+  if (online === false) {
+    return (
+      <div className="rounded-3xl bg-muted p-5 text-center">
+        <p className="font-heading text-lg font-black">Online Dumb Charades is back next month</p>
+        <p className="mt-1 text-sm text-muted-foreground">This month&rsquo;s free video allowance is used up. You can still play on one device.</p>
+      </div>
+    );
+  }
+  return <OnlineForm slug={slug} />;
+}
+
+function OnlineForm({ slug }: { slug: string }) {
   const router = useRouter();
   const { name } = useJoinName();
   const [typed, setTyped] = useState<string | null>(null);

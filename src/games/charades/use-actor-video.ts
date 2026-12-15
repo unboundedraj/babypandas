@@ -12,7 +12,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * `answer`; both trickle `ice` candidates.
  */
 
-export const ICE_SERVERS: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+/** ICE servers to use (free STUN, plus a relay login while the budget allows); kept in a ref so updates don't drop calls. */
+export type IceRef = { readonly current: RTCIceServer[] };
 /** Kept low so a phone can send to a whole room (up to 15 viewers). */
 const MAX_BITRATE = 350_000;
 
@@ -87,7 +88,7 @@ async function capBitrate(sender: RTCRtpSender) {
 }
 
 /** Actor side: one connection per viewer who says hello, while `stream` is live. */
-export function useSendVideo(stream: MediaStream | null, send: SignalSink, subscribe: SignalSource) {
+export function useSendVideo(stream: MediaStream | null, ice: IceRef, send: SignalSink, subscribe: SignalSource) {
   const peers = useRef(new Map<string, RTCPeerConnection>());
   const waiting = useRef(new Set<string>());
   const offeredAt = useRef(new Map<string, number>());
@@ -101,7 +102,7 @@ export function useSendVideo(stream: MediaStream | null, send: SignalSink, subsc
         return;
       }
       peers.current.get(key)?.close();
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const pc = new RTCPeerConnection({ iceServers: ice.current });
       peers.current.set(key, pc);
       offeredAt.current.set(key, Date.now());
       pc.onicecandidate = (e) => e.candidate && send(key, { kind: "ice", candidate: e.candidate.toJSON() });
@@ -118,7 +119,7 @@ export function useSendVideo(stream: MediaStream | null, send: SignalSink, subsc
         pc.close();
       }
     },
-    [send],
+    [send, ice],
   );
 
   useEffect(() => {
@@ -164,7 +165,7 @@ export function useSendVideo(stream: MediaStream | null, send: SignalSink, subsc
 }
 
 /** Viewer side: ask the actor for video and show it. */
-export function useReceiveVideo(actorKey: string | null, active: boolean, send: SignalSink, subscribe: SignalSource) {
+export function useReceiveVideo(actorKey: string | null, active: boolean, ice: IceRef, send: SignalSink, subscribe: SignalSource) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [state, setState] = useState<ViewerState>("waiting");
   const pcRef = useRef<RTCPeerConnection | null>(null);
@@ -185,15 +186,14 @@ export function useReceiveVideo(actorKey: string | null, active: boolean, send: 
       if (stopped || from !== actorKey || !isSignal(data)) return;
       if (data.kind === "offer") {
         reset();
-        const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+        const pc = new RTCPeerConnection({ iceServers: ice.current });
         pcRef.current = pc;
         createdAt = Date.now();
         pc.onicecandidate = (e) => e.candidate && send(actorKey, { kind: "ice", candidate: e.candidate.toJSON() });
-        pc.ontrack = (e) => {
-          setStream(e.streams[0] ?? new MediaStream([e.track]));
-          setState("playing");
-        };
+        pc.ontrack = (e) => setStream(e.streams[0] ?? new MediaStream([e.track]));
         pc.onconnectionstatechange = () => {
+          // "Playing" only once the connection is really up, not when the track is merely announced.
+          if (pc.connectionState === "connected") setState("playing");
           // A dropped connection: forget it, so the next hello asks for a new one.
           if (pc.connectionState === "failed" || pc.connectionState === "closed") {
             if (pcRef.current === pc) pcRef.current = null;
@@ -235,7 +235,7 @@ export function useReceiveVideo(actorKey: string | null, active: boolean, send: 
       setStream(null);
       setState("waiting");
     };
-  }, [actorKey, active, send, subscribe]);
+  }, [actorKey, active, ice, send, subscribe]);
 
   return { stream, state };
 }

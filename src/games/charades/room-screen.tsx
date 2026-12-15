@@ -13,6 +13,7 @@ import { celebrate } from "@/hooks/use-game-controller";
 import { useRecordGame } from "@/hooks/use-record-game";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { playerId as getPlayerId } from "@/lib/rooms/identity";
+import { getIceServers } from "@/lib/rooms/relay";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
 import { playSound } from "@/lib/sound";
 import { newRecordId } from "@/lib/stats/types";
@@ -30,6 +31,8 @@ import {
   type ChatMessage,
   type RoomSettings,
 } from "./room";
+import { STUN_ONLY } from "./relay";
+import { useCharadesOnline } from "./use-online";
 import { useCamera, useReceiveVideo, useSendVideo, type Signal } from "./use-actor-video";
 
 const PARTY = "charades-room";
@@ -87,9 +90,37 @@ function useCharadesRoom(code: string, name: string | null) {
   return { view, status, offset, send, signal, subscribe };
 }
 
+export function PausedMessage() {
+  return (
+    <RoomMessage
+      title="Online Dumb Charades is back next month"
+      text="This month's free video allowance is used up, so online rooms are paused until next month. You can still play on one device."
+      href="/games/charades"
+      action="Play on One Device"
+    />
+  );
+}
+
+/** ICE servers for this player's video calls, refreshed before the relay login runs out. */
+function useIceServers() {
+  const ref = useRef<RTCIceServer[]>(STUN_ONLY);
+  useEffect(() => {
+    let stopped = false;
+    const load = () => void getIceServers().then((servers) => !stopped && (ref.current = servers));
+    load();
+    const id = window.setInterval(load, 45 * 60 * 1000);
+    return () => {
+      stopped = true;
+      window.clearInterval(id);
+    };
+  }, []);
+  return ref;
+}
+
 export function CharadesRoomScreen({ code }: { code: string }) {
   const { name, ready, setName } = useJoinName();
-  const room = useCharadesRoom(code, ready ? name : null);
+  const online = useCharadesOnline();
+  const room = useCharadesRoom(code, ready && online !== false ? name : null);
   const { view, status } = room;
   useWakeLock(!!view && view.phase !== "lobby");
 
@@ -99,6 +130,7 @@ export function CharadesRoomScreen({ code }: { code: string }) {
   if (!isRoomCode(code)) {
     return <RoomMessage title="That room code doesn’t look right" text="Room codes have 5 letters and numbers, like K7P2Q." href="/games" action="See All Games" />;
   }
+  if (online === false) return <PausedMessage />;
   if (!name && ready) {
     return (
       <div className="px-4 py-12">
@@ -373,15 +405,16 @@ function Game({ view, room }: { view: CharadesView; room: Room }) {
   const amActor = !!turn && turn.actor === me?.key;
   const live = view.phase === "choosing" || view.phase === "acting";
   const camera = useCamera(amActor && live);
+  const ice = useIceServers();
   // Tell the room whether the actor's camera is on, so viewers know what to expect.
   const cameraOn = camera.state === "on";
   const reported = amActor && live ? turn?.camera : undefined;
   useEffect(() => {
     if (reported !== undefined && reported !== cameraOn) room.send({ type: "camera", on: cameraOn });
   }, [reported, cameraOn, room]);
-  useSendVideo(amActor && view.phase === "acting" ? camera.stream : null, room.signal, room.subscribe);
+  useSendVideo(amActor && view.phase === "acting" ? camera.stream : null, ice, room.signal, room.subscribe);
   const watching = view.phase === "acting" && !!turn?.actor && !!turn?.camera && !amActor;
-  const remote = useReceiveVideo(watching ? turn!.actor : null, watching, room.signal, room.subscribe);
+  const remote = useReceiveVideo(watching ? turn!.actor : null, watching, ice, room.signal, room.subscribe);
 
   // Sounds, confetti and the saved record, once per change.
   const seen = useRef<{ version: number; phase: string; outcome: string | null } | null>(null);
