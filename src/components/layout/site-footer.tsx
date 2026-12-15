@@ -102,7 +102,7 @@ export function SiteFooter() {
           <div className="max-w-sm space-y-3">
             <p className="font-heading text-2xl leading-snug font-extrabold sm:text-3xl">Your online free gaming hangout zone</p>
             <p className="text-sm text-muted-foreground">
-              Games for 2 to 4 players. Play as a guest, or sign in later to keep your stats.
+              Games for 1 to 16 players. Play as a guest, or sign in later to keep your stats.
             </p>
           </div>
 

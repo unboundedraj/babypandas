@@ -32,7 +32,7 @@ export default function OpengraphImage() {
             <span>in seconds.</span>
             <span style={{ color: BLUE }}>No signup.</span>
           </div>
-          <div style={{ marginTop: 28, fontSize: 30, color: "#5b5f6b" }}>{`Free games for 2 to 4 players · ${site.name}`}</div>
+          <div style={{ marginTop: 28, fontSize: 30, color: "#5b5f6b" }}>{`Free games for 1 to 16 players · ${site.name}`}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18, padding: 28, background: "white", borderRadius: 44, border: "2px solid #e6e2da" }}>
           {[0, 1, 2].map((row) => (

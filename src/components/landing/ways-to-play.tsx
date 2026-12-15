@@ -24,7 +24,7 @@ const WAYS: { mode: GameMode; title: string; text: string; soon?: boolean; pills
     text: "Everyone shares one phone, tablet or laptop and hands it over each turn. The screen always shows whose move it is.",
     pills: [
       { label: "One device", x: 4, y: 0, r: -4, tone: "blue" },
-      { label: "2 to 4 players", x: 46, y: 0, r: 6, tone: "ink" },
+      { label: "Up to 16 players", x: 46, y: 0, r: 6, tone: "ink" },
       { label: "Hand it over", x: 14, y: 40, r: 14, tone: "light" },
       { label: "Same sofa", x: 52, y: 42, r: -18, tone: "mint" },
       { label: "No accounts", x: 26, y: 82, r: -8, tone: "pink" },

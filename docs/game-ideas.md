@@ -9,9 +9,8 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 | 3 | 8-Ball Pool | idea | 2 | pass and play, bot, online |
-| 4 | Dumb Charades assistant | idea | 2+ teams, one device | offline |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, Jigsaw Puzzle (all with online rooms).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, Jigsaw Puzzle (all with online rooms), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -65,17 +64,20 @@ Two players pot their group (solids or stripes), then the 8-ball, on a top-down 
 - Bot: tries many angles and powers in the engine and picks the best result; levels add aim error.
 - Controls must work by touch: drag back from the cue ball to aim and set power.
 
-## Dumb Charades assistant (idea)
+## Dumb Charades (built)
 
-An offline party helper on one device: it picks a movie for the actor, runs the timer and keeps score.
+An offline party helper on one device (`src/games/charades/`, a `kind: "custom"` game): it picks a film for the actor, runs the timer and keeps score.
 
-**Build notes**
-- **Teams:** 2 or more teams with names; turns rotate through the teams.
-- **Movie picks:** a large built-in movie library, drawn without repeats in a session. The actor sees the title with a hold-to-reveal screen so the guessers can't peek.
-- **Turn:** a countdown timer (e.g. 60, 90 or 120 seconds) with a sound when time runs out. **Guessed** scores a point, **Skip** moves to the next title (maybe with a limited number of skips).
-- **Scoring:** a running scoreboard per team; the game ends after a set number of rounds or a target score.
-- **Works offline:** the whole library ships with the site, so no connection is needed during play.
-- **Open questions:**
-  - Which films: Hollywood, Bollywood, or both, with filters by decade and difficulty?
-  - Roughly how many titles?
-  - Where the list comes from: it must be free to use, for example built from Wikidata (CC0).
+- **Teams:** 2–4 named teams (team colours player-1..4); turns rotate, and the same team starts every round.
+- **Films:** about 1,000 Bollywood (Hindi, India) and 1,000 Hollywood (English, US) titles in `movies.json`, built from Wikidata (CC0) by `scripts/build-charades-movies.mjs`. The most viewed 40% on English Wikipedia over the last 12 months are "easy". Rerun the script to refresh the list.
+- **Setup:** films (Bollywood, Hollywood, Both), difficulty (Easy, Mixed, Hard), years (before 1990, 1990–2009, 2010 on), 60/90/120 seconds, 3/5/10 rounds, 0/1/2 skips per turn. Settings travel in the URL.
+- **Turn:** one film per turn. Hold the card to see it (pointer, or hold Space or Enter); Start Timer; Guessed It (1 point), Skip, Pause/Resume, Give Up. Beeps over the last five seconds; time up ends the turn. No repeats until the pool runs out.
+- **Extras:** a Charades Signs card with the usual gestures; the screen stays on during play (Wake Lock, where supported).
+- **End:** after the set rounds (or End Game Now); the highest score wins, ties share. Saved to stats with `me: null`.
+
+**Online rooms** (`room.ts`, `room-screen.tsx`, `use-actor-video.ts`; party `charades-room`)
+- **Lobby:** the host names 2–4 teams; players join one (up to 6 a team, 16 a room); the host can move players and sets the time per act (60s, 90s, 2 or 3 min), rounds (2–5; every team acts once a round), suggested films (Bollywood, Hollywood, both) and difficulty. Every team needs 2 players to start.
+- **Choosing:** someone on the acting team taps I'll Act and turns on their camera. The rival team (the other team; with 3–4 teams, the team that just acted) picks one of 3 suggested films, shuffles, or types any title. The actor sees the film and taps Start Acting.
+- **Acting:** everyone sees the actor's camera, with no sound. The acting team guesses in the chat: a message matching the title (ignoring capitals, punctuation, accents and "the/a/an"; longer titles may sit inside a sentence) scores 1 point at once, and the actor can tap Correct on a near miss. The actor can't type. Other teams' messages are hidden from the acting team while it chooses and acts. Time up or Give Up ends the turn.
+- **Results:** anyone taps Next; after the last round the scores show, and the host can play again (the other team starts) or go back to the lobby.
+- **Later:** a TURN relay for networks where direct video fails (Cloudflare Realtime TURN has a free monthly allowance; it needs the user's go-ahead first).

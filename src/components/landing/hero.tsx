@@ -95,7 +95,7 @@ export function Hero() {
             Play with friends in seconds. <em className="text-primary">No signup.</em>
           </h1>
           <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
-            Free board and party games for 2 to 4 players. Pass one device around or play against the computer.
+            Free board and party games, from solo puzzles to parties of 16. Pass one device around, play the computer, or open a room for friends.
           </p>
           <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
             <Link href="/games" className={cn(buttonVariants({ size: "lg" }), "group/arrow w-full sm:w-auto")}>

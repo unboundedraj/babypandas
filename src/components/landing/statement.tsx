@@ -12,7 +12,7 @@ const LINES = [
   { text: "Bring your friends.", range: [0.42, 0.6], accent: true },
 ] as const;
 
-const FACTS = ["2 to 4 players", "Plays in any browser", "No signup needed"];
+const FACTS = ["1 to 16 players", "Plays in any browser", "No signup needed"];
 
 /** One line that wipes from pixel type into serif type as the section scrolls. */
 function Line({ text, range, accent, progress }: { text: string; range: readonly [number, number]; accent?: boolean; progress: MotionValue<number> }) {

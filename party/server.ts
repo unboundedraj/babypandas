@@ -4,7 +4,8 @@
  * puzzles, src/games/online/room.ts for turn-based games); this file only
  * connects WebSockets to them, saves state, and cleans up.
  *
- * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE.
+ * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE,
+ * CharadesRoom → /parties/charades-room/CODE.
  */
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import {
@@ -17,6 +18,14 @@ import {
   viewFor,
   type RoomState,
 } from "../src/games/jigsaw/room";
+import {
+  applyCharadesAction,
+  charadesViewFor,
+  disconnectCharades,
+  newCharadesRoom,
+  parseCharadesAction,
+  type CharadesRoomState,
+} from "../src/games/charades/room";
 import { applyTurnAction, disconnectTurn, newTurnRoom, parseTurnAction, turnViewFor, type TurnRoomState } from "../src/games/online/room";
 
 type ConnState = { playerId?: string; tokens?: number; refilledAt?: number };
@@ -239,6 +248,87 @@ export class TurnRoom extends BaseRoom {
     const id = connection.state?.playerId;
     if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
       const next = disconnectTurn(this.room, id);
+      if (next !== this.room) {
+        this.room = next;
+        await this.ctx.storage.put("room", this.room);
+        this.sendViews();
+      }
+    }
+    await this.scheduleCleanup(connection);
+  }
+}
+
+/** Online Dumb Charades: teams, film picks, guesses in the chat, and WebRTC signals for the actor's camera. */
+export class CharadesRoom extends BaseRoom {
+  room!: CharadesRoomState;
+
+  async onStart() {
+    this.room = (await this.ctx.storage.get<CharadesRoomState>("room")) ?? newCharadesRoom(this.name, randomSeed());
+  }
+
+  protected reset() {
+    this.room = newCharadesRoom(this.name, randomSeed());
+  }
+
+  /** GET tells the site whether a code is a charades room (for the Join Room box). */
+  async onRequest(request: Request) {
+    const origin = request.headers.get("Origin");
+    const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store", vary: "Origin" };
+    if (origin && this.originAllowed(origin)) headers["access-control-allow-origin"] = origin;
+    if (request.method !== "GET" || !isRoomCode(this.name)) return new Response("{}", { status: 405, headers });
+    const live = this.room.players.length > 0;
+    return new Response(JSON.stringify({ slug: live ? "charades" : null, phase: live ? this.room.phase : null }), { headers });
+  }
+
+  private sendViews() {
+    const now = Date.now();
+    for (const c of this.getConnections<ConnState>()) {
+      const id = c.state?.playerId;
+      if (id) this.send(c, { type: "state", room: charadesViewFor(this.room, id, now) });
+    }
+  }
+
+  async onMessage(connection: Connection<ConnState>, message: WSMessage) {
+    if (typeof message !== "string" || message.length > 16_000) return;
+    if (!this.allow(connection)) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(message);
+    } catch {
+      return;
+    }
+    const action = parseCharadesAction(data);
+    if (!action) return;
+    if (action.type === "join") connection.setState({ ...(connection.state ?? {}), playerId: action.playerId });
+    const by = connection.state?.playerId;
+    if (!by) return this.send(connection, { type: "error", message: "Join the room first." });
+
+    // Camera set-up messages go straight to one player (not saved).
+    if (action.type === "signal") {
+      const from = this.room.players.find((p) => p.id === by);
+      const to = this.room.players.find((p) => p.key === action.to);
+      if (!from || !to) return;
+      for (const c of this.getConnections<ConnState>()) {
+        if (c.state?.playerId === to.id) this.send(c, { type: "signal", from: from.key, data: action.data });
+      }
+      return;
+    }
+
+    const result = applyCharadesAction(this.room, action, by, Date.now(), randomSeed());
+    this.room = result.state;
+    if (result.error) this.send(connection, { type: "error", message: result.error });
+    if (result.changed) {
+      await this.ctx.storage.put("room", this.room);
+      this.sendViews();
+    } else if (action.type === "join") {
+      this.send(connection, { type: "state", room: charadesViewFor(this.room, by, Date.now()) });
+    }
+  }
+
+  async onClose(connection: Connection<ConnState>) {
+    const id = connection.state?.playerId;
+    if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
+      const next = disconnectCharades(this.room, id, Date.now());
       if (next !== this.room) {
         this.room = next;
         await this.ctx.storage.put("room", this.room);
