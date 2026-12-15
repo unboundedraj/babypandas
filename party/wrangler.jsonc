@@ -7,18 +7,17 @@
     "bindings": [
       { "name": "JigsawRoom", "class_name": "JigsawRoom" },
       { "name": "TurnRoom", "class_name": "TurnRoom" },
-      { "name": "CharadesRoom", "class_name": "CharadesRoom" },
-      { "name": "RelayBudget", "class_name": "RelayBudget" }
+      { "name": "CharadesRoom", "class_name": "CharadesRoom" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["JigsawRoom"] },
     { "tag": "v2", "new_sqlite_classes": ["TurnRoom"] },
     { "tag": "v3", "new_sqlite_classes": ["CharadesRoom"] },
-    { "tag": "v4", "new_sqlite_classes": ["RelayBudget"] }
+    { "tag": "v4", "new_sqlite_classes": ["RelayBudget"] },
+    { "tag": "v5", "deleted_classes": ["RelayBudget"] }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://babypandas.vercel.app,http://localhost:3000,http://localhost:3210",
-    "CF_ACCOUNT_ID": "2f0af445115e3d8abfb38a210f752739"
+    "ALLOWED_ORIGINS": "https://babypandas.vercel.app,http://localhost:3000,http://localhost:3210"
   }
 }
