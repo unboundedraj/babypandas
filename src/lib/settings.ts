@@ -113,7 +113,7 @@ export function createSettings(storage?: () => StorageLike | null) {
 
   const motion = createLocalStore<MotionPreference>({
     key: MOTION_STORAGE_KEY,
-    defaultValue: "auto",
+    defaultValue: "on",
     parse: (v) => (v === "auto" || v === "on" || v === "off" ? v : undefined),
     storage,
   });
