@@ -474,6 +474,12 @@ html[data-reduce-motion] .bp-z {
 .bp-hf-left { animation: bp-hf-left var(--hf) ease-in-out infinite; }
 .bp-hf-right { animation: bp-hf-right var(--hf) ease-in-out infinite; }
 .bp-hf-burst { animation: bp-hf-burst var(--hf) ease-out infinite; opacity: 0; }
+/* The whole card turns one full circle per high five (the shortest time it shows). */
+.bp-hf-spin { animation: bp-hf-spin 1.15s linear infinite; }
+@keyframes bp-hf-spin {
+  to { rotate: 360deg; }
+}
+html[data-reduce-motion] .bp-hf-spin { animation: none; }
 @keyframes bp-hf-left {
   0%, 100% { translate: -11px 0; }
   38%, 58% { translate: 0 0; }
