@@ -9,7 +9,7 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash and Panda Train (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -90,6 +90,15 @@ Snake with a line of baby pandas (`src/games/panda-train/`, solo only at the use
 - **Look** (`render.ts`, `--pt-*` tokens: meadow by day, by night in dark mode): checkered grass and tufts, bamboo fence, pandas holding paws (eyes look where the train is going, a blue scarf on the leader, a little bob), bamboo shoots that sway, golden bamboo with a sparkle and a time-left ring, a bao bun, rocks; crumbs and popups when eating, a chomp, dizzy eyes and a shake on a crash.
 - **Controls**: arrows or WASD, a swipe on the field (keep the finger down to swipe again), and an arrow pad on phones; Space or P pauses (also when the tab is hidden).
 - Best score per speed in `settings.bestScores` (`panda-train-normal`, …); games save as `solo` ("Fast · 340 points").
+
+## Panda Float (built)
+
+A panda floats up holding a balloon (`src/games/panda-float/`, solo). The user remembered a balloon-climbing game and asked for "both": steer the panda, and swat things with a paw. Our own game and art; nothing from avabranch, the repo the user also linked.
+
+- **Engine** (`engine.ts`): a 480 × 780 view, 1/60 s steps; the panda stays low in the view and the world scrolls down as it climbs (95 px/s rising to 250 px/s). The panda glides toward the pointer (or moves with the keys); the balloon follows on a 74 px string like a damped spring, so it swings. Patterns, harder with height (gaps narrow from 170 to 120 by 1,000 m): bamboo walls with a gap (some slide), zigzag pairs, spinning pinwheels, birds crossing, acorns dropping, stars to collect (10). The paw swat (0.2 s, 0.5 s between swats, a fresh press each time) knocks birds and acorns away for 25; walls and pinwheels can't be swatted. Anything touching the balloon or the panda ends the run. Score = metres + stars + swats.
+- **Look** (`render.ts`, `--pf-*` tokens): the sky blends from day to sunset (300 m), dusk (600 m) and night (900 m, stars fade in); drifting clouds at different depths, the starting hill with bamboo, a glossy pink balloon with a knot, a panda that tilts as it moves and looks up at its balloon, bamboo walls with leaves at the gap, four-colour pinwheels, flapping birds, acorns, twinkling stars; feathers, sparkles, popups, a swat arc, and rubber shreds and a fall when the balloon pops.
+- **Controls**: mouse to steer and click to swat; ← → and Space; on phones drag to steer and tap (or tap with a second finger) to swat; P pauses.
+- Best score in `settings.bestScores`; games save as `solo` ("420 m · 515 points").
 
 ## Dumb Charades (built)
 

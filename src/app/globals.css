@@ -167,6 +167,25 @@
   --pt-fur: #fdfcf8;
   --pt-scarf: #2f6bea;
   --pt-text: #23252e;
+  /* Panda Float: the sky changes from day to night as the panda climbs. */
+  --pf-day-top: #8fd0ff;
+  --pf-day-bottom: #e8f7ff;
+  --pf-sunset-top: #ff9d80;
+  --pf-sunset-bottom: #ffe1c7;
+  --pf-dusk-top: #5a4fc8;
+  --pf-dusk-bottom: #c79be0;
+  --pf-night-top: #0f1640;
+  --pf-night-bottom: #2d3279;
+  --pf-cloud: #ffffff;
+  --pf-hill: #8fd17a;
+  --pf-balloon: #ff5fa2;
+  --pf-bamboo: #78b957;
+  --pf-bamboo-dark: #4d8a33;
+  --pf-bird: #f2a531;
+  --pf-acorn: #9b6a3c;
+  --pf-star: #ffc93c;
+  --pf-ink: #23252e;
+  --pf-fur: #fdfcf8;
   /* clay depth: top highlight, bottom shade, soft drop */
   --clay: inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 -3px 0 0 oklch(0.3 0.04 265 / 0.06),
     0 2px 4px -2px oklch(0.3 0.06 260 / 0.08), 0 12px 24px -14px oklch(0.3 0.06 260 / 0.22);
@@ -214,6 +233,16 @@
   --pt-fur: #f4f1ea;
   --pt-scarf: #5b95ff;
   --pt-text: #f4f1ea;
+  --pf-day-top: #3f7fb8;
+  --pf-day-bottom: #9cc7e6;
+  --pf-sunset-top: #b8604f;
+  --pf-sunset-bottom: #e3a98c;
+  --pf-dusk-top: #352c86;
+  --pf-dusk-bottom: #7b5fa6;
+  --pf-night-top: #070b24;
+  --pf-night-bottom: #1b1f4f;
+  --pf-cloud: #dfe6f2;
+  --pf-hill: #4f8f45;
   --background: oklch(0.165 0.008 265);
   --foreground: oklch(0.96 0.006 85);
   --card: oklch(0.21 0.01 265);
