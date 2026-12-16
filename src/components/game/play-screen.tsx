@@ -42,6 +42,7 @@ function Match({ game, setup }: { game: AnyTurnGame; setup: PlaySetup }) {
       const humanLost = setup.mode === "bot" && winners.every((i) => players[i].isBot);
       return humanLost ? `${names.join(" & ")} wins this one` : `${names.join(" & ")} wins`;
     }
+    if (c.settling) return "Balls rolling…";
     if (!c.current) return "";
     if (c.current.isBot) return `${c.current.name} is thinking…`;
     return setup.mode === "bot" ? "Your turn" : `${c.current.name}'s turn`;
@@ -75,17 +76,17 @@ function Match({ game, setup }: { game: AnyTurnGame; setup: PlaySetup }) {
         aria-live="polite"
         className={cn(
           "my-5 flex min-h-8 items-center justify-center gap-2 text-center font-heading text-xl font-extrabold sm:text-2xl",
-          c.current && !finished && classesFor(c.current.color).text,
+          c.current && !finished && !c.settling && classesFor(c.current.color).text,
         )}
       >
         {c.botTurn && <PandaHead className="bp-bounce w-7" />}
         {status}
       </p>
-      {!finished && game.turnNote?.(c.state, players) && (
+      {!finished && !c.settling && game.turnNote?.(c.state, players) && (
         <p className="-mt-3 mb-4 text-center text-sm font-bold text-muted-foreground">{game.turnNote(c.state, players)}</p>
       )}
 
-      <Board state={c.state} players={players} onMove={c.play} />
+      <Board state={c.state} players={players} onMove={c.play} interactive={!c.settling} />
 
       <div className="mt-6 min-h-32">
         {finished && (

@@ -15,6 +15,7 @@ import { getGame } from "@/games/registry";
 import { canAct, isCustomGame, type AnyTurnGame, type GameResult } from "@/games/types";
 import { celebrate } from "@/hooks/use-game-controller";
 import { useRecordGame } from "@/hooks/use-record-game";
+import { useSettling } from "@/hooks/use-settling";
 import { playerId as getPlayerId } from "@/lib/rooms/identity";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
 import { playSound } from "@/lib/sound";
@@ -195,13 +196,15 @@ function Match({
   const players = useMemo(() => enginePlayers(view.seats), [view.seats]);
   // Show this device's move straight away; the server's state replaces it.
   const state = pending && pending.version === view.version ? pending.game : view.game;
-  const result: GameResult = engine.getResult(state);
-  const finished = view.phase === "finished";
+  // While the last move is still being shown (pool balls rolling), wait to show the result or the next turn.
+  const settling = useSettling(game, state);
+  const result: GameResult = settling ? { status: "playing" } : engine.getResult(state);
+  const finished = view.phase === "finished" && !settling;
   const currentId = engine.currentPlayer(state);
   const currentSeat = players.findIndex((p) => p.id === currentId);
   const current = currentSeat >= 0 ? view.seats[currentSeat] : null;
   // Some games let several players act at once (Sea Battle: both place their fleets).
-  const myTurn = !finished && view.you !== null && status === "open" && canAct(engine, state, seatId(view.you));
+  const myTurn = !finished && !settling && view.you !== null && status === "open" && canAct(engine, state, seatId(view.you));
   // Games with secrets get a partial state, so a move can't be predicted here: wait for the server.
   const predictable = !engine.viewFor;
   const isHost = view.you !== null && view.you === view.host;
@@ -221,7 +224,7 @@ function Match({
   // Celebrate and save each finished round once.
   const recorded = useRef<number | null>(view.phase === "finished" ? view.version : null);
   useEffect(() => {
-    if (view.phase !== "finished" || recorded.current === view.version || !view.result) return;
+    if (view.phase !== "finished" || settling || recorded.current === view.version || !view.result) return;
     recorded.current = view.version;
     setSavedTo(null);
     const final = view.result;
@@ -244,7 +247,7 @@ function Match({
       moves: view.moves,
       durationMs: view.startedAt ? Date.now() - view.startedAt : undefined,
     }).then(setSavedTo);
-  }, [game.meta.slug, record, view]);
+  }, [game.meta.slug, record, settling, view]);
 
   function onMove(move: unknown) {
     if (!myTurn || pending || view.you === null) return;
@@ -261,11 +264,12 @@ function Match({
       const names = winners.map((i) => (i === view.you ? "You" : view.seats[i]?.name));
       return names.length === 1 && winners[0] === view.you ? "You win" : `${names.join(" & ")} ${names.length === 1 ? "wins" : "win"}`;
     }
+    if (settling) return "Balls rolling…";
     if (!current) return "";
     if (!current.connected) return `Waiting for ${current.name} to come back…`;
     return myTurn || currentSeat === view.you ? "Your turn" : `${current.name}'s turn`;
   })();
-  const note = !finished ? game.turnNote?.(state, players) : null;
+  const note = !finished && !settling ? game.turnNote?.(state, players) : null;
   const hostName = view.seats[view.host]?.name ?? "the host";
 
   return (
@@ -289,7 +293,7 @@ function Match({
       />
       <p
         aria-live="polite"
-        className={cn("my-5 flex min-h-8 items-center justify-center gap-2 text-center font-heading text-xl font-extrabold sm:text-2xl", current && !finished && classesFor(current.color).text)}
+        className={cn("my-5 flex min-h-8 items-center justify-center gap-2 text-center font-heading text-xl font-extrabold sm:text-2xl", current && !finished && !settling && classesFor(current.color).text)}
       >
         {current && !current.connected && !finished && <WifiOff className="size-5" aria-hidden="true" />}
         {statusText}

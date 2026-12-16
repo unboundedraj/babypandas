@@ -8,6 +8,7 @@ import { motionReducedNow } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { newRecordId, type GameRecord } from "@/lib/stats/types";
 import { useRecordGame } from "./use-record-game";
+import { useSettling } from "./use-settling";
 
 export interface Score {
   /** Wins per seat. */
@@ -47,10 +48,13 @@ export function useGameController<S, M>(game: GameDefinition<S, M>, setup: PlayS
   const moves = useRef(0);
   const startedAt = useRef(0);
 
-  const result: GameResult = engine.getResult(state);
+  // While a move is still being shown (pool balls rolling), the game waits.
+  const settling = useSettling(game, state);
+  const finalResult: GameResult = engine.getResult(state);
+  const result: GameResult = settling ? { status: "playing" } : finalResult;
   const currentId = engine.currentPlayer(state);
   const current = players.find((p) => p.id === currentId) ?? null;
-  const botTurn = result.status === "playing" && Boolean(current?.isBot) && Boolean(game.bot);
+  const botTurn = !settling && result.status === "playing" && Boolean(current?.isBot) && Boolean(game.bot);
   const seatOf = useCallback((id: PlayerId) => players.findIndex((p) => p.id === id), [players]);
 
   const finish = useCallback(
@@ -91,13 +95,19 @@ export function useGameController<S, M>(game: GameDefinition<S, M>, setup: PlayS
       moves.current += 1;
       stateRef.current = next;
       setState(next);
-      const nextResult = engine.getResult(next);
-      if (nextResult.status === "playing") playSound(seatOf(by) % 2 === 0 ? "move" : "moveAlt");
-      else finish(nextResult);
+      if (engine.getResult(next).status === "playing" || game.settle) playSound(seatOf(by) % 2 === 0 ? "move" : "moveAlt");
       return true;
     },
-    [engine, finish, seatOf],
+    [engine, game.settle, seatOf],
   );
+
+  // Each finished round counts once, after its last move has played out.
+  const finishedRound = useRef(-1);
+  useEffect(() => {
+    if (settling || finalResult.status === "playing" || finishedRound.current === round) return;
+    finishedRound.current = round;
+    finish(finalResult);
+  }, [finalResult, finish, round, settling]);
 
   /** A human move from the board. Ignored when it isn't a human's turn. */
   const play = useCallback(
@@ -135,5 +145,5 @@ export function useGameController<S, M>(game: GameDefinition<S, M>, setup: PlayS
     setSavedTo(null);
   }, [engine, players, round]);
 
-  return { state, result, current, currentSeat: current ? seatOf(current.id) : -1, botTurn, score, round, savedTo, play, rematch, seatOf };
+  return { state, result, current, currentSeat: current ? seatOf(current.id) : -1, botTurn, settling, score, round, savedTo, play, rematch, seatOf };
 }

@@ -101,6 +101,24 @@
   --chart-4: var(--player-4);
   --chart-5: oklch(0.55 0.015 265);
   --radius: 0.875rem;
+  /* 8-ball pool table and balls (canvas reads these) */
+  --pool-felt: #1f7a5c;
+  --pool-felt-edge: #17634a;
+  --pool-rail: #6b4a33;
+  --pool-rail-edge: #4e3423;
+  --pool-pocket: #141414;
+  --pool-diamond: #e9dcc4;
+  --pool-cue: #f6f3ea;
+  --pool-stick: #c89b6a;
+  --pool-aim: #ffffff;
+  --pool-ball-1: #f2c230;
+  --pool-ball-2: #2c5ec9;
+  --pool-ball-3: #d93a32;
+  --pool-ball-4: #6b3fb5;
+  --pool-ball-5: #f07a22;
+  --pool-ball-6: #1f8f4e;
+  --pool-ball-7: #8a2b2b;
+  --pool-ball-8: #1b1b1f;
   /* clay depth: top highlight, bottom shade, soft drop */
   --clay: inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 -3px 0 0 oklch(0.3 0.04 265 / 0.06),
     0 2px 4px -2px oklch(0.3 0.06 260 / 0.08), 0 12px 24px -14px oklch(0.3 0.06 260 / 0.22);
@@ -119,6 +137,10 @@
 
 .dark {
   /* panda black */
+  --pool-felt: #1a6a50;
+  --pool-felt-edge: #135640;
+  --pool-rail: #553a28;
+  --pool-rail-edge: #3c281b;
   --background: oklch(0.165 0.008 265);
   --foreground: oklch(0.96 0.006 85);
   --card: oklch(0.21 0.01 265);

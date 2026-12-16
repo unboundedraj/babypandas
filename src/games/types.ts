@@ -96,6 +96,12 @@ export interface GameDefinition<S, M> {
   seatDetail?: (state: S, seat: number) => string;
   /** Extra line under the turn status, e.g. "Ana closed a box and goes again". */
   turnNote?: (state: S, players: Player[]) => string | null;
+  /**
+   * A move that takes time to show (a pool shot rolling): `key` changes with
+   * each such move and `ms` is how long its animation runs. The next turn, the
+   * bot and the result wait until it has played out (see `useSettling`).
+   */
+  settle?: (state: S) => { key: number; ms: number } | null;
 }
 
 /**

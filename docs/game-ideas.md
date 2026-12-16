@@ -8,9 +8,8 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 |---|------|--------|---------|-------|
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
-| 3 | 8-Ball Pool | idea | 2 | pass and play, bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, Jigsaw Puzzle (all with online rooms), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Jigsaw Puzzle (all with online rooms), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -53,16 +52,15 @@ The classic grid game of hidden fleets. Two players take turns calling out grid 
 - Online needs hidden information: today a room sends the whole game state to every player. This game needs the engine to give each seat its own view (own fleet plus shots fired, never the rival's ships), and the room server to send views per seat.
 - Bot: Easy fires at random; Medium hunts around a hit; Hard also uses a probability map of where ships can still fit.
 
-## 8-Ball Pool (idea)
+## 8-Ball Pool (built)
 
-Two players pot their group (solids or stripes), then the 8-ball, on a top-down table.
+Two players pot their group (solids or stripes), then call a pocket and sink the 8, on a top-down table (`src/games/pool/`). Pass and play, Panda Bot and online rooms.
 
-**Build notes**
-- The biggest build so far: 2D ball physics (cushions, pockets, spin) written as plain TypeScript in the engine, drawn on a canvas.
-- The engine works out a whole shot from aim, power and spin, the same on every device. Online then only sends the shot, and the room server replays it to check the result.
-- Rules to cover: the break, choosing groups after the first pot, fouls (scratch, wrong ball first, no rail) giving ball in hand, and potting the 8-ball early losing the game.
-- Bot: tries many angles and powers in the engine and picks the best result; levels add aim error.
-- Controls must work by touch: drag back from the cue ball to aim and set power.
+- **Physics** (`physics.ts`): 200 × 100 cloth, fixed 1/240 s steps, cushions as segments with pocket jaws, follow/draw applied at the first contact and side spin on cushion bounces. Only + − × ÷ and `Math.sqrt`, so every device and the room server get exactly the same shot; the board replays a shot from `last.before` and `last.move`. A full break takes about 2–3 ms (about 7 ms cold).
+- **Rules** (`engine.ts`, casual): break from behind the head line; the 8 potted on the break is respotted; groups set by the first legal pot after the break; fouls (scratch, no hit, wrong ball first, no cushion after contact with nothing potted) give ball in hand anywhere; pot your own to go again; call a pocket for the 8; the 8 early, in another pocket or with a foul loses.
+- **Controls**: drag anywhere to aim (the cue points away from the finger), pull back for power, let go to shoot; or turn the aim with the arrow buttons, set power with the slider and Take Shot. Spin picker (follow, draw, side). Ball in hand: drag the white ball. On the 8: tap a pocket or pick one below the table. Keyboard: Left/Right aim (Shift for fine), Up/Down power, Enter shoots. Phones show the table standing up.
+- **Bot** (`bot.ts`): ghost-ball shots at its balls into each pocket, tried in the real engine; Hard also tries spin and looks at its next shot; levels change aim wobble. Hard beat Easy in 7 of 8 test games; a move takes up to about 0.1 s.
+- **Waiting for a shot**: `GameDefinition.settle` tells the controller and online rooms how long the last shot rolls, so the next turn, the bot and the result wait for it (`useSettling`).
 
 ## Dumb Charades (built)
 
