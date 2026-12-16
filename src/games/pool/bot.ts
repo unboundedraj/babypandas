@@ -2,11 +2,12 @@
  * Panda Bot for 8-Ball Pool. It lines up "ghost ball" shots at its own balls
  * into every pocket, tries the best ones in the real engine, and keeps the
  * shot with the best outcome. Levels change how many shots it tries, whether
- * it thinks about the next shot, and how far its aim and power wobble.
+ * it thinks about the next shot (Hard also tries more powers), and how far
+ * its aim and power wobble.
  */
 import type { BotLevel, PlayerId } from "../types";
 import { onEight, poolEngine, targets, defaultCueSpot, type PoolMove, type PoolState, type Seat } from "./engine";
-import { BALL_R, FOOT_X, HEAD_X, MID_Y, POCKETS, TABLE_H, TABLE_W, canPlaceCue } from "./physics";
+import { BALL_R, FOOT_X, HEAD_X, MAX_SPEED, MID_Y, POCKETS, TABLE_H, TABLE_W, canPlaceCue } from "./physics";
 
 interface Plan {
   dx: number;
@@ -17,9 +18,9 @@ interface Plan {
 }
 
 const LEVELS = {
-  easy: { lines: 4, wobble: 2.4, powerWobble: 0.1, spins: [0], lookAhead: false, pickFrom: 3, placements: 0 },
-  medium: { lines: 8, wobble: 0.9, powerWobble: 0.05, spins: [0], lookAhead: false, pickFrom: 1, placements: 6 },
-  hard: { lines: 12, wobble: 0.22, powerWobble: 0.02, spins: [0, 0.5, -0.5], lookAhead: true, pickFrom: 1, placements: 10 },
+  easy: { lines: 4, wobble: 2.4, powerWobble: 0.1, lookAhead: false, pickFrom: 3, placements: 0 },
+  medium: { lines: 8, wobble: 0.9, powerWobble: 0.05, lookAhead: false, pickFrom: 1, placements: 6 },
+  hard: { lines: 12, wobble: 0.22, powerWobble: 0.02, lookAhead: true, pickFrom: 1, placements: 10 },
 } as const;
 
 /** The point to send a ball at: a little inside the pocket's mouth. */
@@ -80,20 +81,22 @@ function openShots(state: PoolState, seat: Seat) {
   return plans(state, seat, cue.x, cue.y).filter((p) => p.quality > 0.45).length;
 }
 
+/** A power that sends the ball about `length` units with some to spare (see shotSpeed). */
 function power(length: number) {
-  return Math.min(0.9, Math.max(0.22, 0.2 + length / 300));
+  const speed = 14 + 386 * Math.min(0.9, Math.max(0.22, 0.2 + length / 300));
+  return Math.min(1, Math.pow((speed - 14) / (MAX_SPEED - 14), 2 / 3));
 }
 
 export function poolBot(state: PoolState, me: PlayerId, level: BotLevel): PoolMove {
   const L = LEVELS[level];
   const seat = state.turn;
-  if (state.players[seat] !== me) return { dx: 1, dy: 0, power: 0.5, top: 0, side: 0 };
+  if (state.players[seat] !== me) return { dx: 1, dy: 0, power: 0.5 };
 
   // The break: from the kitchen, hard at the head ball.
   if (!state.broken) {
     const cue = { x: HEAD_X - 15, y: MID_Y + rand(-6, 6) };
     const head = state.balls.find((b) => b.n !== 0 && b.pocket === null && b.x <= FOOT_X + 0.1) ?? { x: FOOT_X, y: MID_Y };
-    return wobble({ cue, dx: head.x - cue.x, dy: head.y - cue.y + rand(-0.4, 0.4), power: rand(0.9, 1), top: 0, side: 0 }, L);
+    return wobble({ cue, dx: head.x - cue.x, dy: head.y - cue.y + rand(-0.4, 0.4), power: rand(0.9, 1) }, L);
   }
 
   const eight = onEight(state, seat);
@@ -133,14 +136,13 @@ export function poolBot(state: PoolState, me: PlayerId, level: BotLevel): PoolMo
     const lines = plans(state, seat, start.x, start.y).slice(0, state.inHand ? 3 : L.lines);
     for (const plan of lines) {
       const base = power(plan.length);
-      for (const pw of [base, Math.min(1, base + 0.15)]) {
-        for (const top of L.spins) {
-          const move: PoolMove = { dx: plan.dx, dy: plan.dy, power: pw, top, side: 0 };
-          if (state.inHand) move.cue = { x: start.x, y: start.y };
-          if (eight) move.pocket = plan.pocket;
-          if (!poolEngine.isValidMove(state, move, me0)) continue;
-          tried.push({ move, value: score(state, poolEngine.applyMove(state, move, me0), seat, L.lookAhead) });
-        }
+      const powers = L.lookAhead ? [Math.max(0.15, base - 0.1), base, Math.min(1, base + 0.15)] : [base, Math.min(1, base + 0.15)];
+      for (const pw of powers) {
+        const move: PoolMove = { dx: plan.dx, dy: plan.dy, power: pw };
+        if (state.inHand) move.cue = { x: start.x, y: start.y };
+        if (eight) move.pocket = plan.pocket;
+        if (!poolEngine.isValidMove(state, move, me0)) continue;
+        tried.push({ move, value: score(state, poolEngine.applyMove(state, move, me0), seat, L.lookAhead) });
       }
     }
   }
@@ -152,7 +154,7 @@ export function poolBot(state: PoolState, me: PlayerId, level: BotLevel): PoolMo
     for (const n of targets(state, seat)) {
       const b = state.balls.find((x) => x.n === n && x.pocket === null);
       if (!b) continue;
-      const move: PoolMove = { dx: b.x - start.x, dy: b.y - start.y, power: 0.4, top: 0, side: 0 };
+      const move: PoolMove = { dx: b.x - start.x, dy: b.y - start.y, power: 0.4 };
       if (state.inHand) move.cue = { ...start };
       if (eight) move.pocket = 0;
       if (!poolEngine.isValidMove(state, move, me0)) continue;
@@ -162,7 +164,7 @@ export function poolBot(state: PoolState, me: PlayerId, level: BotLevel): PoolMo
   }
   const pick = tried[Math.floor(Math.random() * Math.min(L.pickFrom, tried.length))]?.move;
   if (!pick) {
-    const move: PoolMove = { dx: 1, dy: 0.01, power: 0.5, top: 0, side: 0 };
+    const move: PoolMove = { dx: 1, dy: 0.01, power: 0.5 };
     if (state.inHand) move.cue = defaultCueSpot(state);
     if (eight) move.pocket = 0;
     return move;

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 import type { BoardProps } from "../types";
@@ -19,17 +18,6 @@ const EVERY = 2;
 /** Dragging this far (table units) from where you pressed is full power. */
 const FULL_DRAG = 55;
 
-const SPINS: { top: number; side: number; label: string }[] = [
-  { top: 0.7, side: -0.7, label: "Follow, left" },
-  { top: 1, side: 0, label: "Follow" },
-  { top: 0.7, side: 0.7, label: "Follow, right" },
-  { top: 0, side: -1, label: "Left" },
-  { top: 0, side: 0, label: "Centre" },
-  { top: 0, side: 1, label: "Right" },
-  { top: -0.7, side: -0.7, label: "Draw, left" },
-  { top: -1, side: 0, label: "Draw" },
-  { top: -0.7, side: 0.7, label: "Draw, right" },
-];
 
 type Colors = Record<string, string>;
 const TOKENS = ["felt", "felt-edge", "rail", "rail-edge", "pocket", "diamond", "cue", "stick", "aim", "ball-1", "ball-2", "ball-3", "ball-4", "ball-5", "ball-6", "ball-7", "ball-8", "highlight", "primary"];
@@ -73,7 +61,6 @@ export function PoolBoard({ state, players, onMove, me, interactive = true }: Bo
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [view, setView] = useState<View>({ portrait: false, scale: 3 });
-  const reduced = usePrefersReducedMotion();
 
   const seat = state.turn;
   const current = players[seat];
@@ -85,18 +72,17 @@ export function PoolBoard({ state, players, onMove, me, interactive = true }: Bo
   // The shooter's choices, reset for every new shot.
   const [aim, setAim] = useState<[number, number]>(() => defaultAim(state));
   const [power, setPower] = useState(0.5);
-  const [spin, setSpin] = useState(4);
   const [cuePos, setCuePos] = useState<{ x: number; y: number } | null>(null);
   const [pocket, setPocket] = useState<number | null>(null);
   const [shotKey, setShotKey] = useState(state.shots);
-  // A new shot came in: replay it (unless motion is off) and reset the shooter's choices.
+  // A new shot came in: replay it (always: the rolling balls are the game, not decoration)
+  // and reset the shooter's choices.
   const [animating, setAnimating] = useState(false);
   if (shotKey !== state.shots) {
     setShotKey(state.shots);
-    setAnimating(Boolean(state.last) && !reduced);
+    setAnimating(Boolean(state.last));
     setCuePos(null);
     setPocket(null);
-    setSpin(4);
     setAim(defaultAim(state));
   }
   const placed = state.inHand ? (cuePos ?? defaultCueSpot(state)) : null;
@@ -351,7 +337,7 @@ export function PoolBoard({ state, players, onMove, me, interactive = true }: Bo
     if (!canShoot || animating) return;
     if (eight && pocket === null) return;
     const [dx, dy] = aim;
-    const move: PoolMove = { dx, dy, power: Math.max(0.02, Math.min(1, pw)), top: SPINS[spin].top, side: SPINS[spin].side };
+    const move: PoolMove = { dx, dy, power: Math.max(0.02, Math.min(1, pw)) };
     if (state.inHand && placed) move.cue = { x: placed.x, y: placed.y };
     if (eight && pocket !== null) move.pocket = pocket;
     if (!engine.isValidMove(state, move, state.players[seat])) return;
@@ -504,8 +490,7 @@ export function PoolBoard({ state, players, onMove, me, interactive = true }: Bo
               <span className="w-10 text-right tabular-nums">{Math.round(power * 100)}%</span>
             </label>
           </div>
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <SpinPicker value={spin} onChange={setSpin} />
+          <div className="flex justify-center sm:justify-end">
             <Button size="lg" className="w-full sm:w-auto" disabled={(eight && pocket === null) || Boolean(placeBad)} onClick={() => shoot()}>
               <Target aria-hidden="true" />
               Take Shot
@@ -513,48 +498,6 @@ export function PoolBoard({ state, players, onMove, me, interactive = true }: Bo
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Spin as a cue ball: tap where the cue should strike it. Opens from a small button. */
-function SpinPicker({ value, onChange }: { value: number; onChange(i: number): void }) {
-  const [open, setOpen] = useState(false);
-  const s = SPINS[value];
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <Button variant="outline" size="lg" aria-expanded={open} aria-controls="pool-spin" onClick={() => setOpen((o) => !o)}>
-        <span className="relative size-5 rounded-full border border-border bg-[var(--pool-cue)]" aria-hidden="true">
-          <span className="absolute size-1.5 rounded-full bg-highlight" style={{ left: `${50 + s.side * 30}%`, top: `${50 - s.top * 30}%`, transform: "translate(-50%, -50%)" }} />
-        </span>
-        Spin: {s.label}
-      </Button>
-      {open && <SpinGrid value={value} onChange={onChange} />}
-    </div>
-  );
-}
-
-function SpinGrid({ value, onChange }: { value: number; onChange(i: number): void }) {
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <span className="text-xs font-bold text-muted-foreground" id="pool-spin-label">
-        Where the cue hits the white ball
-      </span>
-      <div id="pool-spin" role="radiogroup" aria-labelledby="pool-spin-label" className="grid size-[9.5rem] grid-cols-3 rounded-full border-2 border-border bg-[var(--pool-cue)] p-2.5">
-        {SPINS.map((s, i) => (
-          <button
-            key={s.label}
-            type="button"
-            role="radio"
-            aria-checked={value === i}
-            aria-label={s.label}
-            onClick={() => onChange(i)}
-            className="flex items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span className={cn("block rounded-full transition-[background-color,transform]", value === i ? "size-3.5 bg-highlight" : "size-2 bg-[oklch(0.3_0.02_265/0.25)]")} />
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

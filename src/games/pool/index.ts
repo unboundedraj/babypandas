@@ -21,7 +21,7 @@ export const pool: GameDefinition<PoolState, PoolMove> = {
     "A foul gives your rival ball in hand anywhere: potting the white ball, hitting nothing, hitting the wrong ball first, or no ball reaching a cushion after the hit when nothing drops.",
     "Once your group is cleared, call a pocket and sink the 8 there to win.",
     "Potting the 8 early, in another pocket or with a foul loses the game. An 8 potted on the break goes back on its spot.",
-    "Drag anywhere on the table to aim (the cue points away from your finger), pull back for power and let go to shoot. Tap the cue ball picker to add follow, draw or side spin.",
+    "Drag anywhere on the table to aim (the cue points away from your finger), pull back for power and let go to shoot.",
   ],
   engine: poolEngine,
   Board: PoolBoard,

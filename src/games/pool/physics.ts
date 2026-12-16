@@ -7,6 +7,8 @@
  * between JavaScript engines. So a shot simulated on a phone ends exactly as
  * it does on the server, and the board can replay a shot from its inputs.
  *
+ * Straight shots only (no spin).
+ *
  * Units: the cloth (inside the cushion noses) is 200 × 100; x grows to the
  * right, y grows down. Speeds are units per second.
  */
@@ -19,16 +21,25 @@ export const HEAD_X = 50;
 export const FOOT_X = 150;
 export const MID_Y = TABLE_H / 2;
 
-/** 1/180 s keeps the server cheap; at MAX_SPEED a ball moves 2.2 units a step, under a ball radius. */
+/**
+ * One step is 1/180 s. While a ball moves fast (a break), a step is split into
+ * up to 4 smaller ones so no ball moves more than SUB_MOVE units at a time and
+ * none can pass through another.
+ */
 export const STEP = 1 / 180;
-export const MAX_SPEED = 400;
+/** A full-power shot, about the speed of a real break. */
+export const MAX_SPEED = 760;
+const SUB_MOVE = 1.8;
+const MAX_SUB = 4;
 const MIN_SPEED = 14;
 /** Rolling slow-down (units/s²) plus a little drag proportional to speed. */
-const DECEL = 58;
-const DRAG = 0.13;
+const DECEL = 48;
+const DRAG = 0.10;
 const STOP_SPEED = 1.2;
 const BALL_E = 0.95;
 const RAIL_E = 0.76;
+/** Share of the hit the cue ball keeps going forward with (natural roll). */
+const ROLL_ON = 0.18;
 const MAX_STEPS = 180 * 25;
 
 export interface Pocket {
@@ -47,7 +58,14 @@ export const POCKETS: readonly Pocket[] = [
   { x: TABLE_W + 1.4, y: TABLE_H + 1.4, r: 5.6 },
 ];
 
-export const POCKET_NAMES = ["top left", "top middle", "top right", "bottom left", "bottom middle", "bottom right"] as const;
+export const POCKET_NAMES = [
+  "top left",
+  "top middle",
+  "top right",
+  "bottom left",
+  "bottom middle",
+  "bottom right",
+] as const;
 
 /** Cushions as line segments: the long noses, then the pocket jaws. */
 type Seg = readonly [number, number, number, number];
@@ -88,15 +106,11 @@ export interface Ball {
   pocket: number | null;
 }
 
-/** What the cue does: a direction (any length), power 0–1, and spin. */
+/** What the cue does: a straight shot in a direction (any length) with power 0–1. */
 export interface Strike {
   dx: number;
   dy: number;
   power: number;
-  /** Follow (+) or draw (−), −1…1. */
-  top: number;
-  /** Right (+) or left (−) side spin, −1…1. */
-  side: number;
 }
 
 export interface SimEvent {
@@ -121,7 +135,11 @@ export interface SimResult {
   frames?: Float64Array[];
 }
 
-export const shotSpeed = (power: number) => MIN_SPEED + (MAX_SPEED - MIN_SPEED) * Math.min(1, Math.max(0, power));
+/** Power to speed, with a curve so soft and medium shots stay easy to judge. */
+export function shotSpeed(power: number) {
+  const p = Math.min(1, Math.max(0, power));
+  return MIN_SPEED + (MAX_SPEED - MIN_SPEED) * p * Math.sqrt(p);
+}
 
 export function shotMs(steps: number) {
   return Math.round(steps * STEP * 1000);
@@ -131,7 +149,11 @@ export function shotMs(steps: number) {
  * Run one shot until every ball stops. `record` keeps positions every that
  * many steps, for drawing the shot.
  */
-export function simulate(start: readonly Ball[], strike: Strike, record = 0): SimResult {
+export function simulate(
+  start: readonly Ball[],
+  strike: Strike,
+  record = 0,
+): SimResult {
   const n = start.length;
   const x = new Float64Array(n);
   const y = new Float64Array(n);
@@ -161,9 +183,6 @@ export function simulate(start: readonly Ball[], strike: Strike, record = 0): Si
     vx[cue] = ux * speed0;
     vy[cue] = uy * speed0;
   }
-  let top = clamp(strike.top, -1, 1);
-  let side = clamp(strike.side, -1, 1);
-  let travelled = 0;
 
   const snap = () => {
     const f = new Float64Array(n * 2);
@@ -179,129 +198,132 @@ export function simulate(start: readonly Ball[], strike: Strike, record = 0): Si
   let step = 0;
   for (; step < MAX_STEPS; step++) {
     let moving = false;
-    // Move and slow down.
+    let fastest = 0;
     for (let i = 0; i < n; i++) {
       if (!live[i]) continue;
       const sp2 = vx[i] * vx[i] + vy[i] * vy[i];
-      if (sp2 === 0) continue;
-      const sp = Math.sqrt(sp2);
-      let next = sp - (DECEL + DRAG * sp) * STEP;
-      if (next < STOP_SPEED) next = 0;
-      const k = next / sp;
-      vx[i] *= k;
-      vy[i] *= k;
-      x[i] += vx[i] * STEP;
-      y[i] += vy[i] * STEP;
-      if (i === cue && firstHit === null) travelled += next * STEP;
-      if (next > 0) moving = true;
+      if (sp2 > fastest) fastest = sp2;
     }
-
-    // Ball against ball, in a fixed order.
-    for (let i = 0; i < n; i++) {
-      if (!live[i]) continue;
-      for (let j = i + 1; j < n; j++) {
-        if (!live[j] || (vx[i] === 0 && vy[i] === 0 && vx[j] === 0 && vy[j] === 0)) continue;
-        const ex = x[j] - x[i];
-        const ey = y[j] - y[i];
-        const d2 = ex * ex + ey * ey;
-        if (d2 >= R2 * R2 || d2 === 0) continue;
-        const d = Math.sqrt(d2);
-        const nx = ex / d;
-        const ny = ey / d;
-        // Separate the overlap.
-        const push = (R2 - d) / 2;
-        x[i] -= nx * push;
-        y[i] -= ny * push;
-        x[j] += nx * push;
-        y[j] += ny * push;
-        const vn = (vx[i] - vx[j]) * nx + (vy[i] - vy[j]) * ny;
-        if (vn <= 0) continue;
-        const imp = (vn * (1 + BALL_E)) / 2;
-        const cueHit = (i === cue || j === cue) && firstHit === null;
-        vx[i] -= imp * nx;
-        vy[i] -= imp * ny;
-        vx[j] += imp * nx;
-        vy[j] += imp * ny;
-        if (cueHit) {
-          firstHit = start[i === cue ? j : i].n;
-          // Follow or draw: the cue ball keeps (or loses) some of its forward
-          // speed, more for a fuller hit. Center ball still rolls on a little.
-          const fade = Math.max(0.25, 1 - travelled / 220);
-          const eff = 0.18 + top * (top > 0 ? 0.5 : 0.85) * fade;
-          vx[cue] += ux * imp * eff;
-          vy[cue] += uy * imp * eff;
-          top = 0;
-        }
-        events.push({ step, kind: "ball", speed: vn, n: start[j].n });
-        moving = true;
+    let subs = Math.ceil((Math.sqrt(fastest) * STEP) / SUB_MOVE);
+    subs = subs < 1 ? 1 : subs > MAX_SUB ? MAX_SUB : subs;
+    const dt = STEP / subs;
+    for (let sub = 0; sub < subs; sub++) {
+      // Move and slow down.
+      for (let i = 0; i < n; i++) {
+        if (!live[i]) continue;
+        const sp2 = vx[i] * vx[i] + vy[i] * vy[i];
+        if (sp2 === 0) continue;
+        const sp = Math.sqrt(sp2);
+        let next = sp - (DECEL + DRAG * sp) * dt;
+        if (next < STOP_SPEED) next = 0;
+        const k = next / sp;
+        vx[i] *= k;
+        vy[i] *= k;
+        x[i] += vx[i] * dt;
+        y[i] += vy[i] * dt;
+        if (next > 0) moving = true;
       }
-    }
 
-    // Cushions (only a ball near the edge can touch one).
-    for (let i = 0; i < n; i++) {
-      if (!live[i] || nearEdge(x[i], y[i]) === false) continue;
-      for (const [ax, ay, bx, by] of CUSHIONS) {
-        const sx = bx - ax;
-        const sy = by - ay;
-        let t = ((x[i] - ax) * sx + (y[i] - ay) * sy) / (sx * sx + sy * sy);
-        t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const qx = ax + sx * t;
-        const qy = ay + sy * t;
-        const ex = x[i] - qx;
-        const ey = y[i] - qy;
-        const d2 = ex * ex + ey * ey;
-        if (d2 >= BALL_R * BALL_R || d2 === 0) continue;
-        const d = Math.sqrt(d2);
-        const nx = ex / d;
-        const ny = ey / d;
-        x[i] = qx + nx * BALL_R;
-        y[i] = qy + ny * BALL_R;
-        const vn = vx[i] * nx + vy[i] * ny;
-        if (vn >= 0) continue;
-        // Bounce: lose some speed across the cushion and a little along it.
-        const tx = -ny;
-        const ty = nx;
-        let vt = vx[i] * tx + vy[i] * ty;
-        vt *= 0.94;
-        if (i === cue && side !== 0) {
-          // Side spin pushes the rebound toward the spin's side of the travel.
-          const sp = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]);
-          const rx = -vy[i] / sp;
-          const ry = vx[i] / sp;
-          vt += (rx * tx + ry * ty) * side * 0.45 * -vn;
-          side *= 0.4;
-        }
-        const out = -vn * RAIL_E;
-        vx[i] = tx * vt + nx * out;
-        vy[i] = ty * vt + ny * out;
-        if (firstHit !== null) railAfterHit = true;
-        events.push({ step, kind: "rail", speed: -vn, n: start[i].n });
-        moving = true;
-      }
-    }
-
-    // Pockets.
-    for (let i = 0; i < n; i++) {
-      if (!live[i] || nearEdge(x[i], y[i]) === false) continue;
-      let hit = -1;
-      for (let p = 0; p < POCKETS.length; p++) {
-        const ex = x[i] - POCKETS[p].x;
-        const ey = y[i] - POCKETS[p].y;
-        if (ex * ex + ey * ey < POCKETS[p].r * POCKETS[p].r) {
-          hit = p;
-          break;
+      // Ball against ball, in a fixed order.
+      for (let i = 0; i < n; i++) {
+        if (!live[i]) continue;
+        for (let j = i + 1; j < n; j++) {
+          if (
+            !live[j] ||
+            (vx[i] === 0 && vy[i] === 0 && vx[j] === 0 && vy[j] === 0)
+          )
+            continue;
+          const ex = x[j] - x[i];
+          const ey = y[j] - y[i];
+          const d2 = ex * ex + ey * ey;
+          if (d2 >= R2 * R2 || d2 === 0) continue;
+          const d = Math.sqrt(d2);
+          const nx = ex / d;
+          const ny = ey / d;
+          // Separate the overlap.
+          const push = (R2 - d) / 2;
+          x[i] -= nx * push;
+          y[i] -= ny * push;
+          x[j] += nx * push;
+          y[j] += ny * push;
+          const vn = (vx[i] - vx[j]) * nx + (vy[i] - vy[j]) * ny;
+          if (vn <= 0) continue;
+          const imp = (vn * (1 + BALL_E)) / 2;
+          const cueHit = (i === cue || j === cue) && firstHit === null;
+          vx[i] -= imp * nx;
+          vy[i] -= imp * ny;
+          vx[j] += imp * nx;
+          vy[j] += imp * ny;
+          if (cueHit) {
+            firstHit = start[i === cue ? j : i].n;
+            // A rolling cue ball keeps a little forward speed after a full hit.
+            vx[cue] += ux * imp * ROLL_ON;
+            vy[cue] += uy * imp * ROLL_ON;
+          }
+          events.push({ step, kind: "ball", speed: vn, n: start[j].n });
+          moving = true;
         }
       }
-      // Safety: a ball that somehow left the table drops in the nearest pocket.
-      if (hit < 0 && (x[i] < -7 || x[i] > W + 7 || y[i] < -7 || y[i] > H + 7)) hit = nearestPocket(x[i], y[i]);
-      if (hit < 0) continue;
-      live[i] = 0;
-      pocketOf[i] = hit;
-      const sp = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]);
-      vx[i] = 0;
-      vy[i] = 0;
-      potted.push({ n: start[i].n, pocket: hit });
-      events.push({ step, kind: "pot", speed: sp, n: start[i].n });
+
+      // Cushions (only a ball near the edge can touch one).
+      for (let i = 0; i < n; i++) {
+        if (!live[i] || nearEdge(x[i], y[i]) === false) continue;
+        for (const [ax, ay, bx, by] of CUSHIONS) {
+          const sx = bx - ax;
+          const sy = by - ay;
+          let t = ((x[i] - ax) * sx + (y[i] - ay) * sy) / (sx * sx + sy * sy);
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const qx = ax + sx * t;
+          const qy = ay + sy * t;
+          const ex = x[i] - qx;
+          const ey = y[i] - qy;
+          const d2 = ex * ex + ey * ey;
+          if (d2 >= BALL_R * BALL_R || d2 === 0) continue;
+          const d = Math.sqrt(d2);
+          const nx = ex / d;
+          const ny = ey / d;
+          x[i] = qx + nx * BALL_R;
+          y[i] = qy + ny * BALL_R;
+          const vn = vx[i] * nx + vy[i] * ny;
+          if (vn >= 0) continue;
+          // Bounce: lose some speed across the cushion and a little along it.
+          const tx = -ny;
+          const ty = nx;
+          let vt = vx[i] * tx + vy[i] * ty;
+          vt *= 0.94;
+          const out = -vn * RAIL_E;
+          vx[i] = tx * vt + nx * out;
+          vy[i] = ty * vt + ny * out;
+          if (firstHit !== null) railAfterHit = true;
+          events.push({ step, kind: "rail", speed: -vn, n: start[i].n });
+          moving = true;
+        }
+      }
+
+      // Pockets.
+      for (let i = 0; i < n; i++) {
+        if (!live[i] || nearEdge(x[i], y[i]) === false) continue;
+        let hit = -1;
+        for (let p = 0; p < POCKETS.length; p++) {
+          const ex = x[i] - POCKETS[p].x;
+          const ey = y[i] - POCKETS[p].y;
+          if (ex * ex + ey * ey < POCKETS[p].r * POCKETS[p].r) {
+            hit = p;
+            break;
+          }
+        }
+        // Safety: a ball that somehow left the table drops in the nearest pocket.
+        if (hit < 0 && (x[i] < -7 || x[i] > W + 7 || y[i] < -7 || y[i] > H + 7))
+          hit = nearestPocket(x[i], y[i]);
+        if (hit < 0) continue;
+        live[i] = 0;
+        pocketOf[i] = hit;
+        const sp = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]);
+        vx[i] = 0;
+        vy[i] = 0;
+        potted.push({ n: start[i].n, pocket: hit });
+        events.push({ step, kind: "pot", speed: sp, n: start[i].n });
+      }
     }
 
     if (record && step % record === 0) snap();
@@ -309,8 +331,21 @@ export function simulate(start: readonly Ball[], strike: Strike, record = 0): Si
   }
   if (record) snap();
 
-  const balls: Ball[] = start.map((b, i) => ({ n: b.n, x: live[i] ? x[i] : b.x, y: live[i] ? y[i] : b.y, pocket: pocketOf[i] }));
-  return { balls, potted, firstHit, railAfterHit, steps: step + 1, events, frames: record ? frames : undefined };
+  const balls: Ball[] = start.map((b, i) => ({
+    n: b.n,
+    x: live[i] ? x[i] : b.x,
+    y: live[i] ? y[i] : b.y,
+    pocket: pocketOf[i],
+  }));
+  return {
+    balls,
+    potted,
+    firstHit,
+    railAfterHit,
+    steps: step + 1,
+    events,
+    frames: record ? frames : undefined,
+  };
 }
 
 /** A ball fully inside the cloth can't touch a cushion or reach a pocket. */
@@ -333,10 +368,6 @@ export function nearestPocket(px: number, py: number) {
   return best;
 }
 
-function clamp(v: number, lo: number, hi: number) {
-  return v < lo ? lo : v > hi ? hi : v;
-}
-
 /** The racked triangle: apex on the foot spot, 8 in the middle, a solid and a stripe in the back corners. */
 export function rack(): Ball[] {
   // Rows from the apex; order chosen so the back corners differ and the 8 sits in the centre.
@@ -346,19 +377,40 @@ export function rack(): Ball[] {
   let k = 0;
   for (let row = 0; row < 5; row++) {
     for (let i = 0; i <= row; i++) {
-      balls.push({ n: order[k++], x: FOOT_X + row * dx, y: MID_Y + (i - row / 2) * (BALL_R * 2 + 0.02), pocket: null });
+      balls.push({
+        n: order[k++],
+        x: FOOT_X + row * dx,
+        y: MID_Y + (i - row / 2) * (BALL_R * 2 + 0.02),
+        pocket: null,
+      });
     }
   }
   return balls;
 }
 
 /** Whether the cue ball may be placed at (px, py). */
-export function canPlaceCue(balls: readonly Ball[], px: number, py: number, kitchen: boolean) {
+export function canPlaceCue(
+  balls: readonly Ball[],
+  px: number,
+  py: number,
+  kitchen: boolean,
+) {
   if (!Number.isFinite(px) || !Number.isFinite(py)) return false;
-  if (px < BALL_R || px > TABLE_W - BALL_R || py < BALL_R || py > TABLE_H - BALL_R) return false;
+  if (
+    px < BALL_R ||
+    px > TABLE_W - BALL_R ||
+    py < BALL_R ||
+    py > TABLE_H - BALL_R
+  )
+    return false;
   if (kitchen && px > HEAD_X) return false;
   const min = BALL_R * 2;
-  return balls.every((b) => b.n === 0 || b.pocket !== null || (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) >= min * min);
+  return balls.every(
+    (b) =>
+      b.n === 0 ||
+      b.pocket !== null ||
+      (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) >= min * min,
+  );
 }
 
 export interface AimGuide {
@@ -369,12 +421,16 @@ export interface AimGuide {
   ball: number | null;
   /** The object ball's direction after the hit (unit), when a ball is hit. */
   obj?: { x: number; y: number; dx: number; dy: number };
-  /** The cue ball's direction after the hit (unit, before spin), when a ball is hit. */
+  /** The cue ball's direction after the hit (unit), when a ball is hit. */
   cue?: { dx: number; dy: number };
 }
 
 /** The aim line: where the cue ball first touches a ball or the cushion line. */
-export function aimGuide(balls: readonly Ball[], dx: number, dy: number): AimGuide | null {
+export function aimGuide(
+  balls: readonly Ball[],
+  dx: number,
+  dy: number,
+): AimGuide | null {
   const cue = balls.find((b) => b.n === 0 && b.pocket === null);
   const len = Math.sqrt(dx * dx + dy * dy);
   if (!cue || len === 0) return null;
@@ -422,5 +478,11 @@ export function aimGuide(balls: readonly Ball[], dx: number, dy: number): AimGui
     cx = 0;
     cy = 0;
   }
-  return { gx, gy, ball: hit.n, obj: { x: hit.x, y: hit.y, dx: nx, dy: ny }, cue: { dx: cx, dy: cy } };
+  return {
+    gx,
+    gy,
+    ball: hit.n,
+    obj: { x: hit.x, y: hit.y, dx: nx, dy: ny },
+    cue: { dx: cx, dy: cy },
+  };
 }

@@ -8,7 +8,7 @@ const players: Player[] = [
   { id: "b", name: "Ben", color: "player-2" },
 ];
 const ball = (n: number, x: number, y: number, pocket: number | null = null): Ball => ({ n, x, y, pocket });
-const shot = (dx: number, dy: number, power: number, extra: Partial<PoolMove> = {}): PoolMove => ({ dx, dy, power, top: 0, side: 0, ...extra });
+const shot = (dx: number, dy: number, power: number, extra: Partial<PoolMove> = {}): PoolMove => ({ dx, dy, power, ...extra });
 
 /** A broken table with the given balls on it; every other ball is already potted. */
 function table(on: Ball[], groups: PoolState["groups"] = ["solids", "stripes"], turn: 0 | 1 = 0): PoolState {
@@ -46,12 +46,11 @@ describe("valid moves", () => {
     expect(E.isValidMove(s, shot(1, 0, 1, { cue: { x: 80, y: 50 } }), "a")).toBe(false);
     expect(E.isValidMove(s, shot(1, 0, 1, { cue: { x: 1, y: 50 } }), "a")).toBe(false);
   });
-  it("rejects the wrong player, bad numbers and too much spin", () => {
+  it("rejects the wrong player and bad numbers", () => {
     expect(E.isValidMove(s, shot(1, 0, 1, { cue }), "b")).toBe(false);
     expect(E.isValidMove(s, shot(0, 0, 1, { cue }), "a")).toBe(false);
     expect(E.isValidMove(s, shot(1, 0, 1.5, { cue }), "a")).toBe(false);
     expect(E.isValidMove(s, shot(NaN, 0, 1, { cue }), "a")).toBe(false);
-    expect(E.isValidMove(s, { ...shot(1, 0, 1, { cue }), top: 1, side: 1 }, "a")).toBe(false);
     expect(E.isValidMove(s, "shoot" as unknown as PoolMove, "a")).toBe(false);
   });
   it("can't place the cue ball on another ball", () => {
@@ -109,8 +108,8 @@ describe("after the break", () => {
     expect(s.inHand).toBe("anywhere");
   });
   it("potting the cue ball is a foul", () => {
-    // Follow through into the pocket after the object ball.
-    const s = E.applyMove(table([ball(0, 140, 40), ball(3, 180, 80), ball(8, 60, 70), ball(10, 30, 30)]), shot(1, 1, 0.5, { top: 1 }), "a");
+    // Hit hard, the white ball rolls on after the object ball into the same pocket.
+    const s = E.applyMove(table([ball(0, 140, 40), ball(3, 180, 80), ball(8, 60, 70), ball(10, 30, 30)]), shot(1, 1, 0.9), "a");
     expect(s.last!.foul).toBe("scratch");
     expect(s.turn).toBe(1);
     expect(s.balls.find((b) => b.n === 0)!.pocket).not.toBeNull();
@@ -119,7 +118,7 @@ describe("after the break", () => {
     expect(E.isValidMove(s, shot(1, 0, 0.5, { cue: spot }), "b")).toBe(true);
   });
   it("a soft touch that reaches no cushion is a foul", () => {
-    const s = E.applyMove(table([ball(0, 100, 50), ball(3, 110, 50), ball(8, 60, 70)]), shot(1, 0, 0.05), "a");
+    const s = E.applyMove(table([ball(0, 100, 50), ball(3, 110, 50), ball(8, 60, 70)]), shot(1, 0, 0.08), "a");
     expect(s.last!.foul).toBe("no-rail");
   });
 });
@@ -151,7 +150,7 @@ describe("the 8", () => {
     expect(s.winner).toBe(1);
   });
   it("potting it with the cue ball loses", () => {
-    const s = E.applyMove(onTheEight(), { ...POT, top: 1, power: 0.5, pocket: 5 }, "a");
+    const s = E.applyMove(onTheEight(), { ...POT, power: 0.9, pocket: 5 }, "a");
     expect(s.last!.foul).toBe("scratch");
     expect(s.winner).toBe(1);
   });
@@ -161,7 +160,7 @@ describe("purity and replay", () => {
   it("never changes the old state and gives the same result every time", () => {
     const s0 = E.setup(players);
     const before = JSON.stringify(s0);
-    const m = shot(1, 0.004, 0.95, { cue: { x: 30, y: 52 }, side: 0.3 });
+    const m = shot(1, 0.004, 0.95, { cue: { x: 30, y: 52 } });
     const a = E.applyMove(s0, m, "a");
     const b = E.applyMove(s0, m, "a");
     expect(JSON.stringify(s0)).toBe(before);

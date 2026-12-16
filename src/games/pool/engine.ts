@@ -23,8 +23,6 @@ export interface PoolMove {
   dx: number;
   dy: number;
   power: number;
-  top: number;
-  side: number;
   /** The called pocket (0–5), only when shooting at the 8. */
   pocket?: number;
 }
@@ -100,7 +98,7 @@ function isNum(v: unknown, lo: number, hi: number): v is number {
 
 /** Keep only the fields a move may have (moves arrive from the network online). */
 function cleanMove(m: PoolMove): PoolMove {
-  const out: PoolMove = { dx: m.dx, dy: m.dy, power: m.power, top: m.top, side: m.side };
+  const out: PoolMove = { dx: m.dx, dy: m.dy, power: m.power };
   if (m.cue) out.cue = { x: m.cue.x, y: m.cue.y };
   if (m.pocket !== undefined) out.pocket = m.pocket;
   return out;
@@ -131,7 +129,7 @@ export const poolEngine: GameEngine<PoolState, PoolMove> = {
     if (typeof move !== "object" || move === null) return false;
     const m = move as unknown as Record<string, unknown>;
     if (!isNum(m.dx, -1000, 1000) || !isNum(m.dy, -1000, 1000) || m.dx * m.dx + m.dy * m.dy < 1e-9) return false;
-    if (!isNum(m.power, 0, 1) || !isNum(m.top, -1, 1) || !isNum(m.side, -1, 1) || m.top * m.top + m.side * m.side > 1.0001) return false;
+    if (!isNum(m.power, 0, 1)) return false;
     if (state.inHand) {
       const cue = m.cue as Record<string, unknown> | undefined;
       if (typeof cue !== "object" || cue === null || !isNum(cue.x, 0, TABLE_W) || !isNum(cue.y, 0, 1000)) return false;
