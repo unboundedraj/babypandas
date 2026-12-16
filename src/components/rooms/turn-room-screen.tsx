@@ -221,6 +221,13 @@ function Match({
     if (view.phase === "playing" && view.moves > 0 && !mine) playSound("moveAlt");
   }, [pending, setPending, view.moves, view.phase, view.version]);
 
+  // If the server never confirms a move (a dropped message), let the player try again.
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setTimeout(() => setPending(null), 10_000 + (game.settle?.(pending.game)?.ms ?? 0));
+    return () => window.clearTimeout(timer);
+  }, [game, pending, setPending]);
+
   // Celebrate and save each finished round once.
   const recorded = useRef<number | null>(view.phase === "finished" ? view.version : null);
   useEffect(() => {

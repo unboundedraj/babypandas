@@ -19,8 +19,9 @@ export const HEAD_X = 50;
 export const FOOT_X = 150;
 export const MID_Y = TABLE_H / 2;
 
-export const STEP = 1 / 240;
-export const MAX_SPEED = 420;
+/** 1/180 s keeps the server cheap; at MAX_SPEED a ball moves 2.2 units a step, under a ball radius. */
+export const STEP = 1 / 180;
+export const MAX_SPEED = 400;
 const MIN_SPEED = 14;
 /** Rolling slow-down (units/s²) plus a little drag proportional to speed. */
 const DECEL = 58;
@@ -28,7 +29,7 @@ const DRAG = 0.13;
 const STOP_SPEED = 1.2;
 const BALL_E = 0.95;
 const RAIL_E = 0.76;
-const MAX_STEPS = 240 * 25;
+const MAX_STEPS = 180 * 25;
 
 export interface Pocket {
   x: number;
