@@ -5,7 +5,7 @@
  * connects WebSockets to them, saves state, and cleans up.
  *
  * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE,
- * CharadesRoom → /parties/charades-room/CODE.
+ * CharadesRoom → /parties/charades-room/CODE, RockRoom → /parties/rock-room/CODE.
  */
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import {
@@ -27,6 +27,16 @@ import {
   type CharadesRoomState,
 } from "../src/games/charades/room";
 import { applyTurnAction, disconnectTurn, newTurnRoom, parseTurnAction, turnViewFor, type TurnRoomState } from "../src/games/online/room";
+import {
+  applyRockAction,
+  disconnectRock,
+  newRockRoom,
+  noteScores,
+  parseRockAction,
+  rockViewFor,
+  seatKeyOf,
+  type RockRoomState,
+} from "../src/games/rock-blaster/room";
 
 type ConnState = { playerId?: string; tokens?: number; refilledAt?: number };
 
@@ -329,6 +339,101 @@ export class CharadesRoom extends BaseRoom {
     const id = connection.state?.playerId;
     if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
       const next = disconnectCharades(this.room, id, Date.now());
+      if (next !== this.room) {
+        this.room = next;
+        await this.ctx.storage.put("room", this.room);
+        this.sendViews();
+      }
+    }
+    await this.scheduleCleanup(connection);
+  }
+}
+
+/**
+ * Rock Blaster versus: the lobby, round clock and results go through the
+ * tested rules; flight messages (poses, the host's world, crashes) are only
+ * relayed to the others, never saved.
+ */
+export class RockRoom extends BaseRoom {
+  room!: RockRoomState;
+
+  async onStart() {
+    this.room = (await this.ctx.storage.get<RockRoomState>("room")) ?? newRockRoom(this.name, randomSeed());
+  }
+
+  protected reset() {
+    this.room = newRockRoom(this.name, randomSeed());
+  }
+
+  /** GET tells the site whether a code is a Rock Blaster room (for the Join Room box). */
+  async onRequest(request: Request) {
+    const origin = request.headers.get("Origin");
+    const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store", vary: "Origin" };
+    if (origin && this.originAllowed(origin)) headers["access-control-allow-origin"] = origin;
+    if (request.method !== "GET" || !isRoomCode(this.name)) return new Response("{}", { status: 405, headers });
+    const live = this.room.seats.length > 0;
+    return new Response(JSON.stringify({ slug: live ? "rock-blaster" : null, phase: live ? this.room.phase : null }), { headers });
+  }
+
+  private sendViews() {
+    const now = Date.now();
+    for (const c of this.getConnections<ConnState>()) {
+      const id = c.state?.playerId;
+      if (id) this.send(c, { type: "state", room: rockViewFor(this.room, id, now) });
+    }
+  }
+
+  private relay(from: Connection, message: unknown) {
+    const text = JSON.stringify(message);
+    for (const c of this.others(from)) c.send(text);
+  }
+
+  async onMessage(connection: Connection<ConnState>, message: WSMessage) {
+    if (typeof message !== "string" || message.length > 16_000) return;
+    if (!this.allow(connection)) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(message);
+    } catch {
+      return;
+    }
+    const by = connection.state?.playerId;
+    const kind = (data as { type?: unknown } | null)?.type;
+
+    // Flight messages: straight to the others, tagged with the sender's seat.
+    if ((kind === "pose" || kind === "world" || kind === "crash") && by && this.room.phase === "playing") {
+      const k = seatKeyOf(this.room, by);
+      if (!k) return;
+      const d = data as Record<string, unknown>;
+      if (kind === "pose") return this.relay(connection, { type: "pose", k, p: d.p, b: d.b });
+      if (kind === "crash") return this.relay(connection, { type: "crash", k, c: d.c });
+      if (by !== this.room.hostId) return;
+      const snap = d.s as { scores?: unknown } | undefined;
+      this.room = noteScores(this.room, by, snap?.scores);
+      return this.relay(connection, { type: "world", s: d.s });
+    }
+
+    const action = parseRockAction(data);
+    if (!action) return;
+    if (action.type === "join") connection.setState({ ...(connection.state ?? {}), playerId: action.playerId });
+    const who = connection.state?.playerId;
+    if (!who) return this.send(connection, { type: "error", message: "Join the room first." });
+
+    const result = applyRockAction(this.room, action, who, Date.now(), randomSeed());
+    this.room = result.state;
+    if (result.error) this.send(connection, { type: "error", message: result.error });
+    if (result.changed) {
+      await this.ctx.storage.put("room", this.room);
+      this.sendViews();
+    } else if (action.type === "join") {
+      this.send(connection, { type: "state", room: rockViewFor(this.room, who, Date.now()) });
+    }
+  }
+
+  async onClose(connection: Connection<ConnState>) {
+    const id = connection.state?.playerId;
+    if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
+      const next = disconnectRock(this.room, id);
       if (next !== this.room) {
         this.room = next;
         await this.ctx.storage.put("room", this.room);

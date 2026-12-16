@@ -4,9 +4,10 @@
  */
 import { settings } from "./settings";
 
-export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute";
+export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer";
 
-type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number };
+/** `to` slides the pitch; `noise` plays filtered noise at `freq` instead of a tone. */
+type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number; to?: number; noise?: boolean };
 
 const SOUNDS: Record<SoundName, Note[]> = {
   tap: [{ freq: 660, at: 0, dur: 0.06, type: "triangle", gain: 0.12 }],
@@ -26,7 +27,32 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { freq: 440, at: 0, dur: 0.14, type: "sine" },
     { freq: 392, at: 0.13, dur: 0.22, type: "sine" },
   ],
+  laser: [{ freq: 1400, to: 380, at: 0, dur: 0.09, type: "square", gain: 0.1 }],
+  boom: [{ freq: 900, at: 0, dur: 0.22, noise: true, gain: 0.22 }],
+  boomBig: [
+    { freq: 500, at: 0, dur: 0.5, noise: true, gain: 0.32 },
+    { freq: 120, to: 40, at: 0, dur: 0.4, type: "sine", gain: 0.3 },
+  ],
+  warp: [{ freq: 200, to: 1600, at: 0, dur: 0.28, type: "sine", gain: 0.12 }],
+  life: [
+    { freq: 784, at: 0, dur: 0.09, type: "triangle" },
+    { freq: 1175, at: 0.08, dur: 0.16, type: "triangle" },
+  ],
+  saucer: [
+    { freq: 620, to: 760, at: 0, dur: 0.12, type: "triangle", gain: 0.08 },
+    { freq: 760, to: 620, at: 0.12, dur: 0.12, type: "triangle", gain: 0.08 },
+  ],
 };
+
+let noiseBuffer: AudioBuffer | null = null;
+function noise(ctx: AudioContext) {
+  if (!noiseBuffer) {
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}
 
 let context: AudioContext | null = null;
 
@@ -45,16 +71,30 @@ export function playSound(name: SoundName) {
   if (!ctx) return;
   const start = ctx.currentTime + 0.01;
   for (const note of SOUNDS[name]) {
-    const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const t = start + note.at;
     const peak = note.gain ?? 0.15;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(note.noise ? peak : peak * (note.type === "square" || !note.type ? 0.4 : 1), t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + note.dur);
+    gain.connect(ctx.destination);
+    if (note.noise) {
+      const src = ctx.createBufferSource();
+      src.buffer = noise(ctx);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(note.freq, t);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(60, note.freq / 6), t + note.dur);
+      src.connect(filter).connect(gain);
+      src.start(t);
+      src.stop(t + note.dur + 0.02);
+      continue;
+    }
+    const osc = ctx.createOscillator();
     osc.type = note.type ?? "square";
     osc.frequency.setValueAtTime(note.freq, t);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(peak * (note.type === "square" || !note.type ? 0.4 : 1), t + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + note.dur);
-    osc.connect(gain).connect(ctx.destination);
+    if (note.to) osc.frequency.exponentialRampToValueAtTime(note.to, t + note.dur);
+    osc.connect(gain);
     osc.start(t);
     osc.stop(t + note.dur + 0.02);
   }

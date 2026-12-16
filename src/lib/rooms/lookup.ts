@@ -11,11 +11,11 @@ async function ask(party: string, code: string, signal?: AbortSignal): Promise<s
 }
 
 /**
- * Which game a room code belongs to: a turn-based game's slug, "charades", or
- * null (no such room: it's a jigsaw room or a new one).
+ * Which game a room code belongs to: a turn-based game's slug, "charades",
+ * "rock-blaster", or null (no such room: it's a jigsaw room or a new one).
  */
 export async function lookupTurnRoom(code: string, signal?: AbortSignal): Promise<string | null> {
   if (!ROOMS_HOST) return null;
-  const [turn, charades] = await Promise.all([ask("turn-room", code, signal), ask("charades-room", code, signal)]);
-  return turn ?? charades;
+  const [turn, charades, rocks] = await Promise.all([ask("turn-room", code, signal), ask("charades-room", code, signal), ask("rock-room", code, signal)]);
+  return turn ?? charades ?? rocks;
 }

@@ -14,6 +14,7 @@ export const categoryLabels: Record<GameCategory, string> = {
   board: "Board",
   card: "Card",
   word: "Word",
+  arcade: "Arcade",
 };
 
 export function playerCountLabel({ minPlayers, maxPlayers }: Pick<GameMeta, "minPlayers" | "maxPlayers">): string {

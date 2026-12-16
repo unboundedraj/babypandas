@@ -120,6 +120,17 @@ describe("createSettings", () => {
     expect(s.puzzleBest.get()).toEqual({ "35": 80_000 });
   });
 
+  it("keeps the best arcade score per game and forgets it on reset", () => {
+    const storage = memoryStorage({ "babypandas:best-scores": '{"rock-blaster":500,"bad key!":9}' });
+    const s = createSettings(() => storage);
+    expect(s.bestScores.get()).toEqual({ "rock-blaster": 500 });
+    expect(s.recordBestScore("rock-blaster", 400)).toBe(false);
+    expect(s.recordBestScore("rock-blaster", 1200)).toBe(true);
+    expect(createSettings(() => storage).bestScores.get()).toEqual({ "rock-blaster": 1200 });
+    s.resetAll();
+    expect(s.bestScores.get()).toEqual({});
+  });
+
   it("saves the animations choice and rejects unknown values", () => {
     const storage = memoryStorage({ "babypandas:motion": '"sometimes"' });
     const s = createSettings(() => storage);

@@ -127,6 +127,16 @@ export function createSettings(storage?: () => StorageLike | null) {
         : undefined,
     storage,
   });
+  /** Highest score per arcade game (by slug) on this device. */
+  const bestScores = createLocalStore<Record<string, number>>({
+    key: `${STORAGE_PREFIX}best-scores`,
+    defaultValue: {},
+    parse: (v) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v).filter(([k, n]) => /^[a-z0-9-]{1,40}$/.test(k) && typeof n === "number" && Number.isFinite(n) && n > 0))
+        : undefined,
+    storage,
+  });
   const history = createLocalStore<GameRecord[]>({
     key: `${STORAGE_PREFIX}history`,
     defaultValue: [],
@@ -141,6 +151,14 @@ export function createSettings(storage?: () => StorageLike | null) {
     history,
     motion,
     puzzleBest,
+    bestScores,
+    /** Save a score; returns true if it beats the best on this device. */
+    recordBestScore(slug: string, score: number) {
+      const best = bestScores.get()[slug] ?? 0;
+      if (score <= best) return false;
+      bestScores.set((all) => ({ ...all, [slug]: score }));
+      return true;
+    },
     /** Save a solve time; returns true if it is a new best. */
     recordPuzzleTime(variant: string, ms: number) {
       const best = puzzleBest.get()[variant];
@@ -169,6 +187,7 @@ export function createSettings(storage?: () => StorageLike | null) {
       history.reset();
       motion.reset();
       puzzleBest.reset();
+      bestScores.reset();
     },
   };
 }

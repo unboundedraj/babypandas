@@ -8,11 +8,12 @@ import { dotsAndBoxes } from "./dots-and-boxes";
 import { fourInARow } from "./four-in-a-row";
 import { jigsaw } from "./jigsaw";
 import { pool } from "./pool";
+import { rockBlaster } from "./rock-blaster";
 import { seaBattle } from "./sea-battle";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, seaBattle, pool, jigsaw, charades];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, seaBattle, pool, rockBlaster, jigsaw, charades];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);

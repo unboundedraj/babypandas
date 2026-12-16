@@ -7,12 +7,19 @@ import { TurnRoomScreen } from "@/components/rooms/turn-room-screen";
 import { Button } from "@/components/ui/button";
 import { CharadesRoomScreen } from "@/games/charades/room-screen";
 import { JigsawRoomScreen } from "@/games/jigsaw/room-screen";
+import { RockRoomScreen } from "@/games/rock-blaster/room-screen";
 import { isRoomCode } from "@/games/jigsaw/room";
 import { onlineGame } from "@/games/online/engines";
 import { lookupTurnRoom } from "@/lib/rooms/lookup";
 import { roomsEnabled } from "@/lib/rooms/transport";
 
-type Found = { kind: "turn"; slug: string } | { kind: "jigsaw" } | { kind: "charades" } | { kind: "error" } | null;
+type Found =
+  | { kind: "turn"; slug: string }
+  | { kind: "jigsaw" }
+  | { kind: "charades" }
+  | { kind: "rocks" }
+  | { kind: "error" }
+  | null;
 
 /**
  * /room/CODE: the creator's link says which game (?game=slug). A typed code
@@ -21,7 +28,15 @@ type Found = { kind: "turn"; slug: string } | { kind: "jigsaw" } | { kind: "char
 export function RoomRouter({ code }: { code: string }) {
   const wanted = useSearchParams().get("game");
   const known: Found =
-    wanted === "jigsaw" ? { kind: "jigsaw" } : wanted === "charades" ? { kind: "charades" } : onlineGame(wanted) ? { kind: "turn", slug: wanted! } : null;
+    wanted === "jigsaw"
+      ? { kind: "jigsaw" }
+      : wanted === "charades"
+        ? { kind: "charades" }
+        : wanted === "rock-blaster"
+          ? { kind: "rocks" }
+          : onlineGame(wanted)
+            ? { kind: "turn", slug: wanted! }
+            : null;
   const [found, setFound] = useState<Found>(null);
   const [attempt, setAttempt] = useState(0);
   const needsLookup = !known && roomsEnabled && isRoomCode(code);
@@ -32,7 +47,19 @@ export function RoomRouter({ code }: { code: string }) {
     const abort = new AbortController();
     const timer = window.setTimeout(() => abort.abort(), 10000);
     lookupTurnRoom(code, abort.signal)
-      .then((slug) => !cancelled && setFound(slug === "charades" ? { kind: "charades" } : onlineGame(slug) ? { kind: "turn", slug: slug! } : { kind: "jigsaw" }))
+      .then(
+        (slug) =>
+          !cancelled &&
+          setFound(
+            slug === "charades"
+              ? { kind: "charades" }
+              : slug === "rock-blaster"
+                ? { kind: "rocks" }
+                : onlineGame(slug)
+                  ? { kind: "turn", slug: slug! }
+                  : { kind: "jigsaw" },
+          ),
+      )
       .catch(() => !cancelled && setFound({ kind: "error" }))
       .finally(() => window.clearTimeout(timer));
     return () => {
@@ -43,12 +70,19 @@ export function RoomRouter({ code }: { code: string }) {
   }, [attempt, code, needsLookup]);
 
   const room = known ?? (needsLookup ? found : { kind: "jigsaw" as const });
-  if (room?.kind === "turn") return <TurnRoomScreen code={code} slug={room.slug} />;
+  if (room?.kind === "turn")
+    return <TurnRoomScreen code={code} slug={room.slug} />;
   if (room?.kind === "jigsaw") return <JigsawRoomScreen code={code} />;
   if (room?.kind === "charades") return <CharadesRoomScreen code={code} />;
+  if (room?.kind === "rocks") return <RockRoomScreen code={code} />;
   if (room?.kind === "error") {
     return (
-      <RoomMessage title="Couldn’t reach the room" text="Check your connection and try again." href="/games" action="See All Games">
+      <RoomMessage
+        title="Couldn’t reach the room"
+        text="Check your connection and try again."
+        href="/games"
+        action="See All Games"
+      >
         <Button
           variant="outline"
           size="lg"

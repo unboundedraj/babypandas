@@ -9,7 +9,7 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Jigsaw Puzzle (all with online rooms), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -61,6 +61,16 @@ Two players pot their group (solids or stripes), then call a pocket and sink the
 - **Controls**: drag anywhere to aim (the cue points away from the finger), pull back for power, let go to shoot; or turn the aim with the arrow buttons, set power with the slider and Take Shot. Ball in hand: drag the white ball. On the 8: tap a pocket or pick one below the table. Keyboard: Left/Right aim (Shift for fine), Up/Down power, Enter shoots. Phones show the table standing up.
 - **Bot** (`bot.ts`): ghost-ball shots at its balls into each pocket, tried in the real engine; Hard also tries more powers and looks at its next shot; levels change aim wobble. Hard beat Easy in 7 of 8 test games; a move takes up to about 0.1 s.
 - **Waiting for a shot**: `GameDefinition.settle` tells the controller and online rooms how long the last shot rolls, so the next turn, the bot and the result wait for it (`useSettling`, which never skips the wait).
+
+## Rock Blaster (built)
+
+A space shooter in the drifting-rocks genre with our own name, look and code (`src/games/rock-blaster/`; the user pointed at an open-source copy of the arcade classic, which we did not copy). Solo and online versus.
+
+- **Engine** (`engine.ts`): a 1000 × 700 field that wraps, fixed 1/60 s steps, seeded randomness. Ship turns, thrusts with drag, fires (5 bullets at most), hyperspace (random clear spot, short invisibility, cooldown). Rocks 3 sizes (20/50/100 points) split in two; waves of 4 + wave rocks (max 11); big and small saucers (200/1,000) that shoot, the small one aims. Shield after a respawn. Solo: 3 ships, one more every 10,000. `step` updates the world in place (it runs 60 times a second); nothing else is touched.
+- **Look** (`render.ts`, `--rb-*` tokens in globals.css, the same in both themes): deep-space gradient with two nebula glows, three parallax star layers, neon strokes drawn three times with additive blending for the glow, panda-ear wing tips on the ships, particle bursts, shock rings, ship shards, score popups, a white flash and screen shake when your ship goes (no shake with animations off). Wave banner in Silkscreen.
+- **Controls** (`arena.tsx`): arrows or WASD, Space fire, Down or Shift hyperspace, P pause (solo). Phones and tablets (`pointer-coarse`) get thumb buttons: turn left, turn right, thrust; hyperspace and a big fire button.
+- **Online versus** (`room.ts`, `RockRoom` party `rock-room`): 2–4 ships, rounds of 2, 3 or 5 minutes after a 3-2-1 countdown; rival ship 300; most points wins. Each browser flies its own ship and sends its pose and new bullets about 12 times a second; the host's browser runs the rocks and saucers, decides hits and scores, and sends a snapshot 10 times a second; a downed ship reports what hit it so the host can break the rock or score the rival. The room server keeps the lobby, clock and results and only relays the flight messages. If the host leaves, the next player takes over the rocks. Costs: about 3–4 billed requests a second for a 4-player room (incoming WebSocket messages count 20 to 1), well inside the free plan.
+- Best score per device in `settings.bestScores`; games save as `solo` ("3,000 points") or `online` ("3 min round").
 
 ## Dumb Charades (built)
 

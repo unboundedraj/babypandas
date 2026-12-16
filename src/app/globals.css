@@ -119,6 +119,24 @@
   --pool-ball-6: #1f8f4e;
   --pool-ball-7: #8a2b2b;
   --pool-ball-8: #1b1b1f;
+  /* Rock Blaster: deep space with neon, the same in both themes. */
+  --rb-space: #060a19;
+  --rb-space-2: #101a3d;
+  --rb-nebula-1: #2f5bea;
+  --rb-nebula-2: #d23f8a;
+  --rb-star: #e8eeff;
+  --rb-ship-1: #5aa9ff;
+  --rb-ship-2: #ff6fb5;
+  --rb-ship-3: #4fe3b8;
+  --rb-ship-4: #ffc24d;
+  --rb-rock-1: #8f9bff;
+  --rb-rock-2: #c08bff;
+  --rb-rock-3: #6fd6e8;
+  --rb-rock-4: #ff9f8a;
+  --rb-saucer: #c8ff5a;
+  --rb-shot: #fff3bf;
+  --rb-enemy-shot: #ff5d5d;
+  --rb-flame: #ffb347;
   /* clay depth: top highlight, bottom shade, soft drop */
   --clay: inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 -3px 0 0 oklch(0.3 0.04 265 / 0.06),
     0 2px 4px -2px oklch(0.3 0.06 260 / 0.08), 0 12px 24px -14px oklch(0.3 0.06 260 / 0.22);
@@ -509,4 +527,19 @@ html[data-reduce-motion] .bp-hf-arm {
 }
 html[data-reduce-motion] .bp-hf-burst {
   opacity: 1;
+}
+
+/* Rock Blaster: the wave banner glows in, holds, and fades. */
+.bp-rb-banner {
+  text-shadow: 0 0 12px var(--rb-ship-1), 0 0 28px var(--rb-nebula-2);
+  animation: bp-rb-banner 1.7s ease-out both;
+}
+@keyframes bp-rb-banner {
+  0% { opacity: 0; letter-spacing: 0.6em; }
+  20%, 70% { opacity: 1; letter-spacing: 0.15em; }
+  100% { opacity: 0; letter-spacing: 0.15em; }
+}
+html[data-reduce-motion] .bp-rb-banner {
+  animation: none;
+  letter-spacing: 0.15em;
 }
