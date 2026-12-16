@@ -4,7 +4,7 @@
  */
 import { settings } from "./settings";
 
-export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer";
+export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose";
 
 /** `to` slides the pitch; `noise` plays filtered noise at `freq` instead of a tone. */
 type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number; to?: number; noise?: boolean };
@@ -38,6 +38,15 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { freq: 784, at: 0, dur: 0.09, type: "triangle" },
     { freq: 1175, at: 0.08, dur: 0.16, type: "triangle" },
   ],
+  bonk: [{ freq: 330, to: 260, at: 0, dur: 0.07, type: "sine", gain: 0.18 }],
+  brick: [{ freq: 880, to: 1180, at: 0, dur: 0.06, type: "triangle", gain: 0.13 }],
+  clink: [{ freq: 1500, at: 0, dur: 0.05, type: "triangle", gain: 0.08 }],
+  power: [
+    { freq: 660, at: 0, dur: 0.07, type: "triangle" },
+    { freq: 880, at: 0.06, dur: 0.07, type: "triangle" },
+    { freq: 1320, at: 0.12, dur: 0.12, type: "triangle" },
+  ],
+  lose: [{ freq: 520, to: 140, at: 0, dur: 0.45, type: "sine", gain: 0.2 }],
   saucer: [
     { freq: 620, to: 760, at: 0, dur: 0.12, type: "triangle", gain: 0.08 },
     { freq: 760, to: 620, at: 0.12, dur: 0.12, type: "triangle", gain: 0.08 },

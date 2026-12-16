@@ -137,6 +137,22 @@
   --rb-shot: #fff3bf;
   --rb-enemy-shot: #ff5d5d;
   --rb-flame: #ffb347;
+  /* Panda Smash: a bamboo forest by day (dark mode: by night). */
+  --ps-sky-top: #e6f5ea;
+  --ps-sky-bottom: #fbf5e8;
+  --ps-stalk: #a9d6b2;
+  --ps-stalk-dark: #79b989;
+  --ps-leaf: #6fbf86;
+  --ps-brick-1: #3b7bf0;
+  --ps-brick-2: #ec5a9e;
+  --ps-brick-3: #2fb08c;
+  --ps-brick-4: #f2a531;
+  --ps-ink: #23252e;
+  --ps-fur: #fdfcf8;
+  --ps-bamboo: #78b957;
+  --ps-bamboo-dark: #4d8a33;
+  --ps-honey: #f5b43a;
+  --ps-text: #23252e;
   /* clay depth: top highlight, bottom shade, soft drop */
   --clay: inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 -3px 0 0 oklch(0.3 0.04 265 / 0.06),
     0 2px 4px -2px oklch(0.3 0.06 260 / 0.08), 0 12px 24px -14px oklch(0.3 0.06 260 / 0.22);
@@ -159,6 +175,20 @@
   --pool-felt-edge: #135640;
   --pool-rail: #553a28;
   --pool-rail-edge: #3c281b;
+  --ps-sky-top: #0e2018;
+  --ps-sky-bottom: #0a1411;
+  --ps-stalk: #1f4632;
+  --ps-stalk-dark: #173626;
+  --ps-leaf: #2e6a49;
+  --ps-brick-1: #5b95ff;
+  --ps-brick-2: #ff74b4;
+  --ps-brick-3: #44d2a8;
+  --ps-brick-4: #ffbd52;
+  --ps-ink: #2a2d37;
+  --ps-fur: #f4f1ea;
+  --ps-bamboo: #6aaa4c;
+  --ps-bamboo-dark: #42782c;
+  --ps-text: #f4f1ea;
   --background: oklch(0.165 0.008 265);
   --foreground: oklch(0.96 0.006 85);
   --card: oklch(0.21 0.01 265);
@@ -542,4 +572,17 @@ html[data-reduce-motion] .bp-hf-burst {
 html[data-reduce-motion] .bp-rb-banner {
   animation: none;
   letter-spacing: 0.15em;
+}
+
+/* Panda Smash: the level banner pops in and fades. */
+.bp-ps-banner {
+  animation: bp-ps-banner 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bp-ps-banner {
+  0% { opacity: 0; scale: 0.7; }
+  18%, 75% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+html[data-reduce-motion] .bp-ps-banner {
+  animation: none;
 }

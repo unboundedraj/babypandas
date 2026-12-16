@@ -9,7 +9,7 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -71,6 +71,16 @@ A space shooter in the drifting-rocks genre with our own name, look and code (`s
 - **Controls** (`arena.tsx`): arrows or WASD, Space fire, Down or Shift hyperspace, P pause (solo). Phones and tablets (`pointer-coarse`) get thumb buttons: turn left, turn right, thrust; hyperspace and a big fire button.
 - **Online versus** (`room.ts`, `RockRoom` party `rock-room`): 2–4 ships, rounds of 2, 3 or 5 minutes after a 3-2-1 countdown; rival ship 300; most points wins. Each browser flies its own ship and sends its pose and new bullets about 12 times a second; the host's browser runs the rocks and saucers, decides hits and scores, and sends a snapshot 10 times a second; a downed ship reports what hit it so the host can break the rock or score the rival. The room server keeps the lobby, clock and results and only relays the flight messages. If the host leaves, the next player takes over the rocks. Costs: about 3–4 billed requests a second for a 4-player room (incoming WebSocket messages count 20 to 1), well inside the free plan.
 - Best score per device in `settings.bestScores`; games save as `solo` ("3,000 points") or `online` ("3 min round").
+
+## Panda Smash (built)
+
+A brick breaker with a panda theme (`src/games/panda-smash/`, solo only at the user's request). The user pointed at an open-source Arkanoid-style game; we wrote our own rules, levels and art (that repo's art is partly a paid pack, so nothing was taken from it).
+
+- **Engine** (`engine.ts`): 640 × 800 field, 1/120 s steps, the ball moves in sub-steps of at most 3 units so it never skips a brick. Paddle angle by hit position (up to 62°); the ball speeds up a little on every paddle hit; a ball never goes flat. Bricks: normal (50), tough 2 or 3 hits (20 a hit, 100/150 to break), bamboo blocks that never break, gift bricks that always drop a power-up (others drop one 13% of the time). Power-ups: wide paddle, three balls (up to 8), slow ball, catch (sticky paddle), extra life. Level clear: 1,000 + 200 per life. 3 lives; after level 15 the levels loop, faster.
+- **Levels** (`levels.ts`): 15 hand-made 12-column levels (panda face, bamboo grove, heart, bamboo fence, twin pandas, maze, big panda, …), one string per row.
+- **Look** (`render.ts`, `--ps-*` tokens: a bamboo forest by day, by night in dark mode): clay bricks with a light top and shaded bottom, rivets and cracks on tough bricks, sparkling gift bricks, a bamboo paddle with a panda riding it whose eyes follow the ball (sad for a moment when a ball is lost), a panda-face ball with a soft trail, drifting leaves, brick chunks, score popups, power-up rings, a leaf shower on level clear.
+- **Controls**: the paddle follows the mouse, or a finger dragging anywhere on the field; click, tap or Space launches; arrows or A/D steer; P pauses (also when the tab is hidden). A served ball launches by itself after 6 seconds.
+- Best score in `settings.bestScores`; games save as `solo` ("Level 4 · 6,250 points").
 
 ## Dumb Charades (built)
 
