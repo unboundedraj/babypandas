@@ -4,7 +4,7 @@
  */
 import { settings } from "./settings";
 
-export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose";
+export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn";
 
 /** `to` slides the pitch; `noise` plays filtered noise at `freq` instead of a tone. */
 type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number; to?: number; noise?: boolean };
@@ -46,6 +46,11 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { freq: 880, at: 0.06, dur: 0.07, type: "triangle" },
     { freq: 1320, at: 0.12, dur: 0.12, type: "triangle" },
   ],
+  munch: [
+    { freq: 520, to: 720, at: 0, dur: 0.05, type: "triangle", gain: 0.14 },
+    { freq: 760, to: 980, at: 0.05, dur: 0.06, type: "triangle", gain: 0.12 },
+  ],
+  turn: [{ freq: 420, at: 0, dur: 0.03, type: "sine", gain: 0.05 }],
   lose: [{ freq: 520, to: 140, at: 0, dur: 0.45, type: "sine", gain: 0.2 }],
   saucer: [
     { freq: 620, to: 760, at: 0, dur: 0.12, type: "triangle", gain: 0.08 },

@@ -153,6 +153,20 @@
   --ps-bamboo-dark: #4d8a33;
   --ps-honey: #f5b43a;
   --ps-text: #23252e;
+  /* Panda Train: a meadow by day (dark mode: by night). */
+  --pt-grass-1: #cdebb8;
+  --pt-grass-2: #c2e4ab;
+  --pt-fence: #78b957;
+  --pt-fence-dark: #4d8a33;
+  --pt-rock: #a7a29a;
+  --pt-rock-dark: #7d786f;
+  --pt-shoot: #3f9a4a;
+  --pt-gold: #f4b52b;
+  --pt-slow: #39b8a0;
+  --pt-ink: #23252e;
+  --pt-fur: #fdfcf8;
+  --pt-scarf: #2f6bea;
+  --pt-text: #23252e;
   /* clay depth: top highlight, bottom shade, soft drop */
   --clay: inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 -3px 0 0 oklch(0.3 0.04 265 / 0.06),
     0 2px 4px -2px oklch(0.3 0.06 260 / 0.08), 0 12px 24px -14px oklch(0.3 0.06 260 / 0.22);
@@ -189,6 +203,17 @@
   --ps-bamboo: #6aaa4c;
   --ps-bamboo-dark: #42782c;
   --ps-text: #f4f1ea;
+  --pt-grass-1: #17301f;
+  --pt-grass-2: #142a1b;
+  --pt-fence: #5f9c43;
+  --pt-fence-dark: #3d6f2a;
+  --pt-rock: #6d6a66;
+  --pt-rock-dark: #4f4c48;
+  --pt-shoot: #5cc067;
+  --pt-ink: #262932;
+  --pt-fur: #f4f1ea;
+  --pt-scarf: #5b95ff;
+  --pt-text: #f4f1ea;
   --background: oklch(0.165 0.008 265);
   --foreground: oklch(0.96 0.006 85);
   --card: oklch(0.21 0.01 265);
@@ -584,5 +609,13 @@ html[data-reduce-motion] .bp-rb-banner {
   100% { opacity: 0; scale: 1; }
 }
 html[data-reduce-motion] .bp-ps-banner {
+  animation: none;
+}
+
+/* Panda Train: banners pop in and fade (same as Panda Smash). */
+.bp-pt-banner {
+  animation: bp-ps-banner 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-reduce-motion] .bp-pt-banner {
   animation: none;
 }

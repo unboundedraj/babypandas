@@ -8,13 +8,14 @@ import { dotsAndBoxes } from "./dots-and-boxes";
 import { fourInARow } from "./four-in-a-row";
 import { jigsaw } from "./jigsaw";
 import { pandaSmash } from "./panda-smash";
+import { pandaTrain } from "./panda-train";
 import { pool } from "./pool";
 import { rockBlaster } from "./rock-blaster";
 import { seaBattle } from "./sea-battle";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, seaBattle, pool, rockBlaster, pandaSmash, jigsaw, charades];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, seaBattle, pool, rockBlaster, pandaSmash, pandaTrain, jigsaw, charades];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);

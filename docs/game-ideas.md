@@ -9,7 +9,7 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash and Panda Train (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -81,6 +81,15 @@ A brick breaker with a panda theme (`src/games/panda-smash/`, solo only at the u
 - **Look** (`render.ts`, `--ps-*` tokens: a bamboo forest by day, by night in dark mode): clay bricks with a light top and shaded bottom, rivets and cracks on tough bricks, sparkling gift bricks, a bamboo paddle with a panda riding it whose eyes follow the ball (sad for a moment when a ball is lost), a panda-face ball with a soft trail, drifting leaves, brick chunks, score popups, power-up rings, a leaf shower on level clear.
 - **Controls**: the paddle follows the mouse, or a finger dragging anywhere on the field; click, tap or Space launches; arrows or A/D steer; P pauses (also when the tab is hidden). A served ball launches by itself after 6 seconds.
 - Best score in `settings.bestScores`; games save as `solo` ("Level 4 · 6,250 points").
+
+## Panda Train (built)
+
+Snake with a line of baby pandas (`src/games/panda-train/`, solo only at the user's request). The user pointed at a Snake remake; we wrote our own (that repo's music, fonts and some libraries carry other licences, and it uses a company's name and logo, so nothing was taken).
+
+- **Engine** (`engine.ts`): 18 × 18 meadow with a fence (no wrap). The train moves one cell per interval (Chill 0.17 s, Normal 0.125 s, Fast 0.088 s), down to 68% as it grows. Turns queue (up to two) so quick presses make tight corners; a turn straight back is ignored; the first turn starts the run. Bamboo 10 points and one panda; every fifth bite brings a bonus for 40 moves: golden bamboo (50, two pandas) or a bao bun (20, slow motion for 45 moves). Every 8 bites adds two small rock clumps (never ahead of the train, never on the edge lane). `prev` keeps each panda's last cell so the board glides them.
+- **Look** (`render.ts`, `--pt-*` tokens: meadow by day, by night in dark mode): checkered grass and tufts, bamboo fence, pandas holding paws (eyes look where the train is going, a blue scarf on the leader, a little bob), bamboo shoots that sway, golden bamboo with a sparkle and a time-left ring, a bao bun, rocks; crumbs and popups when eating, a chomp, dizzy eyes and a shake on a crash.
+- **Controls**: arrows or WASD, a swipe on the field (keep the finger down to swipe again), and an arrow pad on phones; Space or P pauses (also when the tab is hidden).
+- Best score per speed in `settings.bestScores` (`panda-train-normal`, …); games save as `solo` ("Fast · 340 points").
 
 ## Dumb Charades (built)
 
