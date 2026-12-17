@@ -15,7 +15,7 @@ export interface Player {
 
 export type GameMode = "solo" | "local" | "bot" | "online";
 export const GAME_MODES: readonly GameMode[] = ["solo", "local", "bot", "online"];
-export type GameCategory = "classic" | "strategy" | "party" | "board" | "card" | "word" | "arcade";
+export type GameCategory = "classic" | "strategy" | "party" | "board" | "card" | "word" | "arcade" | "fun";
 export type BotLevel = "easy" | "medium" | "hard";
 
 export interface GameMeta {

@@ -4,7 +4,7 @@
  */
 import { settings } from "./settings";
 
-export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn" | "swish" | "pop";
+export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn" | "swish" | "pop" | "shutter" | "beep";
 
 /** `to` slides the pitch; `noise` plays filtered noise at `freq` instead of a tone. */
 type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number; to?: number; noise?: boolean };
@@ -56,6 +56,11 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { freq: 2400, at: 0, dur: 0.08, noise: true, gain: 0.3 },
     { freq: 300, to: 90, at: 0.02, dur: 0.3, type: "sine", gain: 0.2 },
   ],
+  shutter: [
+    { freq: 3200, at: 0, dur: 0.04, noise: true, gain: 0.22 },
+    { freq: 1800, at: 0.07, dur: 0.05, noise: true, gain: 0.16 },
+  ],
+  beep: [{ freq: 880, at: 0, dur: 0.09, type: "sine", gain: 0.1 }],
   lose: [{ freq: 520, to: 140, at: 0, dur: 0.45, type: "sine", gain: 0.2 }],
   saucer: [
     { freq: 620, to: 760, at: 0, dur: 0.12, type: "triangle", gain: 0.08 },

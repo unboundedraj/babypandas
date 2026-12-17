@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".claude/**",
     ".taste-skill/**",
     ".wrangler/**",
+    // MediaPipe WASM loader, copied from node_modules (scripts/copy-mediapipe.mjs):
+    "public/mediapipe/**",
     "party/.wrangler/**",
   ]),
 ]);

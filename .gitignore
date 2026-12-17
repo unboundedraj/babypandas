@@ -49,3 +49,6 @@ next-env.d.ts
 # Cloudflare local state
 /.wrangler/
 /party/.wrangler/
+
+# MediaPipe WASM, copied from node_modules (scripts/copy-mediapipe.mjs)
+/public/mediapipe/

@@ -149,6 +149,15 @@ A panda floats up holding a balloon (`src/games/panda-float/`, solo). The user r
 - **Controls**: mouse to steer and click to swat; ← → and Space; on phones drag to steer and tap (or tap with a second finger) to swat; P pauses.
 - Best score in `settings.bestScores`; games save as `solo` ("420 m · 515 points").
 
+## Panda Cam (built)
+
+A camera with panda filters, in the catalog under the new **Fun** category (`src/games/panda-cam/`, `kind: "custom"`, mode `solo`, 1–4 faces).
+- Face tracking: MediaPipe Face Landmarker (Apache-2.0) in the browser, up to 4 faces, GPU with a CPU fallback. The WASM files are copied from `node_modules` into `public/mediapipe/` by `scripts/copy-mediapipe.mjs` (postinstall, predev, prebuild; git-ignored); the model is `public/models/face_landmarker.task`. Nothing is fetched from Google at run time and the picture never leaves the device.
+- Filters (canvas paths, no image files): Panda (ears, eye patches with the eyes cut out, nose, blush), Panda Shades, Bamboo Crown, Sleepy Panda (nightcap, floating Zs), Hearts (an open mouth sends out hearts), No Filter. Tints: Natural, Black & White, Warm, Bamboo, Blossom.
+- Capture: photos (JPEG) and clips up to 10 seconds (MP4 where the browser records it, otherwise WebM; silent, the microphone is never asked for), 3-second timer, front/back camera switch, flash and shutter sound. Shots stay in the tab (object URLs) with Download, Share (where the browser can share files) and Delete.
+- Pure, tested helpers: `face.ts` (landmarks to a face frame: centre, tilt, width, eyes, mouth; smoothing that matches faces between frames) and `capture.ts` (clip format choice, file names, particles).
+- Not recorded in stats: there is no result to save.
+
 ## Dumb Charades (built)
 
 An offline party helper on one device (`src/games/charades/`, a `kind: "custom"` game): it picks a film for the actor, runs the timer and keeps score.

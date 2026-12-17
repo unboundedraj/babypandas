@@ -168,6 +168,17 @@
   --pt-scarf: #2f6bea;
   --pt-text: #23252e;
   /* Panda Float: the sky changes from day to night as the panda climbs. */
+  /* Panda Cam: drawn onto photos, so the same in both themes. */
+  --pc-black: #17151a;
+  --pc-white: #fbfaf7;
+  --pc-inner: #4a4450;
+  --pc-blush: #ff8fb8;
+  --pc-heart: #ff4f93;
+  --pc-bamboo: #5fb45a;
+  --pc-bamboo-dark: #3d8a3f;
+  --pc-leaf: #8bd66d;
+  --pc-cap: #3d7bff;
+  --pc-glint: #ffffff;
   --pf-day-top: #8fd0ff;
   --pf-day-bottom: #e8f7ff;
   --pf-sunset-top: #ff9d80;
@@ -682,4 +693,20 @@ html[data-reduce-motion] .bp-ck-gone {
 html[data-reduce-motion] .bp-ck-ready {
   animation: none;
   opacity: 0.7;
+}
+
+/* Panda Cam: the camera flash. */
+.bp-cam-flash {
+  animation: bp-cam-flash 0.35s ease-out forwards;
+}
+@keyframes bp-cam-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+html[data-reduce-motion] .bp-cam-flash {
+  display: none;
 }

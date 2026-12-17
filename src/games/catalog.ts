@@ -37,7 +37,7 @@ export interface CatalogFilters {
 
 export const PLAYER_COUNT_FILTERS: readonly PlayerCountFilter[] = ["1", "2", "3", "4+"];
 export const MODE_FILTERS: readonly GameMode[] = GAME_MODES;
-export const CATEGORIES: readonly GameCategory[] = ["classic", "arcade", "strategy", "party", "board", "card", "word"];
+export const CATEGORIES: readonly GameCategory[] = ["classic", "arcade", "strategy", "party", "board", "card", "word", "fun"];
 
 export function supportsPlayerCount(meta: GameMeta, filter: PlayerCountFilter): boolean {
   if (filter === "4+") return meta.maxPlayers >= 4;
