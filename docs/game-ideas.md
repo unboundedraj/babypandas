@@ -8,6 +8,11 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 |---|------|--------|---------|-------|
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
+| 3 | Bowling | idea | 1–4 | solo, pass and play, online |
+| 4 | Carrom | idea | 2–4 | pass and play, bot, online |
+| 5 | Checkers | idea | 2 | pass and play, bot, online |
+| 6 | Guess Who–style guessing game | idea | 2 | bot, online |
+| 7 | UNO-style card game | idea | 2–4 | bot, online |
 
 Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
@@ -20,6 +25,51 @@ Roll the die and race four tokens around the board; landing on a rival sends it 
 ## Snakes & Ladders (planned)
 
 Roll and move along 100 squares; ladders lift you up, snakes slide you down. 2–4 players. Pure luck, so no bot levels needed.
+
+## Bowling (idea)
+
+Ten-pin bowling: roll the ball down the lane at ten pins, two rolls a frame, ten frames, with strikes and spares scored the usual way (a strike adds the next two rolls, a spare the next one; up to 300).
+
+- Controls: drag back to aim and set power (like the pool shot), with a little curve from where you release; arrow keys and a power slider as well.
+- Physics: a top-down or slightly tilted lane with pins as circles that knock each other over. Deterministic like pool, so online rooms can replay each roll on the server.
+- Modes: solo for a best score, pass and play for 2–4 taking frames in turn, online with the same turns.
+- Look: a polished wood lane, a panda bowler at the line, pins that wobble and tumble.
+
+## Carrom (idea)
+
+The board game from South Asia: flick a striker to pocket your nine carrom men (white or black) and the red queen, which must be "covered" by pocketing one of your own right after it.
+
+- Players: 2 (one against one) or 4 (two teams of two, sitting opposite).
+- Controls: slide the striker along your baseline, then drag back to aim and set power (shares a lot with the pool code: discs, friction, pockets, a shot that plays out on screen).
+- Rules to settle: casual scoring (first to pocket all their pieces wins, queen worth 3 if covered) or points over several boards to 25. Fouls: pocketing the striker, or a rival's piece, returns a piece to the centre.
+- Physics: deterministic, so online rooms can replay each shot on the server (as pool does). Bot: tries shots in the real physics, like the pool bot.
+
+## Checkers (idea)
+
+Draughts on an 8×8 board: pieces move diagonally forward, capture by jumping, and become kings (moving both ways) on the far row. Captures are compulsory, and multi-jumps continue in the same turn.
+
+- Rules to settle: American/English checkers (8×8, kings move one square) as the default; maybe International draughts (10×10, flying kings) later as an option.
+- Modes: pass and play, bot (Easy random legal move, Medium a short search, Hard alpha-beta with a good evaluation), online through `TurnRoom` (a normal turn-based engine).
+- The board can share the look and keyboard handling of the other grid boards; a multi-jump is one move made of several hops.
+
+## Guess Who–style guessing game (idea)
+
+Each player secretly picks one character from the same board of 24 faces; take turns asking yes/no questions ("Does your character wear glasses?") and flip down faces that are ruled out. First to name the other's character wins.
+
+- **Name and art:** "Guess Who?" is a Hasbro trademark and its faces are their art, so ours needs its own name (for example "Panda Guess" or "Who's That Panda?") and our own characters: pandas and friends with hats, scarves, glasses, bamboo, colours and so on, drawn in our style, with traits picked so questions split the board well.
+- Hidden information: like Sea Battle, each player sees only their own pick (`viewFor`).
+- Questions: pick from a list of traits (works for the bot and avoids typing), and/or free typing in the online version with the other player answering yes or no.
+- Modes: vs bot (it asks the question that halves the remaining faces best; levels by how often it picks a weaker question) and online. Pass and play doesn't work well with secret picks on one screen.
+
+## UNO-style card game (idea)
+
+Shedding cards by matching colour or number, with skip, reverse, draw two, wild and wild draw four; call out when you're down to one card.
+
+- **Name and art:** "UNO" is a Mattel trademark and its card design is theirs, so ours needs its own name (for example "Panda Cards" or "Last Card") and our own deck look; the matching-and-shedding rules (like the public-domain game Crazy Eights) are fine to use.
+- Hidden hands: each player sees only their own cards (`viewFor`); the room server shuffles and deals so nobody can see the deck.
+- Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
+- Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
+- Bot: plays a matching card, saving wilds; picks the colour it holds most of.
 
 ## Sea Battle (built)
 
