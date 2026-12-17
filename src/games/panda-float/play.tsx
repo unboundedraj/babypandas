@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { FullscreenButton, useFullscreen } from "@/components/game/fullscreen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { useRecordGame } from "@/hooks/use-record-game";
@@ -55,6 +56,7 @@ export function PandaFloatPlay() {
   });
   const startedAt = useRef(0);
   const [phase, setPhase] = useState<Phase>("menu");
+  const { ref: fullRef, ...fs } = useFullscreen();
   const [hud, setHud] = useState({ score: 0, metres: 0, waiting: true });
   const [banner, setBanner] = useState<{ text: string; key: number } | null>(
     null,
@@ -323,8 +325,22 @@ export function PandaFloatPlay() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
-      <div className="mx-auto w-full max-w-[calc((100svh-12rem)*0.615)] min-w-[280px]">
+    <div
+      ref={fullRef}
+      className={cn(
+        "mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7",
+        fs.active &&
+          "flex h-full max-w-none flex-col items-center justify-center overflow-auto bg-background",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto w-full min-w-[280px]",
+          fs.active
+            ? "max-w-[calc((100svh-7rem)*0.615)]"
+            : "max-w-[calc((100svh-12rem)*0.615)]",
+        )}
+      >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
             href="/games/panda-float"
@@ -358,6 +374,7 @@ export function PandaFloatPlay() {
                 )}
               </Button>
             )}
+            <FullscreenButton fs={fs} />
           </div>
         </div>
         <p className="sr-only" aria-live="polite">

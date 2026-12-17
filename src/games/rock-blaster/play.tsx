@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { FullscreenButton, useFullscreen } from "@/components/game/fullscreen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { useRecordGame } from "@/hooks/use-record-game";
@@ -42,6 +43,7 @@ export function RockBlasterPlay() {
   const worldRef = useRef<World | null>(null);
   const startedAt = useRef(0);
   const [phase, setPhase] = useState<Phase>("ready");
+  const { ref: fullRef, ...fs } = useFullscreen();
   const [hud, setHud] = useState({ score: 0, lives: 3, wave: 1 });
   const [banner, setBanner] = useState<{ wave: number; key: number } | null>(
     null,
@@ -133,7 +135,14 @@ export function RockBlasterPlay() {
   const playing = phase === "playing" || phase === "over";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+    <div
+      ref={fullRef}
+      className={cn(
+        "mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7",
+        fs.active &&
+          "flex h-full max-w-none flex-col items-center justify-center overflow-auto bg-background",
+      )}
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/games/rock-blaster"
@@ -175,6 +184,7 @@ export function RockBlasterPlay() {
               )}
             </Button>
           )}
+          <FullscreenButton fs={fs} />
         </div>
       </div>
       <p className="sr-only" aria-live="polite">
@@ -191,6 +201,7 @@ export function RockBlasterPlay() {
         onEvents={onEvents}
         onPauseKey={togglePause}
         label="Rock Blaster play field"
+        fill={fs.active}
       >
         {banner && phase === "playing" && (
           <WaveBanner key={banner.key} wave={banner.wave} />

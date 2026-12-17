@@ -62,6 +62,7 @@ export function Arena({
   onEvents,
   onPauseKey,
   label,
+  fill = false,
   children,
 }: {
   worldRef: React.RefObject<World | null>;
@@ -71,6 +72,8 @@ export function Arena({
   onEvents?: (events: WorldEvent[]) => void;
   onPauseKey?: () => void;
   label: string;
+  /** Full screen: use more of the height. */
+  fill?: boolean;
   children?: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -189,7 +192,14 @@ export function Arena({
   }, [worldRef, localId]);
 
   return (
-    <div className="mx-auto w-full max-w-[calc((100svh-13rem)*10/7)] min-w-[280px]">
+    <div
+      className={cn(
+        "mx-auto w-full min-w-[280px]",
+        fill
+          ? "max-w-[calc((100svh-8rem)*10/7)]"
+          : "max-w-[calc((100svh-13rem)*10/7)]",
+      )}
+    >
       <div className="relative overflow-hidden rounded-3xl border border-border bg-[var(--rb-space)] shadow-clay">
         <canvas
           ref={canvasRef}

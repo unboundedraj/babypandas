@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { FullscreenButton, useFullscreen } from "@/components/game/fullscreen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { useRecordGame } from "@/hooks/use-record-game";
@@ -54,6 +55,7 @@ export function PandaSmashPlay() {
   });
   const startedAt = useRef(0);
   const [phase, setPhase] = useState<Phase>("ready");
+  const { ref: fullRef, ...fs } = useFullscreen();
   const [hud, setHud] = useState({
     score: 0,
     lives: 3,
@@ -327,8 +329,22 @@ export function PandaSmashPlay() {
   const levelNo = hud.level + 1 + hud.loop * LEVELS.length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
-      <div className="mx-auto w-full max-w-[calc((100svh-12rem)*0.8)] min-w-[280px]">
+    <div
+      ref={fullRef}
+      className={cn(
+        "mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7",
+        fs.active &&
+          "flex h-full max-w-none flex-col items-center justify-center overflow-auto bg-background",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto w-full min-w-[280px]",
+          fs.active
+            ? "max-w-[calc((100svh-7rem)*0.8)]"
+            : "max-w-[calc((100svh-12rem)*0.8)]",
+        )}
+      >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
             href="/games/panda-smash"
@@ -371,6 +387,7 @@ export function PandaSmashPlay() {
                 )}
               </Button>
             )}
+            <FullscreenButton fs={fs} />
           </div>
         </div>
         <p className="sr-only" aria-live="polite">
@@ -470,7 +487,7 @@ export function PandaSmashPlay() {
           )}
         </div>
         <p className="mt-3 hidden text-center text-sm text-muted-foreground sm:block pointer-coarse:hidden">
-          Move the mouse or ← → to steer · click or Space to launch · P pause
+          Move the mouse or ← → to steer · click or Space to launch · P pause · F full screen
         </p>
         <p className="mt-3 hidden text-center text-sm text-muted-foreground pointer-coarse:block">
           Drag anywhere on the field to steer · tap to launch

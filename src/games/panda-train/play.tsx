@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Trophy,
 } from "lucide-react";
+import { FullscreenButton, useFullscreen } from "@/components/game/fullscreen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { useRecordGame } from "@/hooks/use-record-game";
@@ -79,6 +80,7 @@ function Game({ speed }: { speed: Speed }) {
   const phaseRef = useRef<Phase>("menu");
   const startedAt = useRef(0);
   const [phase, setPhase] = useState<Phase>("menu");
+  const { ref: fullRef, ...fs } = useFullscreen();
   const [hud, setHud] = useState({
     score: 0,
     length: 3,
@@ -312,8 +314,22 @@ function Game({ speed }: { speed: Speed }) {
   }, [steer]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
-      <div className="mx-auto w-full max-w-[calc(100svh-13rem)] min-w-[280px]">
+    <div
+      ref={fullRef}
+      className={cn(
+        "mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7",
+        fs.active &&
+          "flex h-full max-w-none flex-col items-center justify-center overflow-auto bg-background",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto w-full min-w-[280px]",
+          fs.active
+            ? "max-w-[calc(100svh-8rem)]"
+            : "max-w-[calc(100svh-13rem)]",
+        )}
+      >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
             href="/games/panda-train"
@@ -343,6 +359,7 @@ function Game({ speed }: { speed: Speed }) {
                 )}
               </Button>
             )}
+            <FullscreenButton fs={fs} />
           </div>
         </div>
         <p className="sr-only" aria-live="polite">
