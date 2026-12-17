@@ -186,6 +186,13 @@
   --pf-star: #ffc93c;
   --pf-ink: #23252e;
   --pf-fur: #fdfcf8;
+  /* Checkers: a wooden board. */
+  --ck-light: #f3e3c3;
+  --ck-dark: #a8754a;
+  --ck-frame: #7a5232;
+  --ck-last: rgb(255 214 102 / 0.38);
+  --ck-pick: rgb(255 255 255 / 0.28);
+  --ck-hint: #ffd166;
   /* clay depth: top highlight, bottom shade, soft drop */
   --clay: inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 -3px 0 0 oklch(0.3 0.04 265 / 0.06),
     0 2px 4px -2px oklch(0.3 0.06 260 / 0.08), 0 12px 24px -14px oklch(0.3 0.06 260 / 0.22);
@@ -243,6 +250,9 @@
   --pf-night-bottom: #1b1f4f;
   --pf-cloud: #dfe6f2;
   --pf-hill: #4f8f45;
+  --ck-light: #c9b08a;
+  --ck-dark: #6e4a2c;
+  --ck-frame: #4a3020;
   --background: oklch(0.165 0.008 265);
   --foreground: oklch(0.96 0.006 85);
   --card: oklch(0.21 0.01 265);
@@ -647,4 +657,29 @@ html[data-reduce-motion] .bp-ps-banner {
 }
 html[data-reduce-motion] .bp-pt-banner {
   animation: none;
+}
+
+/* Checkers: captured pieces fade out; movable pieces glow softly. */
+.bp-ck-gone {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bp-ck-gone 0.45s ease-in forwards;
+}
+@keyframes bp-ck-gone {
+  from { opacity: 0.9; scale: 1; }
+  to { opacity: 0; scale: 0.4; }
+}
+.bp-ck-ready {
+  animation: bp-ck-ready 1.6s ease-in-out infinite;
+}
+@keyframes bp-ck-ready {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+html[data-reduce-motion] .bp-ck-gone {
+  display: none;
+}
+html[data-reduce-motion] .bp-ck-ready {
+  animation: none;
+  opacity: 0.7;
 }

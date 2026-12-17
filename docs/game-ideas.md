@@ -10,11 +10,10 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 | 3 | Bowling | idea | 1–4 | solo, pass and play, online |
 | 4 | Carrom | idea | 2–4 | pass and play, bot, online |
-| 5 | Checkers | idea | 2 | pass and play, bot, online |
-| 6 | Guess Who–style guessing game | idea | 2 | bot, online |
-| 7 | UNO-style card game | idea | 2–4 | bot, online |
+| 5 | Guess Who–style guessing game | idea | 2 | bot, online |
+| 6 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -44,14 +43,6 @@ The board game from South Asia: flick a striker to pocket your nine carrom men (
 - Rules to settle: casual scoring (first to pocket all their pieces wins, queen worth 3 if covered) or points over several boards to 25. Fouls: pocketing the striker, or a rival's piece, returns a piece to the centre.
 - Physics: deterministic, so online rooms can replay each shot on the server (as pool does). Bot: tries shots in the real physics, like the pool bot.
 
-## Checkers (idea)
-
-Draughts on an 8×8 board: pieces move diagonally forward, capture by jumping, and become kings (moving both ways) on the far row. Captures are compulsory, and multi-jumps continue in the same turn.
-
-- Rules to settle: American/English checkers (8×8, kings move one square) as the default; maybe International draughts (10×10, flying kings) later as an option.
-- Modes: pass and play, bot (Easy random legal move, Medium a short search, Hard alpha-beta with a good evaluation), online through `TurnRoom` (a normal turn-based engine).
-- The board can share the look and keyboard handling of the other grid boards; a multi-jump is one move made of several hops.
-
 ## Guess Who–style guessing game (idea)
 
 Each player secretly picks one character from the same board of 24 faces; take turns asking yes/no questions ("Does your character wear glasses?") and flip down faces that are ruled out. First to name the other's character wins.
@@ -70,6 +61,14 @@ Shedding cards by matching colour or number, with skip, reverse, draw two, wild 
 - Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
 - Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
 - Bot: plays a matching card, saving wilds; picks the colour it holds most of.
+
+## Checkers (built)
+
+American / English draughts on 8×8 (`src/games/checkers/`): pass and play, Panda Bot and online rooms (`TurnRoom`).
+
+- **Rules** (`engine.ts`): men move one square diagonally forward, kings both ways; captures are compulsory and a capturing piece keeps jumping (a man crowned mid-jump stops); no legal move loses; 40 moves each with no capture and no man moving (80 plies) is a draw. A move is the list of squares the piece visits. Pieces carry stable ids so the board can slide them.
+- **Bot** (`bot.ts`): Easy random; Medium 3 plies, sometimes a slightly weaker move; Hard alpha-beta with iterative deepening (up to 10 plies, 50,000 positions, about 0.2 s a move), searching on through captures, valuing kings, advancing men, the centre and the back row.
+- **Board** (`board.tsx`, `--ck-*` tokens): wooden squares, glossy pieces in the players' colours with a crown for kings; tap a piece to see its landing spots (and the hops of a multi-jump), tap a spot to move; the piece slides hop by hop, captured pieces fade, movable pieces glow when a capture is forced, the last move is highlighted. Online, seat 1 sees the board turned round. Dark squares are buttons with labels and arrow-key focus.
 
 ## Sea Battle (built)
 
