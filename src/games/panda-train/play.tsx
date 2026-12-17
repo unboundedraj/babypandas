@@ -445,7 +445,7 @@ function Game({ speed }: { speed: Speed }) {
         </div>
         <Pad steer={steer} />
         <p className="mt-3 hidden text-center text-sm text-muted-foreground sm:block pointer-coarse:hidden">
-          Arrow keys or WASD to steer · Space or P to pause
+          Arrow keys or WASD to steer · Space or P to pause · F full screen
         </p>
       </div>
     </div>

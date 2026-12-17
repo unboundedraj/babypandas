@@ -460,7 +460,7 @@ export function PandaFloatPlay() {
           )}
         </div>
         <p className="mt-3 hidden text-center text-sm text-muted-foreground sm:block pointer-coarse:hidden">
-          Mouse or ← → to float · click or Space to swat · P pause
+          Mouse or ← → to float · click or Space to swat · P pause · F full screen
         </p>
       </div>
     </div>

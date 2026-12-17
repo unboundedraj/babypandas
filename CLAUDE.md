@@ -79,6 +79,7 @@ Games are plug-ins:
 - Player colours: `src/games/colors.ts` (`player-1..4`, literal class maps, confetti hex values). `Player.color` holds the token name.
 - Setup → play: `SetupForm` (`src/components/game/setup-form.tsx`, generic and driven by `meta`) builds `/play/<slug>?mode=…&name=…&color=…&level=…` via `playHref`; `parsePlaySetup` (`src/games/setup.ts`) reads it, never throws, and defaults anything invalid. In bot mode seat 0 is the human.
 - **Game controller:** `useGameController(game, setup)` (`src/hooks/use-game-controller.ts`) is the only place moves are applied. It handles bot turns (420–820ms pause), the running score, rematch rotation, sounds, confetti (only when a human wins; `disableForReducedMotion`) and saving each finished game via `useRecordGame`. `PlayScreen` (`src/components/game/play-screen.tsx`) renders the scoreboard, a live status line, `game.Board` and the result panel for any game.
+- Arcade games (Rock Blaster, Panda Smash, Panda Train, Panda Float) offer full screen: `useFullscreen()` and `FullscreenButton` (`src/components/game/fullscreen.tsx`, the browser Fullscreen API on the play area, F toggles it; hidden where the browser can't do it, e.g. iPhone Safari). In full screen the field reserves less height (literal `max-w-[calc((100svh-7rem)…)]` classes).
 - Boards get `BoardProps` (`state`, `players`, `onMove`, `interactive`); they allow input only when `interactive` (default true) and the current player is not a bot, use real `<button>`s with labels, and support arrow keys.
 
 ### Accounts and stats

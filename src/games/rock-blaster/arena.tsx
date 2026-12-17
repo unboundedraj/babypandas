@@ -212,7 +212,7 @@ export function Arena({
       <TouchPad state={touch} />
       <p className="mt-3 hidden text-center text-sm text-muted-foreground sm:block pointer-coarse:hidden">
         ← → turn · ↑ thrust · Space fire · ↓ or Shift hyperspace
-        {onPauseKey ? " · P pause" : ""}
+        {onPauseKey ? " · P pause · F full screen" : ""}
       </p>
     </div>
   );
