@@ -32,11 +32,15 @@ import {
   clipClock,
   fileName,
   pickClipType,
+  burst,
   rng,
   spawn,
   stepParticles,
   type Particle,
+  type ParticleKind,
 } from "./capture";
+import { NEUTRAL, RULES, approach, newTrigger, readExpr, smoothExpr, stepTrigger, type Expr, type Trigger } from "./expressions";
+import { EAR, POMPOM, restSpring, stepMotion, stepSpring, stillMotion, swingDrive, type Motion, type Spring } from "./physics";
 import { faceFrame, smoothFaces, toPixels, type FaceFrame, type Point } from "./face";
 import {
   FILTERS,
@@ -44,6 +48,7 @@ import {
   drawScene,
   emitPoint,
   readCamColors,
+  type FaceFx,
   type FilterId,
   type TintId,
 } from "./render";
@@ -54,6 +59,110 @@ type Tracking = "loading" | "on" | "off";
 type Shot = { id: number; url: string; type: string; name: string; kind: "photo" | "clip" };
 
 const SMOOTH = 0.55;
+
+type FaceState = {
+  expr: Expr;
+  motion: Motion;
+  ears: [Spring, Spring];
+  pompom: Spring;
+  perk: number;
+  slide: number;
+  grow: number;
+  glint: number;
+  idle: number;
+  triggers: Record<keyof Expr, Trigger>;
+};
+
+const newFaceState = (): FaceState => ({
+  expr: NEUTRAL,
+  motion: stillMotion(),
+  ears: [restSpring(), restSpring()],
+  pompom: restSpring(),
+  perk: 0,
+  slide: 0,
+  grow: 0,
+  glint: -1,
+  idle: 0.3,
+  triggers: { blink: newTrigger(), smile: newTrigger(), jaw: newTrigger(), brows: newTrigger(), pucker: newTrigger() },
+});
+
+type Emit = (kind: ParticleKind, at: Point, count: number, angle?: number, spread?: number) => void;
+
+/**
+ * Moves one face's springs and expression effects on by `dt` and fires the
+ * filter's triggers. Returns what the renderer needs for this frame.
+ */
+function animateFace(st: FaceState, f: FaceFrame, filter: FilterId, dt: number, t: number, still: boolean, emit: Emit): FaceFx {
+  const e = st.expr;
+  st.motion = stepMotion(st.motion, f.pose, dt);
+  if (still) {
+    st.ears = [restSpring(), restSpring()];
+    st.pompom = restSpring();
+  } else {
+    const drive = swingDrive(st.motion);
+    st.ears = [stepSpring(st.ears[0], drive, dt, EAR), stepSpring(st.ears[1], drive, dt, EAR)];
+    st.pompom = stepSpring(st.pompom, swingDrive(st.motion, 1.5), dt, POMPOM);
+  }
+  const fired = {} as Record<keyof Expr, boolean>;
+  const nowMs = t * 1000;
+  for (const k of Object.keys(RULES) as (keyof Expr)[]) {
+    const r = stepTrigger(st.triggers[k], e[k], nowMs, RULES[k]);
+    st.triggers[k] = r.t;
+    fired[k] = r.fired;
+  }
+  const rate = still ? 1000 : 4;
+  st.perk = approach(st.perk, e.brows > 0.4 ? 1 : 0, rate, dt);
+  st.slide = approach(st.slide, filter === "shades" && e.brows > 0.4 ? 1 : 0, rate, dt);
+  st.grow = approach(st.grow, filter === "bamboo" && e.brows > 0.4 ? 1 : 0, rate * 0.6, dt);
+  if (st.glint >= 0) st.glint = st.glint + dt / 0.6 > 1 ? -1 : st.glint + dt / 0.6;
+
+  const mouth = f.mouth;
+  const kick = (v: number) => {
+    st.ears = [{ ...st.ears[0], vel: st.ears[0].vel - v }, { ...st.ears[1], vel: st.ears[1].vel + v }];
+  };
+  switch (filter) {
+    case "panda":
+      if (fired.brows) kick(6);
+      if (fired.jaw) emit("leaf", mouth, 10);
+      if (fired.blink) emit("sparkle", f.eyes[1].center, 4, -Math.PI / 4, Math.PI);
+      if (fired.smile) for (const ch of f.cheeks) emit("sparkle", ch, 3, -Math.PI / 2, Math.PI);
+      break;
+    case "shades":
+      if (fired.smile && !still) st.glint = 0;
+      if (fired.jaw) emit("sparkle", f.center, 8, -Math.PI / 2, Math.PI * 1.6);
+      if (fired.brows) kick(4);
+      break;
+    case "bamboo":
+      if (fired.jaw) emit("leaf", f.top, 16, -Math.PI / 2, Math.PI * 1.2);
+      if (fired.smile) emit("leaf", f.top, 5, -Math.PI / 2, Math.PI);
+      if (fired.brows) kick(5);
+      break;
+    case "sleepy":
+      if (fired.jaw) {
+        emit("z", f.top, 5, -Math.PI / 3, Math.PI / 2);
+        st.pompom = { ...st.pompom, vel: st.pompom.vel + 5 };
+      }
+      break;
+    case "hearts":
+      if (fired.pucker) emit("heart", mouth, 3, -Math.PI / 2, Math.PI / 3);
+      if (fired.jaw) emit("heart", mouth, 9);
+      if (fired.smile) kick(3);
+      break;
+    case "none":
+      break;
+  }
+  return {
+    ears: [st.ears[0].angle, st.ears[1].angle],
+    perk: st.perk,
+    slide: st.slide,
+    grow: st.grow,
+    smile: e.smile,
+    blink: e.blink,
+    pompom: st.pompom.angle,
+    glint: st.glint,
+    t: still ? 0 : t,
+  };
+}
 
 const noSubscribe = () => () => {};
 let shareCheck: boolean | null = null;
@@ -199,12 +308,13 @@ export function PandaCamPlay() {
     const colors = readCamColors(document.documentElement);
     const rand = rng(Date.now() & 0xffff);
     let smoothed: Point[][] = [];
+    let blends: Record<string, number>[] = [];
     let frames: FaceFrame[] = [];
+    let states: FaceState[] = [];
     let particles: Particle[] = [];
     let lastVideoTime = -1;
     let lastNow = performance.now();
     let shownFaces = -1;
-    const timers: number[] = [];
     let raf = 0;
 
     const tick = (now: number) => {
@@ -223,8 +333,10 @@ export function PandaCamPlay() {
       if (tracker && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
         try {
-          const raw = tracker.detect(video, now).map((f) => toPixels(f, w, h, mir));
+          const found = tracker.detect(video, now);
+          const raw = found.map((f) => toPixels(f.points, w, h, mir));
           smoothed = smoothFaces(smoothed, raw, SMOOTH);
+          blends = found.map((f) => f.blend);
           frames = smoothed.map(faceFrame).filter((f): f is FaceFrame => f !== null);
         } catch {
           frames = [];
@@ -234,26 +346,33 @@ export function PandaCamPlay() {
           setFaces(frames.length);
         }
       }
-      // Floating hearts and Zs.
-      if (still || (fid !== "hearts" && fid !== "sleepy")) particles = [];
-      else {
-        frames.forEach((f, i) => {
-          timers[i] = (timers[i] ?? 0) - dt;
-          if (timers[i] > 0) return;
-          if (fid === "hearts") {
-            const open = f.mouthOpen > 0.6;
-            const p = open ? f.mouth : emitPoint(f, "heart", Math.floor(now / 700));
-            spawn(particles, "heart", p.x, p.y, f.width, rand);
-            timers[i] = open ? 0.09 : 0.7;
-          } else {
-            const p = emitPoint(f, "z", 0);
-            spawn(particles, "z", p.x, p.y, f.width, rand);
-            timers[i] = 0.9;
-          }
+      if (states.length !== frames.length) states = frames.map((_, i) => states[i] ?? newFaceState());
+      const t = now / 1000;
+      const faces = frames.map((f, i) => {
+        const st = states[i];
+        st.expr = smoothExpr(st.expr, readExpr(blends[i] ?? {}, f.mouthOpen), 0.45);
+        const fx = animateFace(st, f, fid, dt, t, still, (kind, at, n, angle, spread) => {
+          if (!still) burst(particles, kind, at.x, at.y, n, f.pose.unit, rand, angle, spread);
         });
-        particles = stepParticles(particles, dt);
-      }
-      drawScene(ctx, video, { w, h, mirror: mir, tint: tid, filter: fid, faces: frames, particles, colors, still });
+        // Gentle idle marks for the sleepy and hearts filters.
+        if (!still && (fid === "sleepy" || fid === "hearts")) {
+          st.idle -= dt;
+          if (st.idle <= 0) {
+            if (fid === "sleepy") {
+              const p = emitPoint(f, "z", 0);
+              spawn(particles, "z", p.x, p.y, f.pose.unit, rand);
+              st.idle = st.expr.blink > 0.5 ? 0.35 : 1.1;
+            } else {
+              const p = emitPoint(f, "heart", Math.floor(now / 900));
+              spawn(particles, "heart", p.x, p.y, f.pose.unit, rand);
+              st.idle = 1.2;
+            }
+          }
+        }
+        return { frame: f, fx };
+      });
+      particles = still ? [] : stepParticles(particles, dt);
+      drawScene(ctx, video, { w, h, mirror: mir, tint: tid, filter: fid, faces, particles, colors, still });
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -383,11 +502,7 @@ export function PandaCamPlay() {
             ? "No filter."
             : faces === 0
               ? "Look at the camera to put the panda on."
-              : faces === 1
-                ? filter === "hearts"
-                  ? "Open your mouth for a burst of hearts."
-                  : "Panda on."
-                : `${faces} pandas on.`;
+              : `${faces === 1 ? "Panda on." : `${faces} pandas on.`} ${FILTERS.find((f) => f.id === filter)?.hint ?? ""}`;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-7">

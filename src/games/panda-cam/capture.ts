@@ -47,8 +47,10 @@ export function clipClock(ms: number): string {
   return `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
+export type ParticleKind = "heart" | "z" | "leaf" | "sparkle";
+
 export type Particle = {
-  kind: "heart" | "z";
+  kind: ParticleKind;
   x: number;
   y: number;
   vx: number;
@@ -57,6 +59,11 @@ export type Particle = {
   age: number;
   life: number;
   spin: number;
+  /** Current turn (radians) and turn speed. */
+  rot: number;
+  vr: number;
+  /** Downward pull in pixels per s² (leaves fall, hearts and Zs float). */
+  gravity: number;
 };
 
 /** Seeded random numbers (mulberry32), so tests are repeatable. */
@@ -71,23 +78,79 @@ export function rng(seed: number) {
   };
 }
 
-export const MAX_PARTICLES = 60;
+export const MAX_PARTICLES = 160;
 
 /** Adds one particle at (x, y), drifting up; `scale` is the face width in pixels. */
-export function spawn(list: Particle[], kind: Particle["kind"], x: number, y: number, scale: number, rand: () => number): void {
-  if (list.length >= MAX_PARTICLES) list.shift();
+export function spawn(list: Particle[], kind: ParticleKind, x: number, y: number, scale: number, rand: () => number): void {
   const s = scale / 300;
-  list.push({
+  add(list, {
     kind,
     x,
     y,
     vx: (rand() - 0.5) * 60 * s,
     vy: -(70 + rand() * 60) * s,
-    size: (kind === "heart" ? 26 + rand() * 22 : 24 + rand() * 16) * s,
+    size: baseSize(kind, rand) * s,
     age: 0,
     life: 1.4 + rand() * 0.8,
     spin: (rand() - 0.5) * 1.2,
+    rot: (rand() - 0.5) * 0.6,
+    vr: (rand() - 0.5) * 1.5,
+    gravity: kind === "leaf" ? 160 * s : 0,
   });
+}
+
+/**
+ * Throws `count` particles out from (x, y), spread around `angle` (radians,
+ * 0 = right, -π/2 = up) by `spread`. Leaves then flutter down; the rest float.
+ */
+export function burst(
+  list: Particle[],
+  kind: ParticleKind,
+  x: number,
+  y: number,
+  count: number,
+  scale: number,
+  rand: () => number,
+  angle = -Math.PI / 2,
+  spread = Math.PI * 0.9,
+): void {
+  const s = scale / 300;
+  for (let i = 0; i < count; i++) {
+    const a = angle + (rand() - 0.5) * spread;
+    const speed = (150 + rand() * 170) * s;
+    add(list, {
+      kind,
+      x,
+      y,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      size: baseSize(kind, rand) * s,
+      age: 0,
+      life: kind === "sparkle" ? 0.6 + rand() * 0.4 : 1.2 + rand() * 0.9,
+      spin: (rand() - 0.5) * 1.2,
+      rot: rand() * Math.PI * 2,
+      vr: (rand() - 0.5) * (kind === "leaf" ? 7 : 3),
+      gravity: kind === "leaf" ? 260 * s : kind === "sparkle" ? 40 * s : -30 * s,
+    });
+  }
+}
+
+function baseSize(kind: ParticleKind, rand: () => number): number {
+  switch (kind) {
+    case "heart":
+      return 26 + rand() * 22;
+    case "z":
+      return 24 + rand() * 16;
+    case "leaf":
+      return 22 + rand() * 14;
+    case "sparkle":
+      return 14 + rand() * 12;
+  }
+}
+
+function add(list: Particle[], p: Particle) {
+  if (list.length >= MAX_PARTICLES) list.shift();
+  list.push(p);
 }
 
 /** Moves particles on by `dt` seconds and drops the ones that have faded out. */
@@ -96,7 +159,12 @@ export function stepParticles(list: Particle[], dt: number): Particle[] {
   for (const p of list) {
     const age = p.age + dt;
     if (age >= p.life) continue;
-    out.push({ ...p, age, x: p.x + p.vx * dt + Math.sin(age * 3 + p.spin * 5) * 0.6, y: p.y + p.vy * dt });
+    // Air slows bursts down; leaves flutter side to side as they fall.
+    const drag = Math.pow(0.35, dt);
+    const flutter = p.kind === "leaf" ? Math.sin(age * 6 + p.spin * 5) * 40 * dt : Math.sin(age * 3 + p.spin * 5) * 0.6;
+    const vx = p.vx * drag;
+    const vy = p.vy * drag + p.gravity * dt;
+    out.push({ ...p, age, vx, vy, x: p.x + vx * dt + flutter, y: p.y + vy * dt, rot: p.rot + p.vr * dt });
   }
   return out;
 }
@@ -104,5 +172,5 @@ export function stepParticles(list: Particle[], dt: number): Particle[] {
 /** Fade-in then fade-out over a particle's life, 0..1. */
 export function particleAlpha(p: Particle): number {
   const t = p.age / p.life;
-  return t < 0.15 ? t / 0.15 : 1 - Math.max(0, (t - 0.6) / 0.4);
+  return t < 0.12 ? t / 0.12 : 1 - Math.max(0, (t - 0.6) / 0.4);
 }

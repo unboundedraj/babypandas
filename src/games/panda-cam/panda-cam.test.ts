@@ -5,12 +5,15 @@ import {
   LM,
   along,
   faceFrame,
+  planeTransform,
+  project,
   smoothFaces,
   toPixels,
   type Point,
 } from "./face";
 import {
   MAX_PARTICLES,
+  burst,
   clipClock,
   extensionFor,
   fileName,
@@ -21,17 +24,25 @@ import {
   stepParticles,
   type Particle,
 } from "./capture";
+import { NEUTRAL, approach, newTrigger, readExpr, smoothExpr, stepTrigger } from "./expressions";
+import { EAR, restSpring, stepMotion, stepSpring, stillMotion, swingDrive } from "./physics";
 
 /**
  * A pretend face in landmark space (0..1), as the camera sees it (not
  * mirrored): the person's right eye appears on the left of the picture.
  */
-function fakeLandmarks({ cx = 0.5, cy = 0.5, size = 0.2, tilt = 0, mouth = 0 } = {}): Point[] {
-  const pts: Point[] = Array.from({ length: 478 }, () => ({ x: cx, y: cy }));
-  const rot = (dx: number, dy: number): Point => ({
-    x: cx + (dx * Math.cos(tilt) - dy * Math.sin(tilt)) * size,
-    y: cy + (dx * Math.sin(tilt) + dy * Math.cos(tilt)) * size,
-  });
+function fakeLandmarks({ cx = 0.5, cy = 0.5, size = 0.2, tilt = 0, mouth = 0, yaw = 0 } = {}): Point[] {
+  const pts: Point[] = Array.from({ length: 478 }, () => ({ x: cx, y: cy, z: 0 }));
+  // Turning the head (yaw) about the vertical axis: x shrinks, depth changes.
+  const rot = (dx: number, dy: number): Point => {
+    const x3 = dx * Math.cos(yaw);
+    const z3 = dx * Math.sin(yaw);
+    return {
+      x: cx + (x3 * Math.cos(tilt) - dy * Math.sin(tilt)) * size,
+      y: cy + (x3 * Math.sin(tilt) + dy * Math.cos(tilt)) * size,
+      z: z3 * size,
+    };
+  };
   pts[LM.eyeRightOuter] = rot(-0.45, 0);
   pts[LM.eyeRightInner] = rot(-0.15, 0);
   pts[LM.eyeLeftInner] = rot(0.15, 0);
@@ -96,6 +107,40 @@ describe("face geometry", () => {
   });
 });
 
+describe("head pose", () => {
+  it("faces the camera when level", () => {
+    const f = faceFrame(toPixels(fakeLandmarks(), 1000, 1000, false))!;
+    expect(f.pose.yaw).toBeCloseTo(0);
+    expect(f.pose.forward.z).toBeLessThan(-0.99);
+    expect(f.pose.up.y).toBeCloseTo(-1);
+    expect(f.pose.unit).toBeCloseTo(300);
+  });
+
+  it("keeps the true face width when the head turns", () => {
+    const f = faceFrame(toPixels(fakeLandmarks({ yaw: 0.6 }), 1000, 1000, false))!;
+    expect(f.width).toBeLessThan(260);
+    expect(f.pose.unit).toBeCloseTo(300, 0);
+    expect(Math.abs(f.pose.yaw)).toBeCloseTo(0.6, 1);
+  });
+
+  it("turns the other way when mirrored", () => {
+    const a = faceFrame(toPixels(fakeLandmarks({ yaw: 0.5 }), 1000, 1000, false))!;
+    const b = faceFrame(toPixels(fakeLandmarks({ yaw: 0.5 }), 1000, 1000, true))!;
+    expect(Math.sign(a.pose.yaw)).toBe(-Math.sign(b.pose.yaw));
+  });
+
+  it("places props on the head and foreshortens them when it turns", () => {
+    const level = faceFrame(toPixels(fakeLandmarks(), 1000, 1000, false))!;
+    const top = project(level.pose, 0, 0.6, 0);
+    expect(top.x).toBeCloseTo(500);
+    expect(top.y).toBeCloseTo(500 - 180);
+    const turned = faceFrame(toPixels(fakeLandmarks({ yaw: 0.8 }), 1000, 1000, false))!;
+    const [a] = planeTransform(level.pose, 0, 0.6);
+    const [a2] = planeTransform(turned.pose, 0, 0.6);
+    expect(Math.abs(a2)).toBeLessThan(Math.abs(a) * 0.8);
+  });
+});
+
 describe("smoothing", () => {
   const face = (cx: number) => toPixels(fakeLandmarks({ cx }), 1000, 1000, false);
 
@@ -155,6 +200,20 @@ describe("capture", () => {
 });
 
 describe("particles", () => {
+  it("bursts outwards, and leaves fall while hearts rise", () => {
+    let leaves: Particle[] = [];
+    burst(leaves, "leaf", 0, 0, 6, 300, rng(3));
+    let hearts: Particle[] = [];
+    burst(hearts, "heart", 0, 0, 6, 300, rng(3));
+    expect(leaves).toHaveLength(6);
+    for (let i = 0; i < 40; i++) {
+      leaves = stepParticles(leaves, 0.025);
+      hearts = stepParticles(hearts, 0.025);
+    }
+    const avg = (l: Particle[]) => l.reduce((s, p) => s + p.vy, 0) / l.length;
+    expect(avg(leaves)).toBeGreaterThan(avg(hearts));
+  });
+
   it("float up, fade and disappear", () => {
     let list: Particle[] = [];
     spawn(list, "heart", 100, 100, 300, rng(1));
@@ -171,5 +230,63 @@ describe("particles", () => {
     const r = rng(2);
     for (let i = 0; i < MAX_PARTICLES + 20; i++) spawn(list, "z", 0, 0, 300, r);
     expect(list).toHaveLength(MAX_PARTICLES);
+  });
+});
+
+describe("expressions", () => {
+  it("reads scores, falling back to the mouth for the jaw", () => {
+    const e = readExpr({ eyeBlinkLeft: 1, eyeBlinkRight: 0.5, mouthSmileLeft: 0.4, mouthSmileRight: 0.6, jawOpen: 0.3, browInnerUp: 0.7 });
+    expect(e.blink).toBeCloseTo(0.75);
+    expect(e.smile).toBeCloseTo(0.5);
+    expect(e.jaw).toBeCloseTo(0.3);
+    expect(e.brows).toBeCloseTo(0.7);
+    expect(readExpr({}, 0.8).jaw).toBe(0.8);
+    expect(readExpr({ jawOpen: Number.NaN }).jaw).toBe(0);
+  });
+
+  it("fires once per rise, re-arms after falling, and respects the cooldown", () => {
+    const rule = { on: 0.5, off: 0.3, cooldownMs: 300 };
+    let t = newTrigger();
+    let r = stepTrigger(t, 0.6, 0, rule);
+    expect(r.fired).toBe(true);
+    t = r.t;
+    r = stepTrigger(t, 0.9, 50, rule);
+    expect(r.fired).toBe(false);
+    t = stepTrigger(r.t, 0.1, 100, rule).t;
+    r = stepTrigger(t, 0.7, 150, rule);
+    expect(r.fired).toBe(false);
+    r = stepTrigger(r.t, 0.7, 400, rule);
+    expect(r.fired).toBe(true);
+  });
+
+  it("eases values and steps towards targets", () => {
+    expect(smoothExpr(NEUTRAL, { ...NEUTRAL, smile: 1 }, 0.5).smile).toBeCloseTo(0.5);
+    expect(approach(0, 1, 4, 0.1)).toBeCloseTo(0.4);
+    expect(approach(0.9, 1, 4, 0.1)).toBe(1);
+  });
+});
+
+describe("springs", () => {
+  it("swing when pushed and settle back", () => {
+    let s = restSpring();
+    s = stepSpring(s, 200, 1 / 60, EAR);
+    expect(s.angle).toBeGreaterThan(0);
+    for (let i = 0; i < 400; i++) s = stepSpring(s, 0, 1 / 60, EAR);
+    expect(Math.abs(s.angle)).toBeLessThan(0.01);
+  });
+
+  it("never swing past their limit", () => {
+    let s = restSpring();
+    for (let i = 0; i < 60; i++) s = stepSpring(s, 5000, 1 / 60, EAR);
+    expect(s.angle).toBeLessThanOrEqual(EAR.limit);
+  });
+
+  it("are pushed the opposite way to a head that jerks sideways", () => {
+    const pose = (x: number) => faceFrame(toPixels(fakeLandmarks({ cx: x }), 1000, 1000, false))!.pose;
+    let m = stepMotion(stillMotion(), pose(0.5), 1 / 60);
+    m = stepMotion(m, pose(0.5), 1 / 60);
+    m = stepMotion(m, pose(0.52), 1 / 60);
+    expect(m.vx).toBeGreaterThan(0);
+    expect(swingDrive(m)).toBeLessThan(0);
   });
 });

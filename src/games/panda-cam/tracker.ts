@@ -8,8 +8,11 @@ import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 
 export const MAX_FACES = 4;
 
+/** One face: landmarks (0..1, z on the same scale as x) and expression scores (0..1) by name. */
+export type TrackedFace = { points: { x: number; y: number; z: number }[]; blend: Record<string, number> };
+
 export type Tracker = {
-  detect(video: HTMLVideoElement, timeMs: number): { x: number; y: number }[][];
+  detect(video: HTMLVideoElement, timeMs: number): TrackedFace[];
   close(): void;
 };
 
@@ -21,6 +24,7 @@ async function create(delegate: "GPU" | "CPU"): Promise<FaceLandmarker> {
       baseOptions: { modelAssetPath: "/models/face_landmarker.task", delegate },
       runningMode: "VIDEO",
       numFaces: MAX_FACES,
+      outputFaceBlendshapes: true,
       minFaceDetectionConfidence: 0.5,
       minFacePresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
@@ -43,7 +47,11 @@ export async function loadTracker(): Promise<Tracker> {
       const t = timeMs <= last ? last + 1 : timeMs;
       last = t;
       const res = lm.detectForVideo(video, t);
-      return res.faceLandmarks.map((face) => face.map((p) => ({ x: p.x, y: p.y })));
+      return res.faceLandmarks.map((face, i) => {
+        const blend: Record<string, number> = {};
+        for (const c of res.faceBlendshapes?.[i]?.categories ?? []) blend[c.categoryName] = c.score;
+        return { points: face.map((p) => ({ x: p.x, y: p.y, z: p.z })), blend };
+      });
     },
     close() {
       lm.close();

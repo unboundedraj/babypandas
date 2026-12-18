@@ -179,6 +179,12 @@
   --pc-leaf: #8bd66d;
   --pc-cap: #3d7bff;
   --pc-glint: #ffffff;
+  --pc-fur: #4a4452;
+  --pc-inner-light: #9a7486;
+  --pc-cap-dark: #2552c4;
+  --pc-leaf-dark: #4f9f3e;
+  --pc-gold: #ffd76a;
+  --pc-shadow: rgba(10, 8, 14, 0.38);
   --pf-day-top: #8fd0ff;
   --pf-day-bottom: #e8f7ff;
   --pf-sunset-top: #ff9d80;
