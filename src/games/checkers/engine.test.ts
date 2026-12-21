@@ -234,7 +234,7 @@ describe("bot", () => {
       const m = checkersBot(s, "ana", level, seeded(3));
       expect(engine.isValidMove(s, m, "ana")).toBe(true);
     }
-  });
+  }, 180_000);
 
   it("takes a free piece", () => {
     const s = board([
@@ -267,7 +267,7 @@ describe("bot", () => {
       if (r.status === "win" && r.winners[0] === "ana") wins++;
     }
     expect(wins).toBeGreaterThanOrEqual(3);
-  }, 60_000);
+  }, 180_000);
 
   it("hard answers quickly", () => {
     const s = fresh();

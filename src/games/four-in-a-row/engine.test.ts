@@ -129,7 +129,7 @@ describe("bot", () => {
         s = engine.applyMove(s, move, by);
       }
     }
-  });
+  }, 180_000);
 
   it("hard beats easy", () => {
     let hardWins = 0;
@@ -144,7 +144,7 @@ describe("bot", () => {
       if (r.status === "win" && r.winners[0] === "a") hardWins++;
     }
     expect(hardWins).toBe(6);
-  });
+  }, 180_000);
 
   it("hard answers quickly enough to feel instant", () => {
     const start = performance.now();

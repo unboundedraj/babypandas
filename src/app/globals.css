@@ -102,6 +102,31 @@
   --chart-5: oklch(0.55 0.015 265);
   --radius: 0.875rem;
   /* 8-ball pool table and balls (canvas reads these) */
+  --sl-sky-top: #8ecbf5;
+  --sl-sky-low: #e6f5ff;
+  --sl-sun: #ffe9a3;
+  --sl-cloud: #ffffff;
+  --sl-hill-far: #bfe3d0;
+  --sl-hill: #93cfae;
+  --sl-grass: #6fbf62;
+  --sl-grass-edge: #5aa850;
+  --sl-dirt: #b98a5e;
+  --sl-bamboo: #a5d46f;
+  --sl-bamboo-edge: #5f9a3c;
+  --sl-wood: #e0aa6c;
+  --sl-wood-edge: #a06a37;
+  --sl-stone: #c3c8d4;
+  --sl-stone-edge: #7f8799;
+  --sl-ink: #1d1a22;
+  --sl-fur: #ffffff;
+  --sl-blush: #ff9dc0;
+  --sl-sling: #c98d56;
+  --sl-sling-edge: #7a4c28;
+  --sl-band: #d8425f;
+  --sl-rock: #8d93a5;
+  --sl-rock-edge: #4d5263;
+  --sl-spark: #ffc93c;
+  --sl-aim: #1f3f7a;
   --cr-wood: #ecc98f;
   --cr-wood-edge: #cfa261;
   --cr-frame: #6d3f28;
@@ -244,6 +269,18 @@
 
 .dark {
   /* panda black */
+  --sl-sky-top: #101a3a;
+  --sl-sky-low: #33457a;
+  --sl-sun: #f3efd2;
+  --sl-cloud: #4a5d92;
+  --sl-hill-far: #2a4660;
+  --sl-hill: #213a4b;
+  --sl-grass: #3d7a4a;
+  --sl-grass-edge: #2f613a;
+  --sl-dirt: #4f3a2c;
+  --sl-stone: #a5abbb;
+  --sl-stone-edge: #5f6678;
+  --sl-aim: #ffffff;
   --cr-wood: #d3ab70;
   --cr-wood-edge: #b18549;
   --cr-frame: #54301e;

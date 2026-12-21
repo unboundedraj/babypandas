@@ -6,18 +6,17 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 | # | Game | Status | Players | Modes |
 |---|------|--------|---------|-------|
-| 1 | Slingshot castles (our own name to pick) | next | 2 | pass and play, bot, online |
-| 2 | Ludo | planned | 2–4 | pass and play, bot, online |
-| 3 | Snakes & Ladders | planned | 2–4 | pass and play, online |
-| 4 | Bowling | idea | 1–4 | solo, pass and play, online |
-| 5 | Guess Who–style guessing game | idea | 2 | bot, online |
-| 6 | UNO-style card game | idea | 2–4 | bot, online |
+| 1 | Ludo | next | 2–4 | pass and play, bot, online |
+| 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
+| 3 | Bowling | idea | 1–4 | solo, pass and play, online |
+| 4 | Guess Who–style guessing game | idea | 2 | bot, online |
+| 5 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
-## Ludo (planned)
+## Ludo (next)
 
 Roll the die and race four tokens around the board; landing on a rival sends it back to start. 2–4 players. Needs a die roll that the online room server makes (so nobody can fake a six).
 
@@ -33,10 +32,6 @@ Ten-pin bowling: roll the ball down the lane at ten pins, two rolls a frame, ten
 - Physics: a top-down or slightly tilted lane with pins as circles that knock each other over. Deterministic like pool, so online rooms can replay each roll on the server.
 - Modes: solo for a best score, pass and play for 2–4 taking frames in turn, online with the same turns.
 - Look: a polished wood lane, a panda bowler at the line, pins that wobble and tumble.
-
-## Slingshot castles (idea, next)
-
-A slingshot-and-towers game for two (the user's words: "something like the angry birds version for our platform", offline and online 1v1). Same genre, but our own name, characters, levels and art; nothing taken from Angry Birds. Settle the match format with the user before building.
 
 ## Guess Who–style guessing game (idea)
 
@@ -56,6 +51,14 @@ Shedding cards by matching colour or number, with skip, reverse, draw two, wild 
 - Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
 - Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
 - Bot: plays a matching card, saving wilds; picks the colour it holds most of.
+
+## Panda Sling (built)
+
+`src/games/panda-sling/`: a slingshot castle duel for two (own name, characters, castles and art); pass and play, bot, online through `TurnRoom`.
+- Both sides get the same castle, mirrored (four in `castles.ts`, picked at random each round), with three pandas. Knock out all three to win; after 12 shots each, more pandas left wins, level is a draw.
+- Stones: Boulder (unlimited), Triple (splits in three on the way down, 2 a round), Cracker (bursts on landing, 2 a round).
+- `physics.ts`: a small deterministic rigid-body solver (boxes and circles, fixed step, only + - * / and sqrt; turns kept as cos/sin pairs). Castles sleep until hit. A shot takes about 2-4 ms, which matters for the room server. `TUMBLE` sets how much falls hurt pandas (raise it for shorter games).
+- The bot aims both arcs at each panda in the real physics; `wobble` in `bot.ts` sets the difficulty.
 
 ## Carrom (built)
 
