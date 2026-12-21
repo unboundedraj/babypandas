@@ -8,7 +8,7 @@
  * only ever show seat numbers.
  */
 import { PLAYER_COLORS, type PlayerColor } from "../colors";
-import { canAct, type GameResult, type Player } from "../types";
+import { canAct, playerCounts, variantOf, type GameResult, type Player } from "../types";
 import { onlineGame } from "./engines";
 
 export type TurnPhase = "lobby" | "playing" | "finished";
@@ -26,6 +26,8 @@ export interface TurnSeat {
 export interface TurnRoomState {
   code: string;
   slug: string | null;
+  /** The way to play the host chose (games with `meta.variants`). */
+  variant?: string;
   phase: TurnPhase;
   hostId: string | null;
   seats: TurnSeat[];
@@ -43,6 +45,7 @@ export interface TurnRoomState {
 export interface TurnRoomView {
   code: string;
   slug: string | null;
+  variant?: string;
   phase: TurnPhase;
   /** Your seat, or null when you are watching. */
   you: number | null;
@@ -61,6 +64,7 @@ export interface TurnRoomView {
 
 export type TurnAction =
   | { type: "join"; playerId: string; name: string; slug?: string }
+  | { type: "variant"; variant: string }
   | { type: "start" }
   | { type: "move"; move: unknown }
   | { type: "rematch" }
@@ -102,7 +106,7 @@ export function enginePlayers(seats: { name: string; color: string }[]): Player[
 
 function startRound(s: TurnRoomState, now: number, round: number): TurnRoomState {
   const g = onlineGame(s.slug)!;
-  const game = g.engine.setup(enginePlayers(s.seats), { firstSeat: round % s.seats.length });
+  const game = g.engine.setup(enginePlayers(s.seats), { firstSeat: round % s.seats.length, variant: variantOf(g.meta, s.variant) });
   return { ...s, phase: "playing", game, round, result: null, moves: 0, startedAt: now, version: s.version + 1 };
 }
 
@@ -129,12 +133,21 @@ export function applyTurnAction(s: TurnRoomState, action: TurnAction, by: string
       const seats = [...next.seats, { id: by, name, color: nextColor(next.seats), connected: true }];
       return ok(fixHost({ ...next, seats, hostId: next.hostId ?? by }));
     }
+    case "variant": {
+      if (!isHost) return fail(s, "Only the host can change the game.");
+      if (s.phase !== "lobby") return fail(s, "The game has already started.");
+      const { meta } = onlineGame(s.slug)!;
+      if (!meta.variants?.some((v) => v.id === action.variant)) return fail(s, "That isn't a way to play this game.");
+      return action.variant === variantOf(meta, s.variant) ? { state: s, changed: false } : ok({ ...s, variant: action.variant });
+    }
     case "start": {
       if (!isHost) return fail(s, "Only the host can start.");
       if (s.phase !== "lobby") return fail(s, "The game has already started.");
-      const { minPlayers } = onlineGame(s.slug)!.meta;
-      if (s.seats.filter((p) => p.connected).length < minPlayers) return fail(s, `Wait for at least ${minPlayers} players.`);
+      const { meta } = onlineGame(s.slug)!;
       const seats = s.seats.filter((p) => p.connected);
+      if (seats.length < meta.minPlayers) return fail(s, `Wait for at least ${meta.minPlayers} players.`);
+      const counts = playerCounts(meta);
+      if (!counts.includes(seats.length)) return fail(s, `This game needs ${counts.join(" or ")} players.`);
       return ok(startRound({ ...s, seats, score: { wins: seats.map(() => 0), draws: 0 } }, now, 0));
     }
     case "move": {
@@ -191,6 +204,7 @@ export function turnViewFor(s: TurnRoomState, playerId: string): TurnRoomView {
   return {
     code: s.code,
     slug: s.slug,
+    ...(g?.meta.variants ? { variant: variantOf(g.meta, s.variant) } : {}),
     phase: s.phase,
     you: you >= 0 ? you : null,
     host: s.seats.findIndex((p) => p.id === s.hostId),
@@ -215,6 +229,8 @@ export function parseTurnAction(data: unknown): TurnAction | null {
     case "join":
       if (typeof m.playerId !== "string" || typeof m.name !== "string") return null;
       return { type: "join", playerId: m.playerId, name: m.name, ...(typeof m.slug === "string" ? { slug: m.slug } : {}) };
+    case "variant":
+      return typeof m.variant === "string" && m.variant.length <= 40 ? { type: "variant", variant: m.variant } : null;
     case "start":
     case "rematch":
     case "lobby":

@@ -42,7 +42,7 @@ function Match({ game, setup }: { game: AnyTurnGame; setup: PlaySetup }) {
       const humanLost = setup.mode === "bot" && winners.every((i) => players[i].isBot);
       return humanLost ? `${names.join(" & ")} wins this one` : `${names.join(" & ")} wins`;
     }
-    if (c.settling) return "Balls rolling…";
+    if (c.settling) return game.settleText ?? "Balls rolling…";
     if (!c.current) return "";
     if (c.current.isBot) return `${c.current.name} is thinking…`;
     return setup.mode === "bot" ? "Your turn" : `${c.current.name}'s turn`;

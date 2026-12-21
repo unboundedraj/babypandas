@@ -180,4 +180,25 @@ describe("online turn rooms", () => {
     disconnectTurn(s, B);
     expect(JSON.stringify(s)).toBe(before);
   });
+
+  it("lets only the host pick the way to play, in the lobby, and passes it to the game", () => {
+    const s = ready("carrom");
+    expect(turnViewFor(s, A).variant).toBe("board");
+    expect(run(s, { type: "variant", variant: "points" }, B).error).toBeTruthy();
+    expect(run(s, { type: "variant", variant: "nope" }, A).error).toBeTruthy();
+    expect(run(ready(), { type: "variant", variant: "points" }, A).error).toBeTruthy();
+    const picked = run(s, { type: "variant", variant: "points" }, A).state;
+    expect(turnViewFor(picked, B).variant).toBe("points");
+    const on = run(picked, { type: "start" }, A).state;
+    expect((on.game as { variant: string }).variant).toBe("points");
+    expect(run(on, { type: "variant", variant: "board" }, A).error).toBeTruthy();
+    expect(parseTurnAction({ type: "variant", variant: 5 })).toBeNull();
+  });
+
+  it("won't start carrom with three players", () => {
+    const three = join(ready("carrom"), C, "Cat");
+    expect(run(three, { type: "start" }, A).error).toMatch(/2 or 4/);
+    const four = join(three, "player-dev", "Dev");
+    expect(run(four, { type: "start" }, A).state.phase).toBe("playing");
+  });
 });

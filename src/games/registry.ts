@@ -4,6 +4,7 @@
  * Pages never import games directly; they read `catalog.ts`.
  */
 import { charades } from "./charades";
+import { carrom } from "./carrom";
 import { checkers } from "./checkers";
 import { dotsAndBoxes } from "./dots-and-boxes";
 import { fourInARow } from "./four-in-a-row";
@@ -18,7 +19,7 @@ import { seaBattle } from "./sea-battle";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, checkers, seaBattle, pool, rockBlaster, pandaSmash, pandaTrain, pandaFloat, jigsaw, charades, pandaCam];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, checkers, seaBattle, pool, carrom, rockBlaster, pandaSmash, pandaTrain, pandaFloat, jigsaw, charades, pandaCam];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);

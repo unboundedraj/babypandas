@@ -10,6 +10,18 @@ const ludo: GameMeta = { ...ttt, slug: "ludo", maxPlayers: 4, modes: ["local"] }
 const parse = (query: string, meta = ttt) => parsePlaySetup(new URLSearchParams(query), meta);
 
 describe("parsePlaySetup", () => {
+  it("keeps the chosen number of players when names are left blank", () => {
+    expect(parse("mode=local&name=&name=&name=Cat&name=", ludo).players.map((p) => p.name)).toEqual(["Player 1", "Player 2", "Cat", "Player 4"]);
+  });
+
+  it("only allows the player counts and game types a game lists", () => {
+    const carrom: GameMeta = { ...ludo, playerCounts: [2, 4], variants: [{ id: "board", name: "", description: "" }, { id: "points", name: "", description: "" }] };
+    expect(parse("mode=local&name=A&name=B&name=C", carrom).players).toHaveLength(4);
+    expect(parse("mode=local&name=A&name=B&variant=points", carrom)).toMatchObject({ variant: "points" });
+    expect(parse("mode=local&variant=nope", carrom).variant).toBe("board");
+    expect(parse("mode=local").variant).toBeUndefined();
+  });
+
   it("reads a pass-and-play setup", () => {
     const s = parse("mode=local&name=Ana&name=Ben&color=player-2&color=player-1");
     expect(s.mode).toBe("local");

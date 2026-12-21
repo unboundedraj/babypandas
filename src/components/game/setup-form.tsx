@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { PandaHead } from "@/components/brand/panda";
 import { ModeIcon } from "@/components/game/mode-icon";
+import { VariantPicker } from "@/components/game/variant-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PLAYER_COLORS, classesFor, colorNames, type PlayerColor } from "@/games/colors";
@@ -12,7 +13,7 @@ import { modeLabels } from "@/games/labels";
 import { BOT_LEVELS, BOT_NAME, playHref, type PlaySetup } from "@/games/setup";
 import { newRoomCode } from "@/lib/rooms/code";
 import { roomsEnabled } from "@/lib/rooms/transport";
-import type { BotLevel, GameMeta } from "@/games/types";
+import { playerCounts, variantOf, type BotLevel, type GameMeta } from "@/games/types";
 import { usePlayerNames } from "@/hooks/use-settings";
 import { displayName, useSession } from "@/lib/auth-client";
 import { MAX_NAME_LENGTH, settings } from "@/lib/settings";
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 const levelInfo: Record<BotLevel, string> = {
   easy: "Plays at random. Good for warming up.",
   medium: "Sometimes sharp, sometimes careless.",
-  hard: "Plays perfectly. A draw is a good result.",
+  hard: "Thinks ahead and rarely slips.",
 };
 
 const segment =
@@ -40,6 +41,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
   const [count, setCount] = useState(meta.minPlayers);
   const [typed, setTyped] = useState<(string | undefined)[]>([]);
   const [colors, setColors] = useState<PlayerColor[]>(PLAYER_COLORS.slice(0, meta.maxPlayers));
+  const [variant, setVariant] = useState(variantOf(meta, null));
   const [level, setLevel] = useState<BotLevel>("medium");
 
   const humans = mode === "local" ? count : 1;
@@ -81,7 +83,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
       return;
     }
     settings.addRecentGame({ slug: meta.slug, mode, players: names.map((n, i) => n || `Player ${i + 1}`), playedAt: Date.now() });
-    router.push(playHref(meta.slug, { mode, names, colors: colors.slice(0, seats), level }));
+    router.push(playHref(meta.slug, { mode, names, colors: colors.slice(0, seats), level, variant }));
   }
 
   return (
@@ -104,7 +106,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
         <fieldset>
           <legend className="mb-2 text-sm font-bold">Players</legend>
           <div role="radiogroup" aria-label="Number of players" className="inline-flex gap-1 rounded-full bg-muted p-1">
-            {Array.from({ length: meta.maxPlayers - meta.minPlayers + 1 }, (_, i) => meta.minPlayers + i).map((n) => (
+            {playerCounts(meta).map((n) => (
               <button key={n} type="button" role="radio" aria-checked={count === n} onClick={() => setCount(n)} className={cn(segment, "w-14 tabular-nums")}>
                 {n}
               </button>
@@ -112,6 +114,9 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
           </div>
         </fieldset>
       )}
+
+      {/* Online, the host picks this in the room's lobby. */}
+      {meta.variants && variant && !online && <VariantPicker variants={meta.variants} value={variant} onChange={setVariant} />}
 
       <fieldset className="space-y-4">
         <legend className="mb-2 text-sm font-bold">{mode === "bot" ? "You and the bot" : online ? "Your name" : "Names and colours"}</legend>

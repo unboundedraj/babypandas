@@ -2,6 +2,8 @@
  * Turn-based games that can be played in an online room. Server-safe: only
  * engines and metadata (no React), so the room server can import this file.
  */
+import { carromEngine } from "../carrom/engine";
+import { meta as carromMeta } from "../carrom/meta";
 import { checkersEngine } from "../checkers/engine";
 import { meta as checkersMeta } from "../checkers/meta";
 import { dotsAndBoxesEngine } from "../dots-and-boxes/engine";
@@ -29,6 +31,7 @@ export const ONLINE_GAMES: Record<string, OnlineGame> = {
   [seaBattleMeta.slug]: { meta: seaBattleMeta, engine: seaBattleEngine },
   [poolMeta.slug]: { meta: poolMeta, engine: poolEngine },
   [checkersMeta.slug]: { meta: checkersMeta, engine: checkersEngine },
+  [carromMeta.slug]: { meta: carromMeta, engine: carromEngine },
 };
 
 export const onlineGame = (slug: string | null | undefined): OnlineGame | null =>

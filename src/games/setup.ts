@@ -6,7 +6,7 @@
  */
 import { cleanName } from "@/lib/settings";
 import { PLAYER_COLORS, isPlayerColor, type PlayerColor } from "./colors";
-import type { BotLevel, GameMeta, GameMode, Player } from "./types";
+import { playerCounts, variantOf, type BotLevel, type GameMeta, type GameMode, type Player } from "./types";
 
 export const BOT_LEVELS: readonly BotLevel[] = ["easy", "medium", "hard"];
 export const BOT_NAME = "Panda Bot";
@@ -18,6 +18,8 @@ export interface PlaySetup {
   level: BotLevel;
   /** Seat of this device's player, for stats. */
   me: number;
+  /** The chosen way to play, for games with `meta.variants`. */
+  variant?: string;
 }
 
 export interface SetupParams {
@@ -44,7 +46,11 @@ export function parsePlaySetup(params: SetupParams, meta: GameMeta): PlaySetup {
 
   let count: number;
   if (mode === "bot") count = Math.max(2, meta.minPlayers);
-  else count = Math.min(meta.maxPlayers, Math.max(meta.minPlayers, names.filter(Boolean).length || meta.minPlayers));
+  else {
+    count = Math.min(meta.maxPlayers, Math.max(meta.minPlayers, names.length));
+    // Round up to a count the game allows (three names in carrom make a game of four).
+    count = playerCounts(meta).find((n) => n >= count) ?? meta.maxPlayers;
+  }
 
   const colors = uniqueColors(wantedColors, count);
   const players: Player[] = Array.from({ length: count }, (_, i) => {
@@ -52,14 +58,16 @@ export function parsePlaySetup(params: SetupParams, meta: GameMeta): PlaySetup {
     const name = isBot ? (count > 2 ? `${BOT_NAME} ${i}` : BOT_NAME) : names[i] || (i === 0 && mode === "bot" ? "You" : `Player ${i + 1}`);
     return { id: `p${i + 1}`, name, color: colors[i], ...(isBot ? { isBot: true } : {}) };
   });
-  return { mode, players, level, me: 0 };
+  const variant = variantOf(meta, params.get("variant"));
+  return { mode, players, level, me: 0, ...(variant ? { variant } : {}) };
 }
 
-export function playHref(slug: string, setup: { mode: PlaySetup["mode"]; names: string[]; colors: string[]; level?: BotLevel }): string {
+export function playHref(slug: string, setup: { mode: PlaySetup["mode"]; names: string[]; colors: string[]; level?: BotLevel; variant?: string }): string {
   const q = new URLSearchParams();
   q.set("mode", setup.mode);
   for (const n of setup.names) q.append("name", n);
   for (const c of setup.colors) q.append("color", c);
   if (setup.mode === "bot" && setup.level) q.set("level", setup.level);
+  if (setup.variant) q.set("variant", setup.variant);
   return `/play/${slug}?${q.toString()}`;
 }

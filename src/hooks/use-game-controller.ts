@@ -41,7 +41,7 @@ export function useGameController<S, M>(game: GameDefinition<S, M>, setup: PlayS
   const record = useRecordGame();
 
   const [round, setRound] = useState(0);
-  const [state, setState] = useState<S>(() => engine.setup(players, { firstSeat: 0 }));
+  const [state, setState] = useState<S>(() => engine.setup(players, { firstSeat: 0, variant: setup.variant }));
   const [score, setScore] = useState<Score>(() => ({ wins: players.map(() => 0), draws: 0 }));
   const [savedTo, setSavedTo] = useState<SavedTo>(null);
   const stateRef = useRef(state);
@@ -136,14 +136,14 @@ export function useGameController<S, M>(game: GameDefinition<S, M>, setup: PlayS
   /** Start the next round; the first seat rotates so everyone gets to start. */
   const rematch = useCallback(() => {
     const nextRound = round + 1;
-    const fresh = engine.setup(players, { firstSeat: nextRound % players.length });
+    const fresh = engine.setup(players, { firstSeat: nextRound % players.length, variant: setup.variant });
     stateRef.current = fresh;
     moves.current = 0;
     startedAt.current = 0;
     setRound(nextRound);
     setState(fresh);
     setSavedTo(null);
-  }, [engine, players, round]);
+  }, [engine, players, round, setup.variant]);
 
   return { state, result, current, currentSeat: current ? seatOf(current.id) : -1, botTurn, settling, score, round, savedTo, play, rematch, seatOf };
 }

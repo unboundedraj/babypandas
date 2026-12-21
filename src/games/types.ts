@@ -18,6 +18,13 @@ export const GAME_MODES: readonly GameMode[] = ["solo", "local", "bot", "online"
 export type GameCategory = "classic" | "strategy" | "party" | "board" | "card" | "word" | "arcade" | "fun";
 export type BotLevel = "easy" | "medium" | "hard";
 
+/** One way to play a game (e.g. a single board, or points over several). */
+export interface GameVariant {
+  id: string;
+  name: string;
+  description: string;
+}
+
 export interface GameMeta {
   slug: string;
   name: string;
@@ -25,6 +32,10 @@ export interface GameMeta {
   description: string;
   minPlayers: number;
   maxPlayers: number;
+  /** The exact player counts allowed, when not every number between min and max works (carrom: 2 or 4). */
+  playerCounts?: number[];
+  /** Ways to play to choose from; the first is the default. Passed to the engine as `options.variant`. */
+  variants?: GameVariant[];
   modes: GameMode[];
   category: GameCategory;
   avgDurationMin: number;
@@ -41,6 +52,18 @@ export type GameResult =
 export interface SetupOptions {
   /** Seat that moves first (the controller rotates it each rematch). */
   firstSeat?: number;
+  /** The chosen `GameMeta.variants` id. */
+  variant?: string;
+}
+
+/** The player counts a game allows, smallest first. */
+export function playerCounts(meta: Pick<GameMeta, "minPlayers" | "maxPlayers" | "playerCounts">): number[] {
+  return meta.playerCounts ?? Array.from({ length: meta.maxPlayers - meta.minPlayers + 1 }, (_, i) => meta.minPlayers + i);
+}
+
+/** `id` if it is one of the game's variants, else the default (undefined when the game has none). */
+export function variantOf(meta: Pick<GameMeta, "variants">, id: string | null | undefined): string | undefined {
+  return meta.variants?.find((v) => v.id === id)?.id ?? meta.variants?.[0]?.id;
 }
 
 export interface GameEngine<S, M> {
@@ -102,6 +125,8 @@ export interface GameDefinition<S, M> {
    * bot and the result wait until it has played out (see `useSettling`).
    */
   settle?: (state: S) => { key: number; ms: number } | null;
+  /** Status line while a move plays out. Defaults to "Balls rolling…". */
+  settleText?: string;
 }
 
 /**

@@ -102,6 +102,22 @@
   --chart-5: oklch(0.55 0.015 265);
   --radius: 0.875rem;
   /* 8-ball pool table and balls (canvas reads these) */
+  --cr-wood: #ecc98f;
+  --cr-wood-edge: #cfa261;
+  --cr-frame: #6d3f28;
+  --cr-frame-edge: #4c2917;
+  --cr-line: #3a2217;
+  --cr-accent: #c9374a;
+  --cr-pocket: #17110e;
+  --cr-white: #fbf3df;
+  --cr-white-edge: #bfa274;
+  --cr-black: #35302f;
+  --cr-black-edge: #0f0d0d;
+  --cr-queen: #e23b57;
+  --cr-queen-edge: #8f1730;
+  --cr-striker: #ffffff;
+  --cr-striker-edge: #2458d6;
+  --cr-aim: #1d1512;
   --pool-felt: #1f7a5c;
   --pool-felt-edge: #17634a;
   --pool-rail: #6b4a33;
@@ -228,6 +244,10 @@
 
 .dark {
   /* panda black */
+  --cr-wood: #d3ab70;
+  --cr-wood-edge: #b18549;
+  --cr-frame: #54301e;
+  --cr-frame-edge: #371d10;
   --pool-felt: #1a6a50;
   --pool-felt-edge: #135640;
   --pool-rail: #553a28;

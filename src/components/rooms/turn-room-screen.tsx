@@ -12,13 +12,14 @@ import { classesFor, confettiHex, isPlayerColor } from "@/games/colors";
 import { isRoomCode } from "@/games/jigsaw/room";
 import { enginePlayers, seatId, type TurnRoomView } from "@/games/online/room";
 import { getGame } from "@/games/registry";
-import { canAct, isCustomGame, type AnyTurnGame, type GameResult } from "@/games/types";
+import { canAct, isCustomGame, playerCounts, type AnyTurnGame, type GameResult } from "@/games/types";
 import { celebrate } from "@/hooks/use-game-controller";
 import { useRecordGame } from "@/hooks/use-record-game";
 import { useSettling } from "@/hooks/use-settling";
 import { playerId as getPlayerId } from "@/lib/rooms/identity";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
 import { playSound } from "@/lib/sound";
+import { VariantPicker } from "@/components/game/variant-picker";
 import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
 
@@ -117,7 +118,10 @@ export function TurnRoomScreen({ code, slug }: { code: string; slug: string }) {
 function Lobby({ game, view, send }: { game: AnyTurnGame; view: TurnRoomView; send(m: unknown): void }) {
   const isHost = view.you !== null && view.you === view.host;
   const connected = view.seats.filter((s) => s.connected).length;
-  const missing = Math.max(0, view.minPlayers - connected);
+  const counts = playerCounts(game.meta);
+  // Players still needed for the next count this game allows (carrom: three need one more).
+  const missing = (counts.find((n) => n >= connected) ?? connected) - connected;
+  const variant = game.meta.variants?.find((v) => v.id === view.variant);
   const host = view.seats[view.host];
   return (
     <div className="space-y-6">
@@ -149,6 +153,16 @@ function Lobby({ game, view, send }: { game: AnyTurnGame; view: TurnRoomView; se
           )}
         </div>
       </div>
+      {game.meta.variants &&
+        (isHost ? (
+          <VariantPicker variants={game.meta.variants} value={view.variant ?? game.meta.variants[0].id} onChange={(v) => send({ type: "variant", variant: v })} />
+        ) : (
+          variant && (
+            <p className="rounded-3xl border border-border bg-card p-4 text-center text-sm shadow-clay">
+              <strong>{variant.name}:</strong> {variant.description}
+            </p>
+          )
+        ))}
       <div className="flex flex-col items-center gap-2 text-center">
         {isHost ? (
           <>
@@ -160,7 +174,9 @@ function Lobby({ game, view, send }: { game: AnyTurnGame; view: TurnRoomView; se
               {missing > 0
                 ? `Waiting for ${missing === 1 ? "1 more player" : `${missing} more players`}. Send them the link.`
                 : view.seats.length < view.maxPlayers
-                  ? `Up to ${view.maxPlayers} can play. Start when everyone is in.`
+                  ? game.meta.playerCounts
+                    ? `${counts.join(" or ")} can play. Start when everyone is in.`
+                    : `Up to ${view.maxPlayers} can play. Start when everyone is in.`
                   : "Everyone is in."}
             </p>
           </>
@@ -271,7 +287,7 @@ function Match({
       const names = winners.map((i) => (i === view.you ? "You" : view.seats[i]?.name));
       return names.length === 1 && winners[0] === view.you ? "You win" : `${names.join(" & ")} ${names.length === 1 ? "wins" : "win"}`;
     }
-    if (settling) return "Balls rolling…";
+    if (settling) return game.settleText ?? "Balls rolling…";
     if (!current) return "";
     if (!current.connected) return `Waiting for ${current.name} to come back…`;
     return myTurn || currentSeat === view.you ? "Your turn" : `${current.name}'s turn`;

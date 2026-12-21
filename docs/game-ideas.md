@@ -6,18 +6,18 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 | # | Game | Status | Players | Modes |
 |---|------|--------|---------|-------|
-| 1 | Ludo | next | 2–4 | pass and play, bot, online |
-| 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
-| 3 | Bowling | idea | 1–4 | solo, pass and play, online |
-| 4 | Carrom | idea | 2–4 | pass and play, bot, online |
+| 1 | Slingshot castles (our own name to pick) | next | 2 | pass and play, bot, online |
+| 2 | Ludo | planned | 2–4 | pass and play, bot, online |
+| 3 | Snakes & Ladders | planned | 2–4 | pass and play, online |
+| 4 | Bowling | idea | 1–4 | solo, pass and play, online |
 | 5 | Guess Who–style guessing game | idea | 2 | bot, online |
 | 6 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
-## Ludo (next)
+## Ludo (planned)
 
 Roll the die and race four tokens around the board; landing on a rival sends it back to start. 2–4 players. Needs a die roll that the online room server makes (so nobody can fake a six).
 
@@ -34,14 +34,9 @@ Ten-pin bowling: roll the ball down the lane at ten pins, two rolls a frame, ten
 - Modes: solo for a best score, pass and play for 2–4 taking frames in turn, online with the same turns.
 - Look: a polished wood lane, a panda bowler at the line, pins that wobble and tumble.
 
-## Carrom (idea)
+## Slingshot castles (idea, next)
 
-The board game from South Asia: flick a striker to pocket your nine carrom men (white or black) and the red queen, which must be "covered" by pocketing one of your own right after it.
-
-- Players: 2 (one against one) or 4 (two teams of two, sitting opposite).
-- Controls: slide the striker along your baseline, then drag back to aim and set power (shares a lot with the pool code: discs, friction, pockets, a shot that plays out on screen).
-- Rules to settle: casual scoring (first to pocket all their pieces wins, queen worth 3 if covered) or points over several boards to 25. Fouls: pocketing the striker, or a rival's piece, returns a piece to the centre.
-- Physics: deterministic, so online rooms can replay each shot on the server (as pool does). Bot: tries shots in the real physics, like the pool bot.
+A slingshot-and-towers game for two (the user's words: "something like the angry birds version for our platform", offline and online 1v1). Same genre, but our own name, characters, levels and art; nothing taken from Angry Birds. Settle the match format with the user before building.
 
 ## Guess Who–style guessing game (idea)
 
@@ -61,6 +56,15 @@ Shedding cards by matching colour or number, with skip, reverse, draw two, wild 
 - Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
 - Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
 - Bot: plays a matching card, saving wilds; picks the colour it holds most of.
+
+## Carrom (built)
+
+`src/games/carrom/`: 2 players, or 4 in two teams (partners opposite); pass and play, bot, online through `TurnRoom`.
+- Two game types (`meta.variants`): **One Board** (clear your men with the queen covered) and **Points to 25** (each board's winner scores the rival men left, plus 3 for the queen while under 22; the break moves one seat on each board).
+- Casual rules: the opening team is white. Pocket your own to go again; a rival's man stays in but ends the turn. The queen needs one of your own in first, then a cover in the same or next shot. The last man comes back if the queen isn't covered. Pocketing the striker returns that shot's men plus one.
+- `physics.ts` is deterministic like pool's (fixed step, no sin/cos/hypot), with a striker 2.7 times heavier than the men.
+- Controls: drag the striker along the line; press anywhere else and pull back to flick. Keyboard: A/D slide, arrows aim and set power, Enter shoots. The board turns so your line is at the bottom (on a shared device, the shooter's).
+- Bot: straight shots tried in the real physics; Hard takes under 50 ms a move.
 
 ## Checkers (built)
 

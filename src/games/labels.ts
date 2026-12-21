@@ -18,7 +18,8 @@ export const categoryLabels: Record<GameCategory, string> = {
   fun: "Fun",
 };
 
-export function playerCountLabel({ minPlayers, maxPlayers }: Pick<GameMeta, "minPlayers" | "maxPlayers">): string {
+export function playerCountLabel({ minPlayers, maxPlayers, playerCounts }: Pick<GameMeta, "minPlayers" | "maxPlayers" | "playerCounts">): string {
+  if (playerCounts) return `${playerCounts.join(" or ")} players`;
   if (minPlayers === maxPlayers) return minPlayers === 1 ? "1 player" : `${minPlayers} players`;
   return `${minPlayers}–${maxPlayers} players`;
 }

@@ -4,7 +4,7 @@
  */
 import { plannedGames } from "./planned";
 import { games } from "./registry";
-import { GAME_MODES, type GameCategory, type GameMeta, type GameMode, type GameThumbnail } from "./types";
+import { GAME_MODES, playerCounts, type GameCategory, type GameMeta, type GameMode, type GameThumbnail } from "./types";
 
 export type CatalogStatus = "available" | "coming-soon";
 
@@ -42,7 +42,7 @@ export const CATEGORIES: readonly GameCategory[] = ["classic", "arcade", "strate
 export function supportsPlayerCount(meta: GameMeta, filter: PlayerCountFilter): boolean {
   if (filter === "4+") return meta.maxPlayers >= 4;
   const n = Number(filter);
-  return meta.minPlayers <= n && meta.maxPlayers >= n;
+  return playerCounts(meta).includes(n);
 }
 
 export function filterCatalog(entries: CatalogEntry[], filters: CatalogFilters): CatalogEntry[] {
