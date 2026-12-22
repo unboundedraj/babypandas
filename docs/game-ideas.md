@@ -9,10 +9,9 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 1 | Ludo | next | 2–4 | pass and play, bot, online |
 | 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
 | 3 | Bowling | idea | 1–4 | solo, pass and play, online |
-| 4 | Guess Who–style guessing game | idea | 2 | bot, online |
-| 5 | UNO-style card game | idea | 2–4 | bot, online |
+| 4 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -33,15 +32,6 @@ Ten-pin bowling: roll the ball down the lane at ten pins, two rolls a frame, ten
 - Modes: solo for a best score, pass and play for 2–4 taking frames in turn, online with the same turns.
 - Look: a polished wood lane, a panda bowler at the line, pins that wobble and tumble.
 
-## Guess Who–style guessing game (idea)
-
-Each player secretly picks one character from the same board of 24 faces; take turns asking yes/no questions ("Does your character wear glasses?") and flip down faces that are ruled out. First to name the other's character wins.
-
-- **Name and art:** "Guess Who?" is a Hasbro trademark and its faces are their art, so ours needs its own name (for example "Panda Guess" or "Who's That Panda?") and our own characters: pandas and friends with hats, scarves, glasses, bamboo, colours and so on, drawn in our style, with traits picked so questions split the board well.
-- Hidden information: like Sea Battle, each player sees only their own pick (`viewFor`).
-- Questions: pick from a list of traits (works for the bot and avoids typing), and/or free typing in the online version with the other player answering yes or no.
-- Modes: vs bot (it asks the question that halves the remaining faces best; levels by how often it picks a weaker question) and online. Pass and play doesn't work well with secret picks on one screen.
-
 ## UNO-style card game (idea)
 
 Shedding cards by matching colour or number, with skip, reverse, draw two, wild and wild draw four; call out when you're down to one card.
@@ -51,6 +41,15 @@ Shedding cards by matching colour or number, with skip, reverse, draw two, wild 
 - Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
 - Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
 - Bot: plays a matching card, saving wilds; picks the colour it holds most of.
+
+## Who's That Panda? (built)
+
+`src/games/whos-that-panda/`: a face-guessing game for two (our own name and 24 pandas drawn in code, nothing from Guess Who?); pass and play, bot, online through `TurnRoom`.
+- Two game types (`meta.variants`): **Question List** (pick from 16 questions; the game answers truthfully and flips ruled-out pandas down) and **Ask Anything** (type a question, the rival taps Yes or No, players flip pandas themselves). Ask Anything is offered for pass and play and online only (`GameVariant.modes`), since the bot can't read typed questions.
+- Both players pick a secret panda at the same time online (`canAct`); `viewFor` hides the rival's panda (shown as -1) until the end, so the online screen waits for the server instead of predicting.
+- On your turn ask one question or name their panda: right wins, wrong loses.
+- Pass and play covers each player's board between turns (as in Sea Battle), and shows the asker the answer before passing on.
+- Bot (Question List only): keeps the pandas the answers allow and asks the question that splits them most evenly; Easy asks at random, Hard guesses early when a coin flip beats waiting. Hard beats Easy about 3 games in 4.
 
 ## Panda Sling (built)
 

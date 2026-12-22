@@ -12,7 +12,7 @@ import { classesFor, confettiHex, isPlayerColor } from "@/games/colors";
 import { isRoomCode } from "@/games/jigsaw/room";
 import { enginePlayers, seatId, type TurnRoomView } from "@/games/online/room";
 import { getGame } from "@/games/registry";
-import { canAct, isCustomGame, playerCounts, type AnyTurnGame, type GameResult } from "@/games/types";
+import { canAct, isCustomGame, playerCounts, variantsFor, type AnyTurnGame, type GameResult } from "@/games/types";
 import { celebrate } from "@/hooks/use-game-controller";
 import { useRecordGame } from "@/hooks/use-record-game";
 import { useSettling } from "@/hooks/use-settling";
@@ -155,7 +155,7 @@ function Lobby({ game, view, send }: { game: AnyTurnGame; view: TurnRoomView; se
       </div>
       {game.meta.variants &&
         (isHost ? (
-          <VariantPicker variants={game.meta.variants} value={view.variant ?? game.meta.variants[0].id} onChange={(v) => send({ type: "variant", variant: v })} />
+          <VariantPicker variants={variantsFor(game.meta, "online")!} value={view.variant ?? game.meta.variants[0].id} onChange={(v) => send({ type: "variant", variant: v })} />
         ) : (
           variant && (
             <p className="rounded-3xl border border-border bg-card p-4 text-center text-sm shadow-clay">

@@ -127,6 +127,16 @@
   --sl-rock-edge: #4d5263;
   --sl-spark: #ffc93c;
   --sl-aim: #1f3f7a;
+  --wp-fur: #ffffff;
+  --wp-ink: #1d1a22;
+  --wp-blush: #ff9dc0;
+  --wp-freckle: #b46a4f;
+  --wp-frame: #3a4a8a;
+  --wp-beanie: #e4553f;
+  --wp-beanie-band: #f5ead4;
+  --wp-bow: #e0468f;
+  --wp-leaf: #8bd66d;
+  --wp-leaf-dark: #4f9f3e;
   --cr-wood: #ecc98f;
   --cr-wood-edge: #cfa261;
   --cr-frame: #6d3f28;
@@ -281,6 +291,7 @@
   --sl-stone: #a5abbb;
   --sl-stone-edge: #5f6678;
   --sl-aim: #ffffff;
+  --wp-frame: #8fa8ff;
   --cr-wood: #d3ab70;
   --cr-wood-edge: #b18549;
   --cr-frame: #54301e;

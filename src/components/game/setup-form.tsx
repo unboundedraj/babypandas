@@ -13,7 +13,7 @@ import { modeLabels } from "@/games/labels";
 import { BOT_LEVELS, BOT_NAME, playHref, type PlaySetup } from "@/games/setup";
 import { newRoomCode } from "@/lib/rooms/code";
 import { roomsEnabled } from "@/lib/rooms/transport";
-import { playerCounts, variantOf, type BotLevel, type GameMeta } from "@/games/types";
+import { playerCounts, variantOf, variantsFor, type BotLevel, type GameMeta } from "@/games/types";
 import { usePlayerNames } from "@/hooks/use-settings";
 import { displayName, useSession } from "@/lib/auth-client";
 import { MAX_NAME_LENGTH, settings } from "@/lib/settings";
@@ -41,9 +41,11 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
   const [count, setCount] = useState(meta.minPlayers);
   const [typed, setTyped] = useState<(string | undefined)[]>([]);
   const [colors, setColors] = useState<PlayerColor[]>(PLAYER_COLORS.slice(0, meta.maxPlayers));
-  const [variant, setVariant] = useState(variantOf(meta, null));
+  const [chosenVariant, setVariant] = useState(variantOf(meta, null));
   const [level, setLevel] = useState<BotLevel>("medium");
 
+  const offered = mode === "online" ? undefined : variantsFor(meta, mode);
+  const variant = mode === "online" ? undefined : variantOf(meta, chosenVariant, mode);
   const humans = mode === "local" ? count : 1;
   const seats = mode === "bot" ? Math.max(2, meta.minPlayers) : mode === "online" ? 1 : count;
 
@@ -116,7 +118,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
       )}
 
       {/* Online, the host picks this in the room's lobby. */}
-      {meta.variants && variant && !online && <VariantPicker variants={meta.variants} value={variant} onChange={setVariant} />}
+      {offered && variant && <VariantPicker variants={offered} value={variant} onChange={setVariant} />}
 
       <fieldset className="space-y-4">
         <legend className="mb-2 text-sm font-bold">{mode === "bot" ? "You and the bot" : online ? "Your name" : "Names and colours"}</legend>

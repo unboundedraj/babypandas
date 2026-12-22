@@ -23,6 +23,8 @@ export interface GameVariant {
   id: string;
   name: string;
   description: string;
+  /** Only offered for these ways to play (default: all). */
+  modes?: GameMode[];
 }
 
 export interface GameMeta {
@@ -62,9 +64,13 @@ export function playerCounts(meta: Pick<GameMeta, "minPlayers" | "maxPlayers" | 
 }
 
 /** `id` if it is one of the game's variants, else the default (undefined when the game has none). */
-export function variantOf(meta: Pick<GameMeta, "variants">, id: string | null | undefined): string | undefined {
-  return meta.variants?.find((v) => v.id === id)?.id ?? meta.variants?.[0]?.id;
+export function variantOf(meta: Pick<GameMeta, "variants">, id: string | null | undefined, mode?: GameMode): string | undefined {
+  const allowed = meta.variants?.filter((v) => !mode || !v.modes || v.modes.includes(mode));
+  return allowed?.find((v) => v.id === id)?.id ?? allowed?.[0]?.id;
 }
+
+/** The game's variants offered for this way to play. */
+export const variantsFor = (meta: Pick<GameMeta, "variants">, mode: GameMode) => meta.variants?.filter((v) => !v.modes || v.modes.includes(mode));
 
 export interface GameEngine<S, M> {
   setup(players: Player[], options?: SetupOptions): S;

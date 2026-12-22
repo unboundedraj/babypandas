@@ -58,7 +58,7 @@ export function parsePlaySetup(params: SetupParams, meta: GameMeta): PlaySetup {
     const name = isBot ? (count > 2 ? `${BOT_NAME} ${i}` : BOT_NAME) : names[i] || (i === 0 && mode === "bot" ? "You" : `Player ${i + 1}`);
     return { id: `p${i + 1}`, name, color: colors[i], ...(isBot ? { isBot: true } : {}) };
   });
-  const variant = variantOf(meta, params.get("variant"));
+  const variant = variantOf(meta, params.get("variant"), mode);
   return { mode, players, level, me: 0, ...(variant ? { variant } : {}) };
 }
 

@@ -106,7 +106,7 @@ export function enginePlayers(seats: { name: string; color: string }[]): Player[
 
 function startRound(s: TurnRoomState, now: number, round: number): TurnRoomState {
   const g = onlineGame(s.slug)!;
-  const game = g.engine.setup(enginePlayers(s.seats), { firstSeat: round % s.seats.length, variant: variantOf(g.meta, s.variant) });
+  const game = g.engine.setup(enginePlayers(s.seats), { firstSeat: round % s.seats.length, variant: variantOf(g.meta, s.variant, "online") });
   return { ...s, phase: "playing", game, round, result: null, moves: 0, startedAt: now, version: s.version + 1 };
 }
 
@@ -137,8 +137,8 @@ export function applyTurnAction(s: TurnRoomState, action: TurnAction, by: string
       if (!isHost) return fail(s, "Only the host can change the game.");
       if (s.phase !== "lobby") return fail(s, "The game has already started.");
       const { meta } = onlineGame(s.slug)!;
-      if (!meta.variants?.some((v) => v.id === action.variant)) return fail(s, "That isn't a way to play this game.");
-      return action.variant === variantOf(meta, s.variant) ? { state: s, changed: false } : ok({ ...s, variant: action.variant });
+      if (variantOf(meta, action.variant, "online") !== action.variant) return fail(s, "That isn't a way to play this game.");
+      return action.variant === variantOf(meta, s.variant, "online") ? { state: s, changed: false } : ok({ ...s, variant: action.variant });
     }
     case "start": {
       if (!isHost) return fail(s, "Only the host can start.");
@@ -204,7 +204,7 @@ export function turnViewFor(s: TurnRoomState, playerId: string): TurnRoomView {
   return {
     code: s.code,
     slug: s.slug,
-    ...(g?.meta.variants ? { variant: variantOf(g.meta, s.variant) } : {}),
+    ...(g?.meta.variants ? { variant: variantOf(g.meta, s.variant, "online") } : {}),
     phase: s.phase,
     you: you >= 0 ? you : null,
     host: s.seats.findIndex((p) => p.id === s.hostId),

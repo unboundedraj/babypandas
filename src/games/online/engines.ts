@@ -12,6 +12,8 @@ import { fourInARowEngine } from "../four-in-a-row/engine";
 import { meta as fourInARowMeta } from "../four-in-a-row/meta";
 import { slingEngine } from "../panda-sling/engine";
 import { meta as slingMeta } from "../panda-sling/meta";
+import { whoEngine } from "../whos-that-panda/engine";
+import { meta as whoMeta } from "../whos-that-panda/meta";
 import { poolEngine } from "../pool/engine";
 import { meta as poolMeta } from "../pool/meta";
 import { seaBattleEngine } from "../sea-battle/engine";
@@ -33,6 +35,7 @@ export const ONLINE_GAMES: Record<string, OnlineGame> = {
   [seaBattleMeta.slug]: { meta: seaBattleMeta, engine: seaBattleEngine },
   [poolMeta.slug]: { meta: poolMeta, engine: poolEngine },
   [slingMeta.slug]: { meta: slingMeta, engine: slingEngine },
+  [whoMeta.slug]: { meta: whoMeta, engine: whoEngine },
   [checkersMeta.slug]: { meta: checkersMeta, engine: checkersEngine },
   [carromMeta.slug]: { meta: carromMeta, engine: carromEngine },
 };
