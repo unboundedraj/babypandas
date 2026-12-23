@@ -11,7 +11,7 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | 3 | Bowling | idea | 1–4 | solo, pass and play, online |
 | 4 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
@@ -41,6 +41,15 @@ Shedding cards by matching colour or number, with skip, reverse, draw two, wild 
 - Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
 - Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
 - Bot: plays a matching card, saving wilds; picks the colour it holds most of.
+
+## Bamboo Valley (step 1 built: pass and play)
+
+`src/games/bamboo-valley/`: a hex-island building and trading game for 2–6 (our own name, theme and art; nothing from Catan). Resources: bamboo, clay, tea, rice, stone. Huts (1 point), pagodas (2), paths; a raccoon blocks a tile and steals; fortune cards (Guard Panda, Lantern, Builders, Harvest, Market Day); Longest Path and Biggest Patrol; harbours 3:1 and 2:1; trade offers to one player at a time (`offer` then `reply`). First to 10 on your own turn.
+- `board-graph.ts`: hexes in doubled integer coordinates, so corners and sides have exact keys; 19 tiles for 2–4, 30 for 5–6. Six player colours (`player-5` violet, `player-6` red).
+- 5–6 players: the bigger valley, and an "extra" phase after each turn where the others may build (no trading).
+- Dice, the card deck and steals come from a seed in the state (`viewFor` hides it, the deck and others' hands), so the room server can referee online play.
+- Pass and play covers each player's hand when the device changes hands (not during setup).
+- Next (step 2): online rooms (`"online"` in `meta.modes`, the engine in `ONLINE_GAMES`, a worker deploy, testing with 2–6 browsers), then a bot.
 
 ## Who's That Panda? (built)
 

@@ -166,7 +166,7 @@ export function SetupForm({ meta }: { meta: GameMeta }) {
               </div>
               {!online && (
                 <div role="radiogroup" aria-label={`Colour for ${isBot ? BOT_NAME : `player ${seat + 1}`}`} className="flex gap-1.5">
-                  {PLAYER_COLORS.map((c) => (
+                  {PLAYER_COLORS.slice(0, Math.max(4, meta.maxPlayers)).map((c) => (
                     <button
                       key={c}
                       type="button"
