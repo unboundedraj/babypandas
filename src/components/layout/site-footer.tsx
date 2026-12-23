@@ -98,7 +98,7 @@ export function SiteFooter() {
       </div>
 
       <div className="mt-16 border-t border-border/60 sm:mt-24">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr] lg:pt-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_2.4fr_0.7fr] lg:pt-12">
           <div className="max-w-sm space-y-3">
             <p className="font-heading text-2xl leading-snug font-extrabold sm:text-3xl">Your online free gaming hangout zone</p>
             <p className="text-sm text-muted-foreground">
@@ -110,7 +110,7 @@ export function SiteFooter() {
             <p id="footer-games" className="text-sm font-bold text-muted-foreground">
               Games
             </p>
-            <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-1">
+            <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 sm:gap-x-6">
               {games.map(({ meta, status }) => (
                 <li key={meta.slug}>
                   {status === "available" ? (
