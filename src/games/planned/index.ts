@@ -1,47 +1,13 @@
 /**
  * Games that are planned but not built yet, shown as "Coming soon" cards.
  * When a game is built, add it to the registry and remove it from this list.
+ * Empty for now: every planned game has been built. Ideas live in docs/game-ideas.md.
  */
 import type { GameMeta, GameThumbnail } from "../types";
-import {
-  LudoThumbnail,
-  SnakesAndLaddersThumbnail,
-} from "./thumbnails";
 
 export interface PlannedGame {
   meta: GameMeta;
   Thumbnail?: GameThumbnail;
 }
 
-export const plannedGames: PlannedGame[] = [
-  {
-    meta: {
-      slug: "ludo",
-      name: "Ludo",
-      tagline: "Race four tokens home.",
-      description: "Roll the die and race your four tokens around the board. Land on a rival to send them back to start.",
-      minPlayers: 2,
-      maxPlayers: 4,
-      modes: ["local", "bot"],
-      category: "board",
-      avgDurationMin: 25,
-      featured: true,
-    },
-    Thumbnail: LudoThumbnail,
-  },
-  {
-    meta: {
-      slug: "snakes-and-ladders",
-      name: "Snakes & Ladders",
-      tagline: "Climb ladders, dodge snakes.",
-      description: "Roll and move along 100 squares. Ladders lift you up, snakes slide you down.",
-      minPlayers: 2,
-      maxPlayers: 4,
-      modes: ["local"],
-      category: "board",
-      avgDurationMin: 15,
-      featured: true,
-    },
-    Thumbnail: SnakesAndLaddersThumbnail,
-  },
-];
+export const plannedGames: PlannedGame[] = [];

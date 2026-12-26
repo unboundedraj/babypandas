@@ -6,22 +6,12 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 | # | Game | Status | Players | Modes |
 |---|------|--------|---------|-------|
-| 1 | Ludo | next | 2–4 | pass and play, bot, online |
-| 2 | Snakes & Ladders | planned | 2–4 | pass and play, online |
-| 3 | Bowling | idea | 1–4 | solo, pass and play, online |
-| 4 | UNO-style card game | idea | 2–4 | bot, online |
+| 1 | Bowling | idea | 1–4 | solo, pass and play, online |
+| 2 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
-
-## Ludo (next)
-
-Roll the die and race four tokens around the board; landing on a rival sends it back to start. 2–4 players. Needs a die roll that the online room server makes (so nobody can fake a six).
-
-## Snakes & Ladders (planned)
-
-Roll and move along 100 squares; ladders lift you up, snakes slide you down. 2–4 players. Pure luck, so no bot levels needed.
 
 ## Bowling (idea)
 
@@ -41,6 +31,14 @@ Shedding cards by matching colour or number, with skip, reverse, draw two, wild 
 - Players: 2–4, vs bots and online; pass and play is awkward with hidden hands (it would need a hand-over screen between turns, as Sea Battle does).
 - Rules to settle: the "one card left" call (a button, with a penalty if someone catches you), stacking draw cards or not, and points across rounds or single games.
 - Bot: plays a matching card, saving wilds; picks the colour it holds most of.
+
+## Ludo (built)
+
+`src/games/ludo/`: 2–4 players (two sit in opposite corners), pass and play, bot, online through `TurnRoom`. Roll a 6 to bring a token out; a 6, a capture or getting home rolls again; three 6s lose the turn; landing on a rival sends it home except on the star and start squares; the centre needs the exact roll. The die comes from a seed in the state (`viewFor` hides it), so the server rolls online. Board: an SVG 15×15 grid built from one corner's track and turned for the others; tokens slide square by square (`settle`). Bot: Easy random; Medium and Hard weigh captures, getting home, leaving base, safe squares and danger. Colours are `--lu-*` tokens.
+
+## Snakes & Ladders (built)
+
+`src/games/snakes-and-ladders/`: 2–4 players, pass and play, bot (it just rolls), online through `TurnRoom`. Our own layout of 7 ladders and 9 snakes (`LADDERS`, `SNAKES` in `engine.ts`); a 6 rolls again (up to three in a row); land exactly on 100 to win. The token hops square by square, then climbs or slides along the snake's curve. Colours are `--sn-*` tokens.
 
 ## Bamboo Valley (step 1 built: pass and play)
 

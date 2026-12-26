@@ -157,6 +157,21 @@
   --bv-hot: #d0362f;
   --bv-raccoon: #8c8a92;
   --bv-pick: #e0468f;
+  --lu-board: #fbf6ec;
+  --lu-square: #ffffff;
+  --lu-line: #d8cdb8;
+  --lu-star: #c9b37a;
+  --lu-ink: #1f1b17;
+  --lu-glow: #e0468f;
+  --sn-frame: #7c5a3c;
+  --sn-a: #fdf3d8;
+  --sn-b: #e8f3dc;
+  --sn-ink: #2a211b;
+  --sn-num: #5a4a3c;
+  --sn-ladder: #a8743f;
+  --sn-snake-1: #3fa86a;
+  --sn-snake-2: #e0468f;
+  --sn-snake-3: #e59a2f;
   --cr-wood: #ecc98f;
   --cr-wood-edge: #cfa261;
   --cr-frame: #6d3f28;
@@ -321,6 +336,18 @@
   --bv-stone: #80848f;
   --bv-desert: #b9a77c;
   --bv-pick: #ff7ab6;
+  --lu-board: #1f2230;
+  --lu-square: #2b2f40;
+  --lu-line: #3d4256;
+  --lu-star: #e3c877;
+  --lu-ink: #0e0f14;
+  --lu-glow: #ff7ab6;
+  --sn-frame: #3b2d22;
+  --sn-a: #2c2f3d;
+  --sn-b: #263a30;
+  --sn-ink: #0e0f14;
+  --sn-num: #c9cede;
+  --sn-ladder: #d19a5c;
   --cr-wood: #d3ab70;
   --cr-wood-edge: #b18549;
   --cr-frame: #54301e;
@@ -814,4 +841,24 @@ html[data-reduce-motion] .bp-ck-ready {
 }
 html[data-reduce-motion] .bp-cam-flash {
   display: none;
+}
+
+/* Ludo and Snakes & Ladders: a tumbling die and glowing tokens. */
+.bp-die-roll {
+  animation: bp-die-roll 0.45s ease-out;
+}
+@keyframes bp-die-roll {
+  0% { rotate: -200deg; scale: 0.7; }
+  70% { rotate: 20deg; scale: 1.1; }
+  100% { rotate: 0deg; scale: 1; }
+}
+.bp-token-glow {
+  animation: bp-token-glow 1s ease-in-out infinite;
+}
+@keyframes bp-token-glow {
+  50% { opacity: 0.35; }
+}
+html[data-reduce-motion] .bp-die-roll,
+html[data-reduce-motion] .bp-token-glow {
+  animation: none;
 }
