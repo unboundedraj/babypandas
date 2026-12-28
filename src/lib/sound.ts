@@ -4,7 +4,7 @@
  */
 import { settings } from "./settings";
 
-export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn" | "swish" | "pop" | "shutter" | "beep" | "boing" | "spring" | "crack" | "whirr";
+export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn" | "swish" | "pop" | "shutter" | "beep" | "boing" | "spring" | "crack" | "whirr" | "slice";
 
 /** `to` slides the pitch; `noise` plays filtered noise at `freq` instead of a tone. */
 type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number; to?: number; noise?: boolean };
@@ -69,6 +69,10 @@ const SOUNDS: Record<SoundName, Note[]> = {
   crack: [
     { freq: 1900, at: 0, dur: 0.05, noise: true, gain: 0.2 },
     { freq: 700, at: 0.04, dur: 0.12, noise: true, gain: 0.12 },
+  ],
+  slice: [
+    { freq: 3200, at: 0, dur: 0.06, noise: true, gain: 0.13 },
+    { freq: 1400, to: 380, at: 0.01, dur: 0.08, type: "triangle", gain: 0.06 },
   ],
   whirr: [
     { freq: 180, to: 420, at: 0, dur: 0.35, type: "sawtooth", gain: 0.04 },

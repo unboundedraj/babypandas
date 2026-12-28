@@ -11,9 +11,16 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float and Panda Jump (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump and Bamboo Ninja (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Bamboo Ninja (built)
+
+`src/games/bamboo-ninja/`, solo, category `arcade`: swipe to slice what's tossed up (our own game in the slicing genre). Classic (three lives; a dropped fruit costs one; cutting a firecracker ends the run) and Zen (90 seconds, no firecrackers), each with its own best score (`?style=classic|zen`).
+- `engine.ts`: field 640 × 760, y down, 60 Hz, seeded. Throws aim up and back to the middle; waves get bigger and faster over three minutes. Input is the blade's path as line segments plus a swipe id; a segment within an item's radius slices it. Three or more in one swipe (pausing no longer than 0.28 s) is a combo worth its count. Golden peach: 10 points and double points for 6 s. Frost lotus: the world runs at 45% for 4 s.
+- `render.ts`: baked once: a walnut plank wall (grain, knots, seams, a warm light), and for each kind its outside and its cut face (peach and pit, hollow bamboo rings, lychee flesh and seed, dragon fruit seeds, mango stone, bun filling, lotus-root holes, firecracker with a lit fuse). Halves tumble apart, juice drops fly and splash the wall (fading over five seconds), the blade leaves a tapered glowing trail, lanterns sway and flicker, frost and gold edges show the power-ups, a firecracker flashes, sparks and shakes. Colours are `--bn-*` tokens (the same in both themes).
+- Mouse: hold the button and swipe (so moving the mouse doesn't slice). Touch: one finger slices. In development, `window.__bambooNinja()` returns the live state for browser tests.
 
 ## Memory Match (built)
 
