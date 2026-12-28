@@ -6,21 +6,18 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 | # | Game | Status | Players | Modes |
 |---|------|--------|---------|-------|
-| 1 | Bowling | idea | 1–4 | solo, pass and play, online |
-| 2 | UNO-style card game | idea | 2–4 | bot, online |
+| 1 | UNO-style card game | idea | 2–4 | bot, online |
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
 
-## Bowling (idea)
+## Panda Bowl (built)
 
-Ten-pin bowling: roll the ball down the lane at ten pins, two rolls a frame, ten frames, with strikes and spares scored the usual way (a strike adds the next two rolls, a spare the next one; up to 300).
-
-- Controls: drag back to aim and set power (like the pool shot), with a little curve from where you release; arrow keys and a power slider as well.
-- Physics: a top-down or slightly tilted lane with pins as circles that knock each other over. Deterministic like pool, so online rooms can replay each roll on the server.
-- Modes: solo for a best score, pass and play for 2–4 taking frames in turn, online with the same turns.
-- Look: a polished wood lane, a panda bowler at the line, pins that wobble and tumble.
+`src/games/panda-bowl/`: ten-pin bowling for 1–4 (one player is solo), pass and play, bot, online through `TurnRoom`. Panda pins, real scoring (strikes, spares, the tenth frame's bonus balls, up to 300); players bowl whole frames in turn.
+- `physics.ts`: a top-down lane in centimetres, deterministic like pool (fixed step, sqrt only). The ball curves only on the dry back of the lane (`hook`); a pin falls once hit faster than `KNOCK`; wide balls drop into the gutter and hit nothing. About 0.4 ms a roll.
+- Drawn in perspective (`render.ts`: `project()` maps lane points onto a narrowing lane; pins and ball are drawn 1.7× so they read far away). Controls: Spot, Aim, Curve and Power sliders; press anywhere and pull down (to one side to aim); keyboard A/D, arrows, Q/E, Enter.
+- Bot: tries rolls in the real physics and wobbles; Hard averages about 140, Easy about 80. Colours are `--bw-*` tokens.
 
 ## UNO-style card game (idea)
 

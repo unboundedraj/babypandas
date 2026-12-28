@@ -18,6 +18,8 @@ import { ludoEngine } from "../ludo/engine";
 import { meta as ludoMeta } from "../ludo/meta";
 import { snlEngine } from "../snakes-and-ladders/engine";
 import { meta as snlMeta } from "../snakes-and-ladders/meta";
+import { bowlEngine } from "../panda-bowl/engine";
+import { meta as bowlMeta } from "../panda-bowl/meta";
 import { poolEngine } from "../pool/engine";
 import { meta as poolMeta } from "../pool/meta";
 import { seaBattleEngine } from "../sea-battle/engine";
@@ -42,6 +44,7 @@ export const ONLINE_GAMES: Record<string, OnlineGame> = {
   [whoMeta.slug]: { meta: whoMeta, engine: whoEngine },
   [ludoMeta.slug]: { meta: ludoMeta, engine: ludoEngine },
   [snlMeta.slug]: { meta: snlMeta, engine: snlEngine },
+  [bowlMeta.slug]: { meta: bowlMeta, engine: bowlEngine },
   [checkersMeta.slug]: { meta: checkersMeta, engine: checkersEngine },
   [carromMeta.slug]: { meta: carromMeta, engine: carromEngine },
 };
