@@ -7,6 +7,9 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 | # | Game | Status | Players | Modes |
 |---|------|--------|---------|-------|
 | 1 | UNO-style card game | idea | 2–4 | bot, online |
+| 2 | Bamboo Valley step 2 (online, then a bot) | next | 2–6 | online, bot |
+
+More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
 Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
@@ -189,3 +192,83 @@ An offline party helper on one device (`src/games/charades/`, a `kind: "custom"`
 - **Acting:** everyone sees the actor's camera, with no sound. The acting team guesses in the chat: a message matching the title (ignoring capitals, punctuation, accents and "the/a/an"; longer titles may sit inside a sentence) scores 1 point at once, and the actor can tap Correct on a near miss. The actor can't type. Other teams' messages are hidden from the acting team while it chooses and acts. Time up or Give Up ends the turn.
 - **Results:** anyone taps Next; after the last round the scores show, and the host can play again (the other team starts) or go back to the lobby.
 - **Video:** free STUN only, no relay (Cloudflare's relay asks for a card). On networks that block direct connections, viewers keep guessing in the chat without the video.
+
+---
+
+## Idea bank (not decided)
+
+Possible games, grouped by kind. Anything modelled on a branded game gets our own name and art (the rules are fine to use; names, card designs and art are not).
+
+### Party (groups, online or one phone)
+| Game | Players | Idea |
+|------|---------|------|
+| Draw & guess (Pictionary-style, own name) | 3–8 online | One player draws, others guess in chat; reuses the charades chat guessing |
+| Secret word teams (Codenames-style, own name) | 4–8 | Clue-givers link words on a grid for their team |
+| Trivia quiz | 2–8 | Free question list, e.g. Open Trivia DB (CC BY-SA, credit it) |
+| Spy among us | 4–10 | Everyone gets the same secret place except one spy who must blend in; vote |
+| Word chain | 2–8 | Each word starts with the last letter of the one before, against a timer |
+| Two truths and a lie | 3–10 | Type three statements; others vote on the lie |
+| Would you rather | 2–10 | Vote on silly choices, results live |
+| Emoji movie guess | 2–8 | Guess the film from emojis, using the charades film list |
+| Hot potato | 3–10 | A word category and a hidden timer; whoever holds it when it goes off loses |
+| Fake definitions (Balderdash-style) | 3–8 | Invent a meaning for a rare word; points for fooling others |
+| Night village (Werewolf/Mafia-style) | 5–12 | Hidden roles: the village finds the wolves |
+
+### Board and strategy
+| Game | Players | Idea |
+|------|---------|------|
+| Chess | 2 | Bot and online; Easy and Medium bots are enough to start |
+| Reversi (own name; "Othello" is a trademark) | 2 | Flip discs; quick to build, good bot |
+| Mancala | 2 | Sow seeds round the pits; calm, good with a bot |
+| Five in a Row (Gomoku) | 2 | Quick to build, a step up from Tic-Tac-Toe |
+| Nine Men's Morris | 2 | Make rows of three to remove pieces |
+| Chinese checkers | 2–6 | Star board, hop across to the far side |
+| Go (9×9) | 2 | Small board, quick games |
+| Hex | 2 | Connect your two sides of a diamond board |
+| Blokus-style tiles (own name) | 2–4 | Place shapes corner to corner |
+| Quoridor-style (own name) | 2–4 | Race across while placing walls |
+| Stratego-style (own name) | 2 | Hidden ranks, capture the flag |
+| Backgammon | 2 | Dice and strategy, bot and online |
+| Yahtzee-style dice (own name) | 1–4 | Score combinations over 13 rounds; reuses the Ludo dice |
+
+### Cards
+| Game | Players | Idea |
+|------|---------|------|
+| Rummy | 2–6 | Build sets and runs; very popular in India |
+| Teen Patti | 3–6 | Indian three-card game, points only (never money) |
+| Hearts | 4 | Avoid hearts and the queen of spades |
+| Memory match | 1–4 | Flip pairs of panda cards |
+| Exploding-style cards (own name and art) | 2–5 | Avoid the bomb card |
+| Go Fish / Old Maid | 2–5 | Simple, good for kids |
+
+### Words and puzzles
+| Game | Players | Idea |
+|------|---------|------|
+| Daily word guess (Wordle-style, own name) | 1 | 5 letters in 6 tries; one word a day |
+| Word search race | 1–4 | Same grid for everyone, fastest wins |
+| Boggle-style (own name) | 1–8 | Find words in a 4×4 letter grid in 2 minutes |
+| Crossword tiles (Scrabble-style, own name) | 2–4 | Place letter tiles for points |
+| Sudoku | 1 | Daily and practice puzzles |
+| Minesweeper | 1 | Classic, with a panda look |
+| 2048-style (own name) | 1 | Slide and merge tiles |
+| Nonogram | 1 | Picture logic puzzles |
+| Sliding puzzle | 1 | Uses the jigsaw pictures |
+
+### Arcade and action
+| Game | Players | Idea |
+|------|---------|------|
+| Mini golf | 1–4 | Reuses the pool and bowling aiming and physics |
+| Air hockey | 1v1 one device or online | Fast and fun on phones |
+| Panda Kart (top-down racing) | 1–4 online | Short laps, item boxes |
+| Bamboo Ninja (slicing) | 1 | Swipe to slice bamboo, avoid bombs |
+| Panda Jump | 1 | Endless jumping between platforms |
+| Bubble shooter | 1 | Match three colours |
+| Tank duel | 2 | Top-down tanks with bouncing shells, one device or online |
+| Paddle duel (Pong-style) | 2 | Quick 1v1 on one phone, a player at each end |
+| Rhythm tap | 1 | Tap to the beat; music made with Web Audio |
+| Tower defence | 1 | Pandas defend the bamboo grove |
+
+### Site extras
+- Coin toss, dice and spinner tools (to pick who goes first in real games).
+- Daily challenge: one puzzle a day with a streak, guests included.
+- Leaderboards for the arcade games' best scores (MongoDB, already in place).
