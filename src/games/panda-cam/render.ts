@@ -110,6 +110,8 @@ export type Scene = {
   colors: CamColors;
   /** Draw still versions of anything that would float about. */
   still: boolean;
+  /** The 3D filters, already drawn for this frame (WebGL); null draws the 2D ones. */
+  overlay?: CanvasImageSource | null;
 };
 
 export function drawScene(ctx: CanvasRenderingContext2D, video: CanvasImageSource, s: Scene): void {
@@ -132,7 +134,12 @@ export function drawScene(ctx: CanvasRenderingContext2D, video: CanvasImageSourc
     ctx.fillRect(0, 0, s.w, s.h);
     ctx.restore();
   }
-  for (const face of s.faces) drawFilter(ctx, face.frame, face.fx, s);
+  if (s.overlay) {
+    ctx.drawImage(s.overlay, 0, 0, s.w, s.h);
+    for (const face of s.faces) drawExtras(ctx, face.frame, face.fx, s);
+  } else {
+    for (const face of s.faces) drawFilter(ctx, face.frame, face.fx, s);
+  }
   drawParticles(ctx, s);
 }
 
@@ -211,6 +218,14 @@ function drawFilter(ctx: CanvasRenderingContext2D, f: FaceFrame, fx: FaceFx, s: 
       if (s.still) stillMarks(ctx, f, "heart", c);
       break;
   }
+}
+
+/** What stays 2D on top of the 3D filters: heart eyes and the still marks. */
+function drawExtras(ctx: CanvasRenderingContext2D, f: FaceFrame, fx: FaceFx, s: Scene): void {
+  if (s.filter === "hearts") {
+    if (fx.smile > 0.3) heartEyes(ctx, f, (fx.smile - 0.3) / 0.7, s.colors);
+    if (s.still) stillMarks(ctx, f, "heart", s.colors);
+  } else if (s.filter === "sleepy" && s.still) stillMarks(ctx, f, "z", s.colors);
 }
 
 /** Fluffy panda ears on top of the head, swinging on springs and perking up. */

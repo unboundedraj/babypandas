@@ -53,6 +53,7 @@ import {
   type TintId,
 } from "./render";
 import type { Tracker } from "./tracker";
+import { FaceRenderer } from "./gl";
 
 type Phase = "idle" | "starting" | "live" | "denied" | "nocamera" | "busy" | "insecure";
 type Tracking = "loading" | "on" | "off";
@@ -310,6 +311,9 @@ export function PandaCamPlay() {
     let smoothed: Point[][] = [];
     let blends: Record<string, number>[] = [];
     let frames: FaceFrame[] = [];
+    let framePoints: Point[][] = [];
+    // The 3D filters (WebGL); null on devices without it, which keep the 2D ones.
+    let renderer3d: FaceRenderer | null | undefined;
     let states: FaceState[] = [];
     let particles: Particle[] = [];
     let lastVideoTime = -1;
@@ -337,9 +341,12 @@ export function PandaCamPlay() {
           const raw = found.map((f) => toPixels(f.points, w, h, mir));
           smoothed = smoothFaces(smoothed, raw, SMOOTH);
           blends = found.map((f) => f.blend);
-          frames = smoothed.map(faceFrame).filter((f): f is FaceFrame => f !== null);
+          const pairs = smoothed.map((pts) => [pts, faceFrame(pts)] as const).filter((x): x is readonly [Point[], FaceFrame] => x[1] !== null);
+          frames = pairs.map((x) => x[1]);
+          framePoints = pairs.map((x) => x[0]);
         } catch {
           frames = [];
+          framePoints = [];
         }
         if (frames.length !== shownFaces) {
           shownFaces = frames.length;
@@ -372,7 +379,22 @@ export function PandaCamPlay() {
         return { frame: f, fx };
       });
       particles = still ? [] : stepParticles(particles, dt);
-      drawScene(ctx, video, { w, h, mirror: mir, tint: tid, filter: fid, faces, particles, colors, still });
+      if (renderer3d === undefined) {
+        try {
+          renderer3d = new FaceRenderer();
+        } catch {
+          renderer3d = null;
+        }
+      }
+      let overlay: HTMLCanvasElement | null = null;
+      if (renderer3d && fid !== "none" && faces.length) {
+        try {
+          overlay = renderer3d.render(faces.map((f, i) => ({ ...f, points: framePoints[i] })), fid, w, h, colors);
+        } catch {
+          renderer3d = null;
+        }
+      }
+      drawScene(ctx, video, { w, h, mirror: mir, tint: tid, filter: fid, faces, particles, colors, still, overlay });
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
