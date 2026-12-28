@@ -11,9 +11,16 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train and Panda Float (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float and Panda Jump (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Panda Jump (built)
+
+`src/games/panda-jump/`, solo, category `arcade`: a panda bounces up a misty valley from bamboo pole to bamboo pole (our own game; the genre of endless jumpers).
+- `engine.ts`: world y up, fixed 60 Hz step, seeded (mulberry32). Jump 980 px/s (about 250 px), springs about 700 px, a bamboo-copter flies 2.6 s. Poles: bamboo, moving (rope-tied, sliding), cracked (one bounce, then break) and cloud (holds once, fades). The climbing path is always reachable (`pathGap` grows from 96 to 210 px, below the jump height); extra poles off the path are the tricky ones. Hornets from 120 m: land on one for 50, touch one any other way and it stings. Bao buns 25. Score = metres (40 px each) + bonus; falling off the bottom ends the run.
+- `render.ts`: everything baked once into offscreen canvases at the screen's pixel density: four ink-wash mountain ranges with brush strokes, pines and a pagoda; the bamboo grove and grass at the start; stone pillars in the mist mid-climb; lit clouds; poles with fibres, nodes, cut ends, leaves and rope; a shaded panda with fur strokes in four poses (squash and stretch when drawn). The sky blends dawn → day → golden hour → dusk → night (stars, moon) with height. A soft vignette and faint film grain on top. Colours are `--pj-*` tokens (deeper in dark mode).
+- Controls: the panda heads for the mouse or a finger; arrow keys or A/D. Best score per device; games are saved like the other arcade games. In development, `window.__pandaJump()` returns the live state for browser tests.
 
 ## Panda Bowl (built)
 

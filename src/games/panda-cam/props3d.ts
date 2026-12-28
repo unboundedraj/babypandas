@@ -24,7 +24,9 @@ export interface PropColors {
 
 /** "#rrggbb" or "rgb(a)(…)" to RGBA 0–1; anything else is grey. */
 export function rgba(css: string, alpha = 1): RGBA {
-  const hex = /^#([0-9a-f]{6})$/i.exec(css.trim());
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(css.trim());
+  if (short) return [parseInt(short[1] + short[1], 16) / 255, parseInt(short[2] + short[2], 16) / 255, parseInt(short[3] + short[3], 16) / 255, alpha];
+  const hex = /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(css.trim());
   if (hex) {
     const v = parseInt(hex[1], 16);
     return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, alpha];

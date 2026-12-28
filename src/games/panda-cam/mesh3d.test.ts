@@ -81,6 +81,7 @@ describe("panda cam 3D", () => {
 
   it("reads theme colours as RGBA", () => {
     expect(rgba("#ff0000")).toEqual([1, 0, 0, 1]);
+    expect(rgba("#fff")).toEqual([1, 1, 1, 1]);
     expect(rgba("rgba(10, 8, 14, 0.5)", 0.5)).toEqual([10 / 255, 8 / 255, 14 / 255, 0.25]);
   });
 });

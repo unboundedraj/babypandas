@@ -68,7 +68,9 @@ export function readPalette(): Palette {
 }
 
 function hex(c: string): [number, number, number] {
-  const m = c.replace("#", "");
+  let m = c.trim().replace("#", "");
+  // CSS tools may shorten #ffffff to #fff.
+  if (m.length === 3) m = m[0] + m[0] + m[1] + m[1] + m[2] + m[2];
   if (m.length !== 6) return [128, 128, 128];
   return [
     parseInt(m.slice(0, 2), 16),

@@ -4,7 +4,7 @@
  */
 import { settings } from "./settings";
 
-export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn" | "swish" | "pop" | "shutter" | "beep";
+export type SoundName = "tap" | "move" | "moveAlt" | "win" | "draw" | "unmute" | "laser" | "boom" | "boomBig" | "warp" | "life" | "saucer" | "bonk" | "brick" | "clink" | "power" | "lose" | "munch" | "turn" | "swish" | "pop" | "shutter" | "beep" | "boing" | "spring" | "crack" | "whirr";
 
 /** `to` slides the pitch; `noise` plays filtered noise at `freq` instead of a tone. */
 type Note = { freq: number; at: number; dur: number; type?: OscillatorType; gain?: number; to?: number; noise?: boolean };
@@ -61,6 +61,19 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { freq: 1800, at: 0.07, dur: 0.05, noise: true, gain: 0.16 },
   ],
   beep: [{ freq: 880, at: 0, dur: 0.09, type: "sine", gain: 0.1 }],
+  boing: [{ freq: 300, to: 520, at: 0, dur: 0.09, type: "sine", gain: 0.1 }],
+  spring: [
+    { freq: 260, to: 900, at: 0, dur: 0.22, type: "sine", gain: 0.13 },
+    { freq: 520, to: 1300, at: 0.04, dur: 0.2, type: "triangle", gain: 0.05 },
+  ],
+  crack: [
+    { freq: 1900, at: 0, dur: 0.05, noise: true, gain: 0.2 },
+    { freq: 700, at: 0.04, dur: 0.12, noise: true, gain: 0.12 },
+  ],
+  whirr: [
+    { freq: 180, to: 420, at: 0, dur: 0.35, type: "sawtooth", gain: 0.04 },
+    { freq: 1200, at: 0, dur: 0.35, noise: true, gain: 0.05 },
+  ],
   lose: [{ freq: 520, to: 140, at: 0, dur: 0.45, type: "sine", gain: 0.2 }],
   saucer: [
     { freq: 620, to: 760, at: 0, dur: 0.12, type: "triangle", gain: 0.08 },

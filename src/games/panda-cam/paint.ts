@@ -118,6 +118,8 @@ function heart(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
 
 /** A CSS colour with this opacity ("#rrggbb" or "rgb(…)"). */
 function rgbaOf(css: string, alpha: number) {
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(css.trim());
+  if (short) css = `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
   const hex = /^#([0-9a-f]{6})$/i.exec(css.trim());
   if (!hex) return css;
   const v = parseInt(hex[1], 16);
