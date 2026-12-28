@@ -14,6 +14,8 @@ import { slingEngine } from "../panda-sling/engine";
 import { meta as slingMeta } from "../panda-sling/meta";
 import { whoEngine } from "../whos-that-panda/engine";
 import { meta as whoMeta } from "../whos-that-panda/meta";
+import { memoryEngine } from "../memory-match/engine";
+import { meta as memoryMeta } from "../memory-match/meta";
 import { ludoEngine } from "../ludo/engine";
 import { meta as ludoMeta } from "../ludo/meta";
 import { snlEngine } from "../snakes-and-ladders/engine";
@@ -47,6 +49,7 @@ export const ONLINE_GAMES: Record<string, OnlineGame> = {
   [bowlMeta.slug]: { meta: bowlMeta, engine: bowlEngine },
   [checkersMeta.slug]: { meta: checkersMeta, engine: checkersEngine },
   [carromMeta.slug]: { meta: carromMeta, engine: carromEngine },
+  [memoryMeta.slug]: { meta: memoryMeta, engine: memoryEngine },
 };
 
 export const onlineGame = (slug: string | null | undefined): OnlineGame | null =>

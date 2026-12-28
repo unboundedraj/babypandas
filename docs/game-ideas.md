@@ -11,9 +11,17 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float and Panda Jump (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float and Panda Jump (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Memory Match (built)
+
+`src/games/memory-match/`: 1–4 players (one player is solo, counting turns); pass and play, bot, online through `TurnRoom`. Variants: 24 Cards (default, 6 × 4), 16 Cards (4 × 4), 36 Cards (6 × 6).
+- Turn over two cards: a pair scores and you go again; a miss stays up for a moment (`revealed` + `settle`, 1.15 s, "Have a good look…") and the next player goes. Most pairs wins; leaders share; an all-way tie is a draw.
+- Hidden information: `viewFor` replaces the face of every face-down card with `HIDDEN`, so online players only ever receive faces that are showing.
+- Bot: reads the full state but only "remembers" cards that have been shown (`seen`), recalling each with a chance by level (Easy 0.3, Medium 0.65, Hard 0.96). Hard beats Easy in over 70% of games.
+- Art (`art.tsx`): 18 hand-drawn SVG pictures (panda, bamboo, lantern, bao, koi, lotus, plum blossom, teapot, fan, moon, mountain, red panda, crane, peach, kite, drum, umbrella, ginkgo) with shared gradients (`CardDefs`, once per page); ivory paper fronts with a gold frame, deep jade backs with a gold lattice and a panda medallion; paper grain from a tiny SVG noise image. Cards flip in 3D (CSS, still when animations are off); a found pair shimmers once and carries the finder's colour dot. Colours are `--mm-*` tokens, the same in both themes.
 
 ## Panda Jump (built)
 
