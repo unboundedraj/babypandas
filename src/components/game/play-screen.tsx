@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import { ArrowLeft, Cloud, HardDrive, RotateCcw, Settings2 } from "lucide-react";
 import { PandaHead } from "@/components/brand/panda";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { parsePlaySetup, type PlaySetup } from "@/games/setup";
 import { isCustomGame, type AnyTurnGame, type Player } from "@/games/types";
 import { useAuthStatus } from "@/components/account/auth-status-provider";
 import { useGameController } from "@/hooks/use-game-controller";
+import { countPlay } from "@/lib/count-play";
 import { cn } from "@/lib/utils";
 
 /** Focus the rematch button for keyboard players, without scrolling the board away. */
@@ -20,10 +22,16 @@ export function PlayScreen({ slug }: { slug: string }) {
   const params = useSearchParams();
   const game = getGame(slug);
   if (!game) return null;
-  if (isCustomGame(game)) return <game.Play />;
+  if (isCustomGame(game)) return <CustomPlay slug={slug} Play={game.Play} />;
   const setup = parsePlaySetup(params, game.meta);
   // A new setup in the URL starts a fresh match.
   return <Match key={params.toString()} game={game} setup={setup} />;
+}
+
+/** Games with their own screens count a play when the screen opens. */
+function CustomPlay({ slug, Play }: { slug: string; Play: React.ComponentType }) {
+  useEffect(() => countPlay(slug), [slug]);
+  return <Play />;
 }
 
 function Match({ game, setup }: { game: AnyTurnGame; setup: PlaySetup }) {

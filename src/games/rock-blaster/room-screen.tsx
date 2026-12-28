@@ -29,6 +29,7 @@ import {
   type RoomStatus,
   type RoomTransport,
 } from "@/lib/rooms/transport";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
@@ -310,7 +311,7 @@ function Lobby({
         {host && (
           <Button
             size="lg"
-            onClick={() => send({ type: "start" })}
+            onClick={() => (countPlay("rock-blaster"), send({ type: "start" }))}
             disabled={!ready}
           >
             <Play aria-hidden="true" />
@@ -661,6 +662,7 @@ function Results({ view, send }: { view: RockRoomView; send: Send }) {
           <Button
             size="lg"
             onClick={() => {
+              countPlay("rock-blaster");
               send({ type: "again" });
               send({ type: "start" });
             }}

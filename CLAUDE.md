@@ -111,6 +111,11 @@ Games are plug-ins:
 ### Visit counter
 - Footer shows site-wide visits (`VisitorCounter`, `src/components/layout/visitor-counter.tsx`). The first page of a browser session POSTs `/api/visits` (atomic `$inc` in Mongo collection `counters`); later pages GET. Same-origin POSTs only. One document per environment (`visits:production` / `preview` / `development`, `src/lib/visits.ts`), so local runs never touch the live count. Hidden without `MONGODB_URI`.
 
+### Play counter
+- How many times each game was played: one document per environment in Mongo collection `counters` (`plays:production` / `preview` / `development`, `src/lib/plays.ts`), holding `counts.<slug>`. `POST /api/plays` `{ slug }` (same origin only, registered games only) adds one; `GET` returns the counts.
+- `countPlay(slug)` (`src/lib/count-play.ts`, fire and forget) is called on: the first move of each round in `useGameController` (pass and play, bot); opening a custom game's play screen (`CustomPlay` in `play-screen.tsx`: arcade games, jigsaw, charades, Panda Cam); the host's Start and Play Again in online rooms (`TurnRoomScreen`, and the jigsaw, charades and Rock Blaster room screens).
+- `/games` lists games most played first (`byPlays`, ties keep the registry order) and shows "N plays" on each card; it reads the counts on the server (`playCounts()`, `src/lib/plays-server.ts`, gives up after 2 s and falls back to the usual order).
+
 ### Device storage
 - `src/lib/storage.ts`: `createLocalStore` (JSON, validated on read, in-memory fallback, cross-tab sync) for `useSyncExternalStore`.
 - `src/lib/settings.ts`: `settings.muted`, `settings.playerNames`, `settings.recentGames`, `settings.history` (guest game records), plus `rememberPlayerNames()`, `addRecentGame()`, `addToHistory()`, `forgetPlayerName()` and `resetAll()`. Keys are prefixed `babypandas:`; the theme is `babypandas:theme` (next-themes).

@@ -20,6 +20,7 @@ import { playerId as getPlayerId } from "@/lib/rooms/identity";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
 import { playSound } from "@/lib/sound";
 import { VariantPicker } from "@/components/game/variant-picker";
+import { countPlay } from "@/lib/count-play";
 import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
 
@@ -166,7 +167,7 @@ function Lobby({ game, view, send }: { game: AnyTurnGame; view: TurnRoomView; se
       <div className="flex flex-col items-center gap-2 text-center">
         {isHost ? (
           <>
-            <Button size="lg" className="w-full sm:w-auto" disabled={missing > 0} onClick={() => send({ type: "start" })}>
+            <Button size="lg" className="w-full sm:w-auto" disabled={missing > 0} onClick={() => (countPlay(game.meta.slug), send({ type: "start" }))}>
               <Play aria-hidden="true" />
               Start Game
             </Button>
@@ -357,7 +358,7 @@ function Match({
                   <LogOut aria-hidden="true" />
                   Back to Lobby
                 </Button>
-                <Button size="lg" disabled={someoneLeft} onClick={() => send({ type: "rematch" })}>
+                <Button size="lg" disabled={someoneLeft} onClick={() => (countPlay(game.meta.slug), send({ type: "rematch" }))}>
                   <RotateCcw aria-hidden="true" />
                   Play Again
                 </Button>

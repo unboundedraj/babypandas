@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Clock, Users } from "lucide-react";
+import { Clock, Flame, Users } from "lucide-react";
 import type { CatalogEntry } from "@/games/catalog";
 import { durationLabel, modeLabels, playerCountLabel } from "@/games/labels";
+import { playsLabel } from "@/lib/plays";
 import { cn } from "@/lib/utils";
 import { ModeIcon } from "./mode-icon";
 
-export function GameCard({ entry, className, headingLevel = 3 }: { entry: CatalogEntry; className?: string; headingLevel?: 2 | 3 }) {
+export function GameCard({ entry, className, headingLevel = 3, plays }: { entry: CatalogEntry; className?: string; headingLevel?: 2 | 3; plays?: number }) {
   const { meta, status, Thumbnail } = entry;
   const available = status === "available";
   const Heading = `h${headingLevel}` as const;
@@ -19,6 +20,12 @@ export function GameCard({ entry, className, headingLevel = 3 }: { entry: Catalo
         ) : (
           <span aria-hidden="true" className="font-heading text-5xl font-black text-foreground/20">
             {meta.name.charAt(0)}
+          </span>
+        )}
+        {available && plays !== undefined && plays > 0 && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-card/90 px-2.5 py-1 text-xs font-bold tabular-nums shadow-clay">
+            <Flame className="size-3.5 text-highlight" aria-hidden="true" />
+            {playsLabel(plays)}
           </span>
         )}
         {!available && (

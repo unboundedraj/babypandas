@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { confettiHex, isPlayerColor } from "@/games/colors";
 import type { PlaySetup } from "@/games/setup";
 import type { GameDefinition, GameResult, PlayerId } from "@/games/types";
+import { countPlay } from "@/lib/count-play";
 import { motionReducedNow } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { newRecordId, type GameRecord } from "@/lib/stats/types";
@@ -91,14 +92,17 @@ export function useGameController<S, M>(game: GameDefinition<S, M>, setup: PlayS
       const prev = stateRef.current;
       if (!engine.isValidMove(prev, move, by)) return false;
       const next = engine.applyMove(prev, move, by);
-      if (moves.current === 0) startedAt.current = Date.now();
+      if (moves.current === 0) {
+        startedAt.current = Date.now();
+        countPlay(game.meta.slug);
+      }
       moves.current += 1;
       stateRef.current = next;
       setState(next);
       if (engine.getResult(next).status === "playing" || game.settle) playSound(seatOf(by) % 2 === 0 ? "move" : "moveAlt");
       return true;
     },
-    [engine, game.settle, seatOf],
+    [engine, game.meta.slug, game.settle, seatOf],
   );
 
   // Each finished round counts once, after its last move has played out.

@@ -50,3 +50,19 @@ describe("parseFilters", () => {
     expect(parseFilters(params)).toEqual({ players: "4+", mode: undefined, category: "board" });
   });
 });
+
+describe("play counts", () => {
+  it("orders games by plays, most first, keeping the usual order on ties", async () => {
+    const { byPlays, isSlug, playsKey, playsLabel } = await import("@/lib/plays");
+    const e = ["a", "b", "c", "d"].map((slug) => ({ meta: { slug } }));
+    expect(byPlays(e, { c: 5, b: 5, d: 9 }).map((x) => x.meta.slug)).toEqual(["d", "b", "c", "a"]);
+    expect(byPlays(e, {}).map((x) => x.meta.slug)).toEqual(["a", "b", "c", "d"]);
+    expect(isSlug("snakes-and-ladders")).toBe(true);
+    expect(isSlug("counts.$evil")).toBe(false);
+    expect(isSlug("a".repeat(41))).toBe(false);
+    expect(playsKey("production")).toBe("plays:production");
+    expect(playsKey(undefined)).toBe("plays:development");
+    expect(playsLabel(1)).toBe("1 play");
+    expect(playsLabel(1234)).toBe("1,234 plays");
+  });
+});

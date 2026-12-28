@@ -13,6 +13,8 @@ import {
   type CatalogFilters,
 } from "@/games/catalog";
 import { categoryLabels, modeLabels } from "@/games/labels";
+import { byPlays } from "@/lib/plays";
+import { playCounts } from "@/lib/plays-server";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -82,7 +84,9 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/games">["se
   const params = await searchParams;
   const filters = parseFilters({ get: (n) => (typeof params[n] === "string" ? (params[n] as string) : null) });
   const entries = catalogEntries();
-  const results = filterCatalog(entries, filters);
+  // Most played first.
+  const counts = await playCounts();
+  const results = byPlays(filterCatalog(entries, filters), counts);
   const categories = CATEGORIES.filter((c) => entries.some((e) => e.meta.category === c));
   const filtered = Boolean(filters.players || filters.mode || filters.category);
 
@@ -118,7 +122,7 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/games">["se
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {results.map((entry) => (
             <li key={entry.meta.slug}>
-              <GameCard entry={entry} headingLevel={2} />
+              <GameCard entry={entry} headingLevel={2} plays={counts[entry.meta.slug] ?? 0} />
             </li>
           ))}
         </ul>
@@ -156,7 +160,7 @@ export default function GamesPage({ searchParams }: PageProps<"/games">) {
       <div className="max-w-2xl space-y-3">
         <h1 className="font-heading text-4xl font-black tracking-tight sm:text-5xl">All games</h1>
         <p className="text-lg text-muted-foreground">
-          Filter by how many are playing and how you want to play. Each game is free and needs no account.
+          Most played first. Filter by how many are playing and how you want to play. Each game is free and needs no account.
         </p>
       </div>
       <Suspense fallback={<CatalogFallback />}>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useRecordGame } from "@/hooks/use-record-game";
 import { playerId as getPlayerId, roomCreateKey } from "@/lib/rooms/identity";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
@@ -224,7 +225,7 @@ function Lobby({ view, send, picture }: { view: RoomView; send(m: unknown): void
         </div>
 
         {isHost ? (
-          <Button size="lg" className="w-full" onClick={() => send({ type: "start" })} disabled={view.picture.kind === "upload" && !picture}>
+          <Button size="lg" className="w-full" onClick={() => (countPlay("jigsaw"), send({ type: "start" }))} disabled={view.picture.kind === "upload" && !picture}>
             <Flag aria-hidden="true" />
             Start {modeInfo[view.mode].label}
           </Button>

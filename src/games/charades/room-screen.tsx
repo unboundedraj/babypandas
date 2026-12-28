@@ -14,6 +14,7 @@ import { useRecordGame } from "@/hooks/use-record-game";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { playerId as getPlayerId } from "@/lib/rooms/identity";
 import { connectRoom, roomsEnabled, type RoomStatus, type RoomTransport } from "@/lib/rooms/transport";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
@@ -289,7 +290,7 @@ function Lobby({ code, view, send }: { code: string; view: CharadesView; send: S
 
       {host ? (
         <div className="space-y-2">
-          <Button size="lg" className="w-full" disabled={!!view.startProblem} onClick={() => send({ type: "start" })}>
+          <Button size="lg" className="w-full" disabled={!!view.startProblem} onClick={() => (countPlay("charades"), send({ type: "start" }))}>
             Start Game
             <ArrowRight aria-hidden="true" />
           </Button>
