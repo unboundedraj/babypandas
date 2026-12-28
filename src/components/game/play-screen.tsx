@@ -12,6 +12,7 @@ import { parsePlaySetup, type PlaySetup } from "@/games/setup";
 import { isCustomGame, type AnyTurnGame, type Player } from "@/games/types";
 import { useAuthStatus } from "@/components/account/auth-status-provider";
 import { useGameController } from "@/hooks/use-game-controller";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { countPlay } from "@/lib/count-play";
 import { cn } from "@/lib/utils";
 
@@ -20,12 +21,25 @@ const focusWithoutScroll = (el: HTMLButtonElement | null) => el?.focus({ prevent
 
 export function PlayScreen({ slug }: { slug: string }) {
   const params = useSearchParams();
+  const hydrated = useHydrated();
   const game = getGame(slug);
   if (!game) return null;
   if (isCustomGame(game)) return <CustomPlay slug={slug} Play={game.Play} />;
+  // Opening positions can be random (a dealt valley, a castle, a dice seed), so
+  // they are made in the browser only; the server sends a placeholder.
+  if (!hydrated) return <MatchPlaceholder />;
   const setup = parsePlaySetup(params, game.meta);
   // A new setup in the URL starts a fresh match.
   return <Match key={params.toString()} game={game} setup={setup} />;
+}
+
+function MatchPlaceholder() {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6" aria-busy="true">
+      <div className="mb-6 h-24 rounded-3xl bg-muted/60" />
+      <div className="mx-auto aspect-square w-full max-w-[26rem] rounded-3xl bg-muted/60" />
+    </div>
+  );
 }
 
 /** Games with their own screens count a play when the screen opens. */

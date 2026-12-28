@@ -69,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${nunito.variable} ${instrumentSerif.variable} ${silkscreen.variable} ${geistMono.variable} h-full antialiased`}
     >

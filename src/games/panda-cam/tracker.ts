@@ -16,9 +16,31 @@ export type Tracker = {
   close(): void;
 };
 
+/** MediaPipe's own progress lines ("INFO: Created TensorFlow Lite XNNPACK delegate…", glog "I0000"/"W0000" lines). */
+const CHATTER = /^(INFO:|I\d{4} |W\d{4} )/;
+
+/**
+ * MediaPipe's WASM keeps `console.error.bind(console)` from the moment its
+ * script loads, and prints its info lines through it (so dev tools and the
+ * Next dev terminal show them as errors). While it loads, hand it a version
+ * that drops only those lines; real errors still get through.
+ */
+async function quietly<T>(load: () => Promise<T>): Promise<T> {
+  const real = console.error;
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === "string" && CHATTER.test(args[0])) return;
+    real.apply(console, args);
+  };
+  try {
+    return await load();
+  } finally {
+    console.error = real;
+  }
+}
+
 async function create(delegate: "GPU" | "CPU"): Promise<FaceLandmarker> {
   const { FaceLandmarker } = await import("@mediapipe/tasks-vision");
-  return FaceLandmarker.createFromOptions(
+  return quietly(() => FaceLandmarker.createFromOptions(
     { wasmLoaderPath: "/mediapipe/vision_wasm_internal.js", wasmBinaryPath: "/mediapipe/vision_wasm_internal.wasm" },
     {
       baseOptions: { modelAssetPath: "/models/face_landmarker.task", delegate },
@@ -29,7 +51,7 @@ async function create(delegate: "GPU" | "CPU"): Promise<FaceLandmarker> {
       minFacePresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
     },
-  );
+  ));
 }
 
 export async function loadTracker(): Promise<Tracker> {
