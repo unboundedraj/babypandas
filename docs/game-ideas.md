@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Dumpling Drop (built)
+
+`src/games/dumpling-drop/`, solo, category `arcade`: a drop-and-merge physics game (the fruit-merging idea) with our own name and dim sum. Drop pieces into a bamboo steamer; two of a kind that touch merge into the next: pea, edamame, sesame ball, shumai, har gow, soup dumpling, bao bun, lotus bun, custard tart, mooncake, panda bun (two panda buns clear for 500).
+- `engine.ts`: our own circle physics (gravity 1500, walls and floor, 3 sub-steps × 4 contact iterations with mass-weighted push-apart, a little bounce and tangential friction so pieces roll), 360 × 560, seeded. The chopsticks hold only the five smallest kinds (weighted to small), 0.55 s between drops. Merges score (n+1)(n+2)/2 for the new kind. Settled pieces above the red line for 2 s end the round.
+- `render.ts`: each kind painted once into a sprite (shading, seeds, pleats, roe, fluted crust, pressed mooncake pattern, a panda face) and drawn turned by its roll; a woven steamer with parchment and steam holes, drifting steam, shadows, a dashed red string that thickens in danger, merge rings, steam puffs and pop-ups; chopsticks with a guide line. Colours are `--dd-*` tokens.
+- Controls: mouse aims and click drops; phones drag to aim and lift to drop; ← → / A D aim, Space / ↓ / Enter drop. In development, `window.__dumplingDrop()` returns the live state.
+
 ## Lantern Pop (built)
 
 `src/games/lantern-pop/`, solo, category `arcade`: a match-three shooter (the bubble-shooter idea) with our own name and look: paper lanterns at a night festival.

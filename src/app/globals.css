@@ -340,6 +340,21 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Dumpling Drop: a bamboo steamer of dim sum (the same in both themes). */
+  --dd-table: #6b4a2e;
+  --dd-bamboo: #d8b26e;
+  --dd-bamboo-dark: #9c773c;
+  --dd-paper: #f4ead6;
+  --dd-ink: #1f1d26;
+  --dd-dough: #fbf6ec;
+  --dd-dough-shade: #e3d6bd;
+  --dd-green: #7cc04f;
+  --dd-green-dark: #4f8a2c;
+  --dd-gold: #e0a040;
+  --dd-brown: #a8652e;
+  --dd-pink: #f2a58e;
+  --dd-red: #d83c3c;
+  --dd-custard: #f6cf4a;
   /* Lantern Pop: paper lanterns at a night festival (the same in both themes). */
   --lp-red: #e2483d;
   --lp-gold: #f0b53c;
