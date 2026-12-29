@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GameCard } from "@/components/game/game-card";
+import { QuickTools } from "@/components/game/quick-tools";
 import { buttonVariants } from "@/components/ui/button";
 import {
   CATEGORIES,
@@ -163,6 +164,7 @@ export default function GamesPage({ searchParams }: PageProps<"/games">) {
           Most played first. Filter by how many are playing and how you want to play. Each game is free and needs no account.
         </p>
       </div>
+      <QuickTools />
       <Suspense fallback={<CatalogFallback />}>
         <Catalog searchParams={searchParams} />
       </Suspense>

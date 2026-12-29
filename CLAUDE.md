@@ -129,7 +129,7 @@ Folders: `src/games/`, `src/components/{ui,layout,landing,game}/`, `src/lib/`, `
 | Route | Purpose |
 |---|---|
 | `/` | Landing page: featured games only (`meta.featured`) |
-| `/games` | Full catalog; filter by player count (2 / 3 / 4+), mode, category |
+| `/games` | Full catalog; filter by player count (2 / 3 / 4+), mode, category. Above it, **Quick tools** (`src/components/game/quick-tools.tsx`): a dice roller (1–3 dice, total) and a coin toss (panda heads, bamboo tails, last 8 tosses), fair via `crypto.getRandomValues`; colours are `--qt-*` tokens |
 | `/games/[slug]` | Rules, then setup form (names, colours, mode, bot difficulty) |
 | `/play/[slug]` | Local or bot game in progress (setup via URL or state) |
 | `/room/[code]` | Online room: lobby → game → rematch (later phase) |
