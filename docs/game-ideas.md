@@ -11,9 +11,16 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump and Bamboo Ninja (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja and Panda Maze (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Panda Maze (built)
+
+`src/games/panda-maze/`, solo, category `arcade`: a maze-chase game with our own name, maze, characters and looks (not a copy of any arcade game). A panda munches bamboo shoots through a moonlit hedge garden (`MAZE`, 19 × 21, our own layout with a tunnel on row 9 and a den behind a lacquered gate).
+- `engine.ts`: tile movement with progress `p` between tiles, turns asked early wait for the next opening, turning back works mid-tile. Four critters, each with its own target: fox (the panda), raccoon (three tiles ahead), badger (the far side of the panda from the fox), hedgehog (follows from more than six tiles away, otherwise goes home). Scatter and chase waves, then chase. A paper lantern scares them (7 s, shorter each level): catches score 200, 400, 800, 1,600 and the caught one runs home. A peach under the den twice a level (100 × level). Three lives; clearing the garden starts a faster level. Seeded.
+- `render.ts`: baked once: stone flagstones with mortar, speckles and moss; hedges built from the wall tiles (rounded outer corners), with a blurred shadow, leaf texture, a lit top edge and a shaded bottom edge; the den's wooden floor and gate; moonlight and a vignette. Live: lanterns sway with warm light pools, shoots, the peach, the panda (munching, facing its way, spinning away when caught) and the critters (eyes look ahead). Scared critters keep their faces but turn frosty blue, tremble and sweat; caught ones go see-through with circling stars. Colours are `--pm-*` tokens (the same in both themes).
+- Controls: arrow keys or WASD, swipes, and an arrow pad on phones. In development, `window.__pandaMaze()` returns the live state for browser tests.
 
 ## Bamboo Ninja (built)
 

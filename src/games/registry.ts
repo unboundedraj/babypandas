@@ -13,6 +13,7 @@ import { jigsaw } from "./jigsaw";
 import { pandaFloat } from "./panda-float";
 import { pandaJump } from "./panda-jump";
 import { bambooNinja } from "./bamboo-ninja";
+import { pandaMaze } from "./panda-maze";
 import { memoryMatch } from "./memory-match";
 import { pandaCam } from "./panda-cam";
 import { pandaSling } from "./panda-sling";
@@ -28,7 +29,7 @@ import { seaBattle } from "./sea-battle";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, memoryMatch, checkers, seaBattle, whosThatPanda, pool, carrom, bambooValley, ludo, snakesAndLadders, pandaSling, pandaBowl, rockBlaster, pandaSmash, pandaTrain, pandaFloat, pandaJump, bambooNinja, jigsaw, charades, pandaCam];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, memoryMatch, checkers, seaBattle, whosThatPanda, pool, carrom, bambooValley, ludo, snakesAndLadders, pandaSling, pandaBowl, rockBlaster, pandaSmash, pandaTrain, pandaFloat, pandaJump, bambooNinja, pandaMaze, jigsaw, charades, pandaCam];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);
