@@ -340,6 +340,25 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Pagoda Stack: lacquered storeys under a day-to-night sky (the same in both themes). */
+  --ps2-sky: #bfe0f2;
+  --ps2-roof-1: #3f8f6b;
+  --ps2-roof-2: #c8452f;
+  --ps2-roof-3: #3a4a8c;
+  --ps2-roof-4: #d8a23a;
+  --ps2-roof-5: #8a3f6b;
+  --ps2-roof-6: #2f7f86;
+  --ps2-pillar: #b8352a;
+  --ps2-wall: #f3e6cc;
+  --ps2-lattice: #7a4a2a;
+  --ps2-stone: #a9a39a;
+  --ps2-stone-dark: #77716a;
+  --ps2-gold: #f2c14e;
+  --ps2-ink: #1f1d26;
+  --ps2-hill: #7fa37a;
+  --ps2-hill-far: #a9c2b0;
+  --ps2-grass: #6f9a4a;
+  --ps2-glow: #ffcf73;
   /* Bamboo Merge: a bamboo tray with glazed tiles, greens to gold (the same in both themes). */
   --bm-tray: #b98a4e;
   --bm-tray-dark: #8a6232;

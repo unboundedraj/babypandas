@@ -11,9 +11,16 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Panda Tanks, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash, Bamboo Sweeper and Bamboo Merge (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Panda Tanks, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash, Bamboo Sweeper and Bamboo Merge (solo; also Pagoda Stack), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Pagoda Stack (built)
+
+`src/games/pagoda-stack/`, solo, category `arcade`: a stacking timing game with our own name and look. Each pagoda storey slides in from alternating sides; drop it and only the overlap stays, the overhang breaks off and tumbles.
+- `engine.ts`: field 420 wide, storeys 32 tall, 60 Hz. Speed rises with height (150 to 400). A drop within 5 px is perfect (snaps, full width); three perfects in a row widen the next storey by 12 (up to the start width). A complete miss ends the run; score = storeys.
+- `render.ts`: side view; each storey has lacquered pillars, lattice panels (lit at night), a tiled roof with upturned eaves, ridge and lanterns; roof colours cycle. The camera rises; the sky goes from day (sun) to sunset to dusk to a starry night (moon), with clouds and parallax hills. Perfect rings, "Perfect ×n" pop-ups, broken pieces fall and spin, a shake on the miss. Colours are `--ps2-*` tokens.
+- Controls: tap or click the canvas, Space, Enter or ↓. Full screen and pause. In development, `window.__pagodaStack()` returns the live state.
 
 ## Bamboo Merge (built)
 
