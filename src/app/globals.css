@@ -340,6 +340,22 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Lantern Pop: paper lanterns at a night festival (the same in both themes). */
+  --lp-red: #e2483d;
+  --lp-gold: #f0b53c;
+  --lp-jade: #3fb38a;
+  --lp-blue: #4a83e0;
+  --lp-pink: #e865a5;
+  --lp-violet: #8d63d6;
+  --lp-sky-top: #0d1233;
+  --lp-sky-bottom: #3b2a5c;
+  --lp-hill: #231c3d;
+  --lp-roof: #120f22;
+  --lp-trim: #f6d27a;
+  --lp-ink: #1d1b24;
+  --lp-fur: #f8f5ee;
+  --lp-bamboo: #7fae45;
+  --lp-rope: #c99a5a;
   /* Pagoda Stack: lacquered storeys under a day-to-night sky (the same in both themes). */
   --ps2-sky: #bfe0f2;
   --ps2-roof-1: #3f8f6b;

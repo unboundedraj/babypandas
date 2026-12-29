@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Lantern Pop (built)
+
+`src/games/lantern-pop/`, solo, category `arcade`: a match-three shooter (the bubble-shooter idea) with our own name and look: paper lanterns at a night festival.
+- `engine.ts`: hex grid 11 wide (alternate rows shifted by a radius; `parity` flips when the ceiling comes down), R 18, field 396 × 640, 60 Hz with sub-steps. Shots bounce off the sides and snap to the nearest free cell on touch; 3+ of a colour pop (10 each), lanterns no longer hanging from the top drop (20 each, more for big drops). Only colours still on the board are loaded; Swap trades current and next. After `perRow` shots without a pop (8 down to 4 with level) a new row comes in at the top; a lantern past the line ends the game; clearing the board scores a bonus and starts a level with more rows and colours. `trace` gives the aim line (with wall bounces).
+- `render.ts`: background baked (indigo sky, stars, out-of-focus festival lanterns, hills, a temple roofline with lit windows); lantern sprites baked per colour (glow, ribbed paper, gold caps, tassel, highlight) and swaying gently; dotted aim line; a panda beside a bamboo launcher holding the next lantern; sparks and paper bits on pops, dropped lanterns tumble; the line turns red when the cluster is close. Colours are `--lp-*` tokens.
+- Controls: mouse aims and click fires; on phones drag to aim and lift to fire; ← → / A D aim, Space / ↑ fire, X / ↓ swap, and a Swap button. In development, `window.__lanternPop()` returns the live state.
+
 ## Pagoda Stack (built)
 
 `src/games/pagoda-stack/`, solo, category `arcade`: a stacking timing game with our own name and look. Each pagoda storey slides in from alternating sides; drop it and only the overlap stays, the overhang breaks off and tumbles.
@@ -196,7 +203,7 @@ A space shooter in the drifting-rocks genre with our own name, look and code (`s
 
 - **Engine** (`engine.ts`): a 1000 × 700 field that wraps, fixed 1/60 s steps, seeded randomness. Ship turns, thrusts with drag, fires (5 bullets at most), hyperspace (random clear spot, short invisibility, cooldown). Rocks 3 sizes (20/50/100 points) split in two; waves of 4 + wave rocks (max 11); big and small saucers (200/1,000) that shoot, the small one aims. Shield after a respawn. Solo: 3 ships, one more every 10,000. `step` updates the world in place (it runs 60 times a second); nothing else is touched.
 - **Look** (`render.ts`, `--rb-*` tokens in globals.css, the same in both themes): deep-space gradient with two nebula glows, three parallax star layers, neon strokes drawn three times with additive blending for the glow, panda-ear wing tips on the ships, particle bursts, shock rings, ship shards, score popups, a white flash and screen shake when your ship goes (no shake with animations off). Wave banner in Silkscreen.
-- **Controls** (`arena.tsx`): arrows or WASD, Space fire, Down or Shift hyperspace, P pause (solo). Phones and tablets (`pointer-coarse`) get thumb buttons: turn left, turn right, thrust; hyperspace and a big fire button.
+- **Controls** (`arena.tsx`): arrows or WASD, Space fire, Down or Shift hyperspace, P pause (solo; also Lantern Pop). Phones and tablets (`pointer-coarse`) get thumb buttons: turn left, turn right, thrust; hyperspace and a big fire button.
 - **Online versus** (`room.ts`, `RockRoom` party `rock-room`): 2–4 ships, rounds of 2, 3 or 5 minutes after a 3-2-1 countdown; rival ship 300; most points wins. Each browser flies its own ship and sends its pose and new bullets about 12 times a second; the host's browser runs the rocks and saucers, decides hits and scores, and sends a snapshot 10 times a second; a downed ship reports what hit it so the host can break the rock or score the rival. The room server keeps the lobby, clock and results and only relays the flight messages. If the host leaves, the next player takes over the rocks. Costs: about 3–4 billed requests a second for a 4-player room (incoming WebSocket messages count 20 to 1), well inside the free plan.
 - Best score per device in `settings.bestScores`; games save as `solo` ("3,000 points") or `online` ("3 min round").
 
