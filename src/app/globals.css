@@ -340,6 +340,27 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Bamboo Sweeper: a woven bamboo mat over packed earth, in a walnut frame. */
+  --bs-frame: #5b3c25;
+  --bs-gutter: #3d2716;
+  --bs-mat: #cfae5c;
+  --bs-mat-light: #ead08a;
+  --bs-soil: #dcc7a2;
+  --bs-soil-dark: #c4a983;
+  --bs-n1: #24557d;
+  --bs-n2: #23623d;
+  --bs-n3: #a52a1f;
+  --bs-n4: #2f3280;
+  --bs-n5: #7a2232;
+  --bs-n6: #155f5f;
+  --bs-n7: #222222;
+  --bs-n8: #555555;
+  --bs-stake: #86a94e;
+  --bs-ribbon: #d23b4b;
+  --bs-mud: #5b3d26;
+  --bs-mud-light: #8a6243;
+  --bs-leaf: #6f9a42;
+  --bs-leaf-light: #a7cf6b;
   /* Panda Dash: a forest path, day to night (the same in both themes). */
   --pd-day-top: #86c0e8;
   --pd-day-bottom: #e8f3f5;
@@ -517,6 +538,20 @@
 }
 
 .dark {
+  --bs-frame: #3a2616;
+  --bs-gutter: #22160c;
+  --bs-mat: #a98a45;
+  --bs-mat-light: #c7aa62;
+  --bs-soil: #5e4c3a;
+  --bs-soil-dark: #4a3b2d;
+  --bs-n1: #8cc4f5;
+  --bs-n2: #8fdca5;
+  --bs-n3: #ff9a8a;
+  --bs-n4: #b4b8ff;
+  --bs-n5: #ffa8bb;
+  --bs-n6: #7fe3e0;
+  --bs-n7: #f2e9dc;
+  --bs-n8: #c9bfb2;
   /* panda black */
   --sl-sky-top: #101a3a;
   --sl-sky-low: #33457a;
@@ -1140,5 +1175,156 @@ html[data-reduce-motion] .bp-cam-flash {
 }
 html[data-reduce-motion] .bp-die-roll,
 html[data-reduce-motion] .bp-token-glow {
+  animation: none;
+}
+
+/* ---- Bamboo Sweeper ---- */
+.bp-bs-frame {
+  padding: 10px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.18)),
+    repeating-linear-gradient(97deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 9px, rgb(0 0 0 / 0.06) 9px 11px),
+    var(--bs-frame);
+}
+.bp-bs-frame[data-shake] {
+  animation: bp-bs-shake 420ms ease-out;
+}
+.bp-bs-grid {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--bs-gutter);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.45);
+}
+.bp-bs-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--bs-cell);
+  height: var(--bs-cell);
+  border-radius: 5px;
+  font-weight: 900;
+  font-size: calc(var(--bs-cell) * 0.56);
+  line-height: 1;
+  outline: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: filter 120ms ease, transform 80ms ease;
+}
+.bp-bs-cell:focus-visible {
+  z-index: 1;
+  box-shadow: 0 0 0 3px var(--ring) !important;
+}
+/* Hidden tiles: woven bamboo strips, alternating direction like a mat. */
+.bp-bs-cell[data-cover="hidden"],
+.bp-bs-cell[data-cover="flag"] {
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.16)),
+    linear-gradient(90deg, transparent 44%, rgb(90 60 15 / 0.3) 46% 52%, rgb(255 255 255 / 0.22) 54%, transparent 58%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 3px, rgb(0 0 0 / 0.07) 3px 4px),
+    var(--bs-mat);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -2px 0 rgb(0 0 0 / 0.28),
+    0 1px 1px rgb(0 0 0 / 0.3);
+}
+.bp-bs-cell[data-alt][data-cover="hidden"],
+.bp-bs-cell[data-alt][data-cover="flag"] {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.16)),
+    linear-gradient(180deg, transparent 44%, rgb(90 60 15 / 0.3) 46% 52%, rgb(255 255 255 / 0.22) 54%, transparent 58%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 3px, rgb(0 0 0 / 0.07) 3px 4px),
+    var(--bs-mat);
+}
+@media (hover: hover) {
+  .bp-bs-cell[data-cover="hidden"]:hover {
+    filter: brightness(1.08) saturate(1.05);
+  }
+}
+.bp-bs-cell[data-cover="hidden"]:active {
+  transform: translateY(1px);
+}
+/* Open tiles: packed earth with grain, sunk a little below the mat. */
+.bp-bs-cell[data-cover="open"],
+.bp-bs-cell[data-cover="pit"] {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.13  0 0 0 0 0.05  0 0 0 .22 0'/></filter><rect width='64' height='64' filter='url(%23n)'/></svg>"),
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.12), transparent 60%),
+    var(--bs-soil);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+}
+.bp-bs-cell[data-cover="pit"] {
+  background-color: var(--bs-soil-dark);
+}
+.bp-bs-cell[data-boom] {
+  background-color: #b5533f;
+}
+.bp-bs-cell[data-n="1"] { color: var(--bs-n1); }
+.bp-bs-cell[data-n="2"] { color: var(--bs-n2); }
+.bp-bs-cell[data-n="3"] { color: var(--bs-n3); }
+.bp-bs-cell[data-n="4"] { color: var(--bs-n4); }
+.bp-bs-cell[data-n="5"] { color: var(--bs-n5); }
+.bp-bs-cell[data-n="6"] { color: var(--bs-n6); }
+.bp-bs-cell[data-n="7"] { color: var(--bs-n7); }
+.bp-bs-cell[data-n="8"] { color: var(--bs-n8); }
+.bp-bs-cell[data-n] span {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.3);
+}
+.dark .bp-bs-cell[data-n] span {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+}
+.bp-bs-cell[data-fresh] {
+  animation: bp-bs-open 280ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  animation-delay: var(--d, 0ms);
+}
+.bp-bs-marker,
+.bp-bs-mud {
+  width: 78%;
+  height: 78%;
+}
+.bp-bs-cell[data-cover="flag"] .bp-bs-marker {
+  animation: bp-bs-plant 200ms ease-out;
+}
+.bp-bs-ribbon {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: bp-bs-flutter 1.8s ease-in-out infinite;
+}
+.bp-bs-cell[data-boom] .bp-bs-mud {
+  animation: bp-bs-splash 520ms ease-out;
+}
+@keyframes bp-bs-open {
+  from { transform: scale(0.72); opacity: 0.25; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes bp-bs-plant {
+  from { transform: translateY(-30%) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes bp-bs-flutter {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-6deg) scaleX(0.9); }
+}
+@keyframes bp-bs-splash {
+  0% { transform: scale(0.3); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes bp-bs-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+html[data-reduce-motion] .bp-bs-frame[data-shake],
+html[data-reduce-motion] .bp-bs-cell[data-fresh],
+html[data-reduce-motion] .bp-bs-cell .bp-bs-marker,
+html[data-reduce-motion] .bp-bs-ribbon,
+html[data-reduce-motion] .bp-bs-mud {
   animation: none;
 }

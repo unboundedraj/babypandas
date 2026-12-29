@@ -137,6 +137,16 @@ export function createSettings(storage?: () => StorageLike | null) {
         : undefined,
     storage,
   });
+  /** Fastest time per game level (e.g. "bamboo-sweeper-easy"), in ms, on this device. */
+  const bestTimes = createLocalStore<Record<string, number>>({
+    key: `${STORAGE_PREFIX}best-times`,
+    defaultValue: {},
+    parse: (v) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v).filter(([k, n]) => /^[a-z0-9-]{1,40}$/.test(k) && typeof n === "number" && Number.isFinite(n) && n > 0))
+        : undefined,
+    storage,
+  });
   const history = createLocalStore<GameRecord[]>({
     key: `${STORAGE_PREFIX}history`,
     defaultValue: [],
@@ -152,11 +162,19 @@ export function createSettings(storage?: () => StorageLike | null) {
     motion,
     puzzleBest,
     bestScores,
+    bestTimes,
     /** Save a score; returns true if it beats the best on this device. */
     recordBestScore(slug: string, score: number) {
       const best = bestScores.get()[slug] ?? 0;
       if (score <= best) return false;
       bestScores.set((all) => ({ ...all, [slug]: score }));
+      return true;
+    },
+    /** Save a time for a game level; returns true if it is a new best. */
+    recordBestTime(key: string, ms: number) {
+      const best = bestTimes.get()[key];
+      if (best !== undefined && best <= ms) return false;
+      bestTimes.set((all) => ({ ...all, [key]: ms }));
       return true;
     },
     /** Save a solve time; returns true if it is a new best. */
@@ -188,6 +206,7 @@ export function createSettings(storage?: () => StorageLike | null) {
       motion.reset();
       puzzleBest.reset();
       bestScores.reset();
+      bestTimes.reset();
     },
   };
 }

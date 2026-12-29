@@ -11,9 +11,16 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze and Panda Dash (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash and Bamboo Sweeper (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Bamboo Sweeper (built)
+
+`src/games/bamboo-sweeper/`, solo, category `classic`: the mine-finding puzzle with our own name and look (not a copy of any product). Clear a bamboo patch without stepping into a hidden mud pit.
+- `engine.ts`: pure and immutable. Easy 9 × 9 (10 pits), Medium 16 × 16 (40), Hard 30 × 16 (99; upright 16 × 30 on phones). Pits are placed on the first dig, never on it or next to it (seeded), so the first dig opens an area. Flood fill for clear tiles, markers, chording (dig an open number's other neighbours when its markers match), win when every safe tile is open (the pits get markers), loss on a pit.
+- `play.tsx`: the board is real buttons in a `role="grid"` with roving tabindex (arrow keys, Home/End, Enter digs or chords, F or M marks). Right-click or long-press marks; a Dig/Mark switch for taps. Tiles open in a ripple from the dug tile; a marker is a bamboo stake with a fluttering red ribbon; a lost board shows every pit (mud with bubbles), wrong markers crossed out, and shakes. Leaf confetti on a win. Clock from the first dig; best time per level in `settings.bestTimes` (`bamboo-sweeper-easy` …). Records: a win is `winners: [0]`; a loss records "Mud pits" (bot at that level) as the winner. Tiles stay at least 30 px, so Medium and Hard scroll sideways inside their frame on phones.
+- Look: hidden tiles are woven bamboo mat (strips alternate direction tile by tile, with a node band and a bevel); open tiles are packed earth with a noise texture, sunk below the mat; a walnut frame. Colours are `--bs-*` tokens (light and dark), with number colours checked for contrast on the soil. In development, `window.__bambooSweeper.board` is the live board for browser tests.
 
 ## Panda Dash (built)
 
@@ -286,7 +293,7 @@ Possible games, grouped by kind. Anything modelled on a branded game gets our ow
 | Boggle-style (own name) | 1–8 | Find words in a 4×4 letter grid in 2 minutes |
 | Crossword tiles (Scrabble-style, own name) | 2–4 | Place letter tiles for points |
 | Sudoku | 1 | Daily and practice puzzles |
-| Minesweeper | 1 | Classic, with a panda look |
+| Minesweeper | 1 | Built as Bamboo Sweeper |
 | 2048-style (own name) | 1 | Slide and merge tiles |
 | Nonogram | 1 | Picture logic puzzles |
 | Sliding puzzle | 1 | Uses the jigsaw pictures |

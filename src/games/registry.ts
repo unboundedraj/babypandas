@@ -3,6 +3,7 @@
  * and add its definition here (and remove it from `planned/` if listed).
  * Pages never import games directly; they read `catalog.ts`.
  */
+import { bambooSweeper } from "./bamboo-sweeper";
 import { charades } from "./charades";
 import { bambooValley } from "./bamboo-valley";
 import { carrom } from "./carrom";
@@ -30,7 +31,7 @@ import { seaBattle } from "./sea-battle";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, memoryMatch, checkers, seaBattle, whosThatPanda, pool, carrom, bambooValley, ludo, snakesAndLadders, pandaSling, pandaBowl, rockBlaster, pandaSmash, pandaTrain, pandaFloat, pandaJump, bambooNinja, pandaMaze, pandaDash, jigsaw, charades, pandaCam];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, memoryMatch, checkers, bambooSweeper, seaBattle, whosThatPanda, pool, carrom, bambooValley, ludo, snakesAndLadders, pandaSling, pandaBowl, rockBlaster, pandaSmash, pandaTrain, pandaFloat, pandaJump, bambooNinja, pandaMaze, pandaDash, jigsaw, charades, pandaCam];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);
