@@ -7,6 +7,7 @@
  * pixel density. Browser only. Colours come from `--pd-*` tokens.
  */
 import { GROUND, H, PANDA_X, W, score, type DashEvent, type State, type Thing } from "./engine";
+import { puddlesAt, sunArc } from "./lighting";
 
 export interface Palette {
   sky: [string, string][];
@@ -151,9 +152,26 @@ export class Effects {
 
 const TILE = W * 2;
 
+/** Materials for the lit renderer, written into its material layer as rgb: roughness, subsurface, class. */
+export const MATERIALS = {
+  rock: [0.78, 0.03, 0],
+  log: [0.7, 0.1, 0],
+  stumps: [0.42, 0.42, 0],
+  branch: [0.6, 0.75, 0],
+  bao: [0.55, 0.8, 0],
+  crow: [0.26, 0, 0.55],
+  panda: [0.86, 0.5, 0.25],
+} as const;
+const matColor = (m: readonly number[]) => `rgb(${m.map((v) => Math.round(v * 255)).join(", ")})`;
+
+export type SkyNow = ReturnType<typeof skyAt>;
+
 export class Renderer {
-  private ctx: CanvasRenderingContext2D;
+  private ctx: CanvasRenderingContext2D | null;
   private k = 1;
+  /** Draw soft blob shadows under things (off when the lit renderer casts real shadows). */
+  soft = true;
+  private matSprites = new Map<string, HTMLCanvasElement>();
   private baked: Palette | null = null;
   private far: HTMLCanvasElement | null = null;
   private mid: HTMLCanvasElement | null = null;
@@ -163,11 +181,23 @@ export class Renderer {
   private sprites = new Map<string, HTMLCanvasElement>();
   private grain: CanvasPattern | null = null;
 
-  constructor(private canvas: HTMLCanvasElement) {
-    this.ctx = canvas.getContext("2d")!;
+  constructor(private canvas: HTMLCanvasElement | null) {
+    this.ctx = canvas ? canvas.getContext("2d") : null;
+  }
+
+  /** Sets the pixel density the textures are baked at (the lit renderer sizes its own layers). */
+  setScale(k: number) {
+    if (Math.abs(k - this.k) < 0.001 && this.baked) return;
+    this.k = k;
+    this.baked = null;
+  }
+  /** Bakes the textures if the theme or size changed. */
+  prepare(pal: Palette) {
+    if (this.baked !== pal) this.bake(pal);
   }
 
   resize(cssWidth: number) {
+    if (!this.canvas) return;
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     const k = (cssWidth * dpr) / W;
     if (Math.abs(k - this.k) < 0.01 && this.canvas.width > 1) return;
@@ -180,11 +210,12 @@ export class Renderer {
   private bake(pal: Palette) {
     this.baked = pal;
     this.sprites.clear();
+    this.matSprites.clear();
     const k = this.k;
     // Far mountains: ink-wash ridges fading into mist (tile repeats across).
     this.far = (() => {
       const [c, g] = canvas(TILE * k, 200 * k);
-      g.scale(k, k);
+      g.scale(c.width / TILE, k);
       for (let layer = 0; layer < 2; layer++) {
         const base = 70 + layer * 40;
         const ridge = (x: number) => {
@@ -207,7 +238,7 @@ export class Renderer {
     // Misty hills with bamboo along the tops.
     this.mid = (() => {
       const [c, g] = canvas(TILE * k, 180 * k);
-      g.scale(k, k);
+      g.scale(c.width / TILE, k);
       const ridge = (x: number) => 70 + Math.sin((x / TILE) * Math.PI * 6 + 1) * 22 + Math.sin((x / TILE) * Math.PI * 14) * 8;
       const gr = g.createLinearGradient(0, 40, 0, 180);
       gr.addColorStop(0, pal.mid);
@@ -234,7 +265,7 @@ export class Renderer {
     this.grove = (() => {
       const gh = 280;
       const [c, g] = canvas(TILE * k, gh * k);
-      g.scale(k, k);
+      g.scale(c.width / TILE, k);
       for (let i = 0; i < 28; i++) {
         const x = hash(i, 11) * TILE;
         const w = 6 + hash(i, 12) * 6;
@@ -263,7 +294,7 @@ export class Renderer {
     this.ground = (() => {
       const gh = H - GROUND + 10;
       const [c, g] = canvas(TILE * k, gh * k);
-      g.scale(k, k);
+      g.scale(c.width / TILE, k);
       const dirt = g.createLinearGradient(0, 0, 0, gh);
       dirt.addColorStop(0, pal.dirt[0]);
       dirt.addColorStop(1, pal.dirt[1]);
@@ -335,13 +366,13 @@ export class Renderer {
         img.data[i + 3] = 255;
       }
       ng.putImageData(img, 0, 0);
-      this.grain = this.ctx.createPattern(nc, "repeat");
+      this.grain = this.ctx ? this.ctx.createPattern(nc, "repeat") : null;
     }
   }
 
   /** An obstacle's picture, baked once per kind and size. */
   private sprite(t: Thing, pal: Palette): HTMLCanvasElement {
-    const key = `${t.kind}:${t.w}:${t.h}:${t.n}`;
+    const key = `${t.kind}:${t.w}:${t.h}:${t.n}:${this.soft ? 1 : 0}`;
     const hit = this.sprites.get(key);
     if (hit) return hit;
     const k = this.k;
@@ -351,10 +382,12 @@ export class Renderer {
     g.translate(pad, pad + (t.kind === "branch" ? GROUND : 0));
     const { w, h } = t;
     if (t.kind === "rock") {
-      g.fillStyle = alpha(pal.ink, 0.25);
-      g.beginPath();
-      g.ellipse(w / 2, h + 1, w * 0.55, 4, 0, 0, Math.PI * 2);
-      g.fill();
+      if (this.soft) {
+        g.fillStyle = alpha(pal.ink, 0.25);
+        g.beginPath();
+        g.ellipse(w / 2, h + 1, w * 0.55, 4, 0, 0, Math.PI * 2);
+        g.fill();
+      }
       const gr = g.createRadialGradient(w * 0.35, h * 0.25, 2, w / 2, h / 2, w * 0.7);
       gr.addColorStop(0, mix(pal.stone[0], "#ffffff", 0.25));
       gr.addColorStop(0.6, pal.stone[0]);
@@ -380,10 +413,12 @@ export class Renderer {
         g.fill();
       }
     } else if (t.kind === "log") {
-      g.fillStyle = alpha(pal.ink, 0.25);
-      g.beginPath();
-      g.ellipse(w / 2, h + 1, w * 0.52, 4, 0, 0, Math.PI * 2);
-      g.fill();
+      if (this.soft) {
+        g.fillStyle = alpha(pal.ink, 0.25);
+        g.beginPath();
+        g.ellipse(w / 2, h + 1, w * 0.52, 4, 0, 0, Math.PI * 2);
+        g.fill();
+      }
       const gr = g.createLinearGradient(0, 0, 0, h);
       gr.addColorStop(0, mix(pal.bark[0], "#ffffff", 0.15));
       gr.addColorStop(0.5, pal.bark[0]);
@@ -428,10 +463,12 @@ export class Renderer {
         const x = i * 24;
         const sh = h - (i % 2) * 8;
         const y = h - sh;
-        g.fillStyle = alpha(pal.ink, 0.22);
-        g.beginPath();
-        g.ellipse(x + 10, h + 1, 12, 3, 0, 0, Math.PI * 2);
-        g.fill();
+        if (this.soft) {
+          g.fillStyle = alpha(pal.ink, 0.22);
+          g.beginPath();
+          g.ellipse(x + 10, h + 1, 12, 3, 0, 0, Math.PI * 2);
+          g.fill();
+        }
         const gr = g.createLinearGradient(x, 0, x + 20, 0);
         gr.addColorStop(0, pal.bamboo[2]);
         gr.addColorStop(0.35, pal.bamboo[0]);
@@ -517,21 +554,65 @@ export class Renderer {
   }
 
   draw(s: State, fx: Effects, pal: Palette, time: number, moving: boolean) {
-    if (this.baked !== pal) this.bake(pal);
     const g = this.ctx;
+    if (!g) return;
+    this.prepare(pal);
     const k = this.k;
     const sx = fx.shake > 0 ? (Math.random() - 0.5) * 10 * fx.shake : 0;
     g.setTransform(k, 0, 0, k, sx * k, 0);
     const t = dayPhase(score(s));
     const sky = skyAt(pal, t);
+    this.paintSky(g, s, pal, sky, t, time, moving);
+    this.paintScenery(g, s, pal, sky);
+    this.paintGround(g, s, pal, sky, true);
+    this.paintThings(g, s, fx, pal, time, moving);
+    // Night over the panda's world too, lighter.
+    if (sky.night > 0) {
+      g.fillStyle = alpha(pal.sky[2][0], sky.night * 0.18);
+      g.fillRect(0, GROUND - 10, W, H - GROUND + 10);
+    }
+    this.paintPopups(g, fx, pal);
 
-    // Sky.
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const vig = g.createRadialGradient((W * k) / 2, (H * k) / 2, W * k * 0.3, (W * k) / 2, (H * k) / 2, W * k * 0.65);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, alpha(pal.ink, 0.35));
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W * k, H * k);
+    if (this.grain && this.canvas) {
+      g.globalAlpha = 0.045;
+      g.globalCompositeOperation = "overlay";
+      g.fillStyle = this.grain;
+      g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
+    }
+  }
+
+  /** A scenery layer that repeats, sliding at `rate` of the running speed. */
+  private tile(g: CanvasRenderingContext2D, img: HTMLCanvasElement | null, s: State, rate: number, y: number, h: number) {
+    if (!img) return;
+    this.repeat(g, img, (s.dist * rate) % TILE, y, h);
+  }
+
+  /** Two copies of a repeating texture, meeting on a whole screen pixel so no seam shows. */
+  private repeat(g: CanvasRenderingContext2D, img: HTMLCanvasElement, off: number, y: number, h: number) {
+    const m = g.getTransform();
+    const snap = (x: number) => (Math.round(m.a * x + m.e) - m.e) / m.a;
+    const x0 = snap(-off);
+    const x1 = snap(TILE - off);
+    const x2 = snap(2 * TILE - off);
+    g.drawImage(img, x0, y, x1 - x0, h);
+    g.drawImage(img, x1, y, x2 - x1, h);
+  }
+
+  /** The sky: gradient, stars, the sun or moon, clouds. */
+  paintSky(g: CanvasRenderingContext2D, s: State, pal: Palette, sky: SkyNow, t: number, time: number, moving: boolean) {
     const gr = g.createLinearGradient(0, 0, 0, GROUND);
     gr.addColorStop(0, sky.top);
     gr.addColorStop(1, sky.bottom);
     g.fillStyle = gr;
     g.fillRect(-10, 0, W + 20, H);
-    // Stars at night.
     if (sky.night > 0.05) {
       for (let i = 0; i < 70; i++) {
         const tw = moving ? 0.6 + 0.4 * Math.sin(time * (1 + hash(i, 2) * 3) + i) : 1;
@@ -540,9 +621,8 @@ export class Renderer {
       }
     }
     // The sun by day, the moon by night, crossing the sky.
-    const arc = (p: number) => ({ x: W * (0.12 + p * 0.76), y: GROUND * (0.75 - Math.sin(p * Math.PI) * 0.55) });
-    if (t < 0.6) {
-      const p = arc(t / 0.6);
+    const p = sunArc(t);
+    if (!p.moon) {
       const glow = g.createRadialGradient(p.x, p.y, 6, p.x, p.y, 90);
       glow.addColorStop(0, alpha(pal.sun, 0.6));
       glow.addColorStop(1, alpha(pal.sun, 0));
@@ -553,7 +633,6 @@ export class Renderer {
       g.arc(p.x, p.y, 20, 0, Math.PI * 2);
       g.fill();
     } else {
-      const p = arc((t - 0.6) / 0.4);
       const glow = g.createRadialGradient(p.x, p.y, 4, p.x, p.y, 70);
       glow.addColorStop(0, alpha(pal.moon, 0.35 * sky.night));
       glow.addColorStop(1, alpha(pal.moon, 0));
@@ -569,15 +648,6 @@ export class Renderer {
       g.arc(p.x + 5, p.y + 4, 2.2, 0, Math.PI * 2);
       g.fill();
     }
-
-    /** A scenery layer that repeats, sliding at `rate` of the running speed. */
-    const layer = (img: HTMLCanvasElement | null, rate: number, y: number, h: number) => {
-      if (!img) return;
-      const off = (s.dist * rate) % TILE;
-      g.drawImage(img, -off, y, TILE, h);
-      g.drawImage(img, TILE - off, y, TILE, h);
-    };
-    // Clouds.
     g.globalAlpha = 0.85 - sky.night * 0.6;
     for (let i = 0; i < 5; i++) {
       const img = this.clouds[i % this.clouds.length];
@@ -585,29 +655,59 @@ export class Renderer {
       g.drawImage(img, x, 20 + hash(i, 8) * 80, 160, 60);
     }
     g.globalAlpha = 1;
-    layer(this.far, 0.06, GROUND - 220, 200);
-    layer(this.mid, 0.2, GROUND - 160, 180);
-    // Mist between the hills and the grove.
+  }
+
+  /** Mountains, hills, mist and the near bamboo grove, with night falling over them. */
+  paintScenery(g: CanvasRenderingContext2D, s: State, pal: Palette, sky: SkyNow) {
+    this.tile(g, this.far, s, 0.06, GROUND - 220, 200);
+    this.tile(g, this.mid, s, 0.2, GROUND - 160, 180);
     const mist = g.createLinearGradient(0, GROUND - 120, 0, GROUND);
     mist.addColorStop(0, alpha(pal.mist, 0));
     mist.addColorStop(1, alpha(pal.mist, 0.45 - sky.night * 0.25));
     g.fillStyle = mist;
     g.fillRect(0, GROUND - 120, W, 120);
-    layer(this.grove, 0.45, GROUND - 270, 280);
-    // Night falls over the scenery (not over the path's things).
+    this.tile(g, this.grove, s, 0.45, GROUND - 270, 280);
     if (sky.night > 0) {
       g.fillStyle = alpha(pal.sky[2][0], sky.night * 0.45);
       g.fillRect(0, 0, W, GROUND);
     }
-    // The path.
-    if (this.ground) {
-      const off = s.dist % TILE;
-      const gh = H - GROUND + 10;
-      g.drawImage(this.ground, -off, GROUND - 10, TILE, gh);
-      g.drawImage(this.ground, TILE - off, GROUND - 10, TILE, gh);
-    }
+  }
 
-    // Obstacles and buns.
+  /** The path; `puddles` draws simple puddles (the lit renderer draws its own water). */
+  paintGround(g: CanvasRenderingContext2D, s: State, pal: Palette, sky: SkyNow, puddles: boolean) {
+    if (this.ground) {
+      this.repeat(g, this.ground, s.dist % TILE, GROUND - 10, H - GROUND + 10);
+    }
+    if (!puddles) return;
+    for (const pd of puddlesAt(s.dist)) {
+      g.fillStyle = alpha(pal.dirt[1], 0.55);
+      g.beginPath();
+      g.ellipse(pd.x, pd.y + 0.8, pd.rx + 3, pd.ry + 2, 0, 0, Math.PI * 2);
+      g.fill();
+      const gr = g.createLinearGradient(0, pd.y - pd.ry, 0, pd.y + pd.ry);
+      gr.addColorStop(0, mix(sky.bottom, pal.dirt[1], 0.25));
+      gr.addColorStop(1, mix(sky.top, pal.dirt[1], 0.45));
+      g.fillStyle = gr;
+      g.beginPath();
+      g.ellipse(pd.x, pd.y, pd.rx, pd.ry, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = alpha("#ffffff", 0.45 - sky.night * 0.25);
+      g.lineWidth = 1;
+      g.beginPath();
+      g.ellipse(pd.x - pd.rx * 0.15, pd.y - pd.ry * 0.2, pd.rx * 0.55, pd.ry * 0.35, 0, Math.PI * 1.1, Math.PI * 1.7);
+      g.stroke();
+    }
+  }
+
+  private thingY(th: Thing, time: number, moving: boolean) {
+    const pad = 12;
+    const bob = th.kind === "bao" && moving ? Math.sin(time * 4 + th.id) * 2 : 0;
+    return th.y - pad - (th.kind === "branch" ? GROUND : 0) + bob;
+  }
+
+  /** Obstacles, buns, dust and the panda. */
+  paintThings(g: CanvasRenderingContext2D, s: State, fx: Effects, pal: Palette, time: number, moving: boolean) {
+    const k = this.k;
     for (const th of s.things) {
       if (th.kind === "crow") {
         this.drawCrow(g, th, pal, time, moving);
@@ -615,29 +715,70 @@ export class Renderer {
       }
       if (th.kind === "bao" && th.taken) continue;
       const img = this.sprite(th, pal);
-      const pad = 12;
-      const iw = img.width / k;
-      const ih = img.height / k;
-      const bob = th.kind === "bao" && moving ? Math.sin(time * 4 + th.id) * 2 : 0;
-      g.drawImage(img, th.x - pad, th.y - pad - (th.kind === "branch" ? GROUND : 0) + bob, iw, ih);
+      g.drawImage(img, th.x - 12, this.thingY(th, time, moving), img.width / k, img.height / k);
     }
-
-    // Dust.
     for (const p of fx.puffs) {
       g.fillStyle = alpha(p.color, 0.5 * (1 - p.life / p.max));
       g.beginPath();
       g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       g.fill();
     }
-
     this.drawPanda(g, s, pal, time, moving);
+  }
 
-    // Night over the panda's world too, lighter.
-    if (sky.night > 0) {
-      g.fillStyle = alpha(pal.sky[2][0], sky.night * 0.18);
-      g.fillRect(0, GROUND - 10, W, H - GROUND + 10);
+  /**
+   * The material layer for the lit renderer: each thing's silhouette in its
+   * material colour (rgb = roughness, subsurface, class). `scratch` is a
+   * canvas of the same size, used to tint the crows and the panda.
+   */
+  paintMaterials(g: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, s: State, pal: Palette, time: number, moving: boolean) {
+    const k = this.k;
+    for (const th of s.things) {
+      if (th.kind === "crow" || (th.kind === "bao" && th.taken)) continue;
+      const img = this.matSprite(th, pal);
+      g.drawImage(img, th.x - 12, this.thingY(th, time, moving), img.width / k, img.height / k);
     }
+    const tinted = (draw: () => void, m: readonly number[]) => {
+      const c = scratch.canvas;
+      const tr = g.getTransform();
+      scratch.setTransform(1, 0, 0, 1, 0, 0);
+      scratch.clearRect(0, 0, c.width, c.height);
+      scratch.setTransform(tr);
+      draw();
+      scratch.setTransform(1, 0, 0, 1, 0, 0);
+      scratch.globalCompositeOperation = "source-in";
+      scratch.fillStyle = matColor(m);
+      scratch.fillRect(0, 0, c.width, c.height);
+      scratch.globalCompositeOperation = "source-over";
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(c, 0, 0);
+      g.restore();
+    };
+    if (s.things.some((t) => t.kind === "crow")) {
+      tinted(() => {
+        for (const th of s.things) if (th.kind === "crow") this.drawCrow(scratch, th, pal, time, moving);
+      }, MATERIALS.crow);
+    }
+    tinted(() => this.drawPanda(scratch, s, pal, time, moving), MATERIALS.panda);
+  }
 
+  private matSprite(t: Thing, pal: Palette): HTMLCanvasElement {
+    const key = `${t.kind}:${t.w}:${t.h}:${t.n}:${this.soft ? 1 : 0}`;
+    const hit = this.matSprites.get(key);
+    if (hit) return hit;
+    const src = this.sprite(t, pal);
+    const [c, g] = canvas(src.width, src.height);
+    g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = matColor(MATERIALS[t.kind as Exclude<Thing["kind"], "crow">]);
+    g.fillRect(0, 0, c.width, c.height);
+    this.matSprites.set(key, c);
+    return c;
+  }
+
+  /** The "+50" pop-ups. */
+  paintPopups(g: CanvasRenderingContext2D, fx: Effects, pal: Palette) {
     g.textAlign = "center";
     g.font = `800 16px ${pal.font}`;
     for (const p of fx.popups) {
@@ -648,21 +789,6 @@ export class Renderer {
       g.fillText(p.text, p.x, p.y - p.life * 30);
     }
     g.globalAlpha = 1;
-
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    const vig = g.createRadialGradient((W * k) / 2, (H * k) / 2, W * k * 0.3, (W * k) / 2, (H * k) / 2, W * k * 0.65);
-    vig.addColorStop(0, "rgba(0,0,0,0)");
-    vig.addColorStop(1, alpha(pal.ink, 0.35));
-    g.fillStyle = vig;
-    g.fillRect(0, 0, W * k, H * k);
-    if (this.grain) {
-      g.globalAlpha = 0.045;
-      g.globalCompositeOperation = "overlay";
-      g.fillStyle = this.grain;
-      g.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      g.globalCompositeOperation = "source-over";
-      g.globalAlpha = 1;
-    }
   }
 
   private drawCrow(g: CanvasRenderingContext2D, t: Thing, pal: Palette, time: number, moving: boolean) {
@@ -670,10 +796,12 @@ export class Renderer {
     g.save();
     g.translate(t.x + t.w / 2, t.y + t.h / 2);
     // Shadow on the path below.
-    g.fillStyle = alpha(pal.ink, 0.15);
-    g.beginPath();
-    g.ellipse(0, GROUND - t.y - t.h / 2 + 2, 16, 3, 0, 0, Math.PI * 2);
-    g.fill();
+    if (this.soft) {
+      g.fillStyle = alpha(pal.ink, 0.15);
+      g.beginPath();
+      g.ellipse(0, GROUND - t.y - t.h / 2 + 2, 16, 3, 0, 0, Math.PI * 2);
+      g.fill();
+    }
     // Far wing.
     g.fillStyle = mix(pal.crow[0], pal.ink, 0.3);
     g.beginPath();
@@ -748,10 +876,12 @@ export class Renderer {
       g.fill();
     };
     // Ground shadow.
+    if (this.soft) {
     g.save();
     g.translate(0, bob + (GROUND - p.y));
     blob(0, 1, duck ? 30 : 22, 4, 0, alpha(pal.ink, Math.max(0.08, 0.28 - (GROUND - p.y) / 600)));
     g.restore();
+    }
 
     if (duck) {
       // Low and long: belly to the ground, head forward.

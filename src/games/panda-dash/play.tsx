@@ -16,6 +16,7 @@ import { newRecordId } from "@/lib/stats/types";
 import { cn } from "@/lib/utils";
 import { STEP, newGame, score, step, type DashEvent, type Kind, type State } from "./engine";
 import { Effects, Renderer, readPalette, soundFor, type Palette } from "./render";
+import { LitRenderer } from "./lit";
 
 const SLUG = "panda-dash";
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -140,7 +141,9 @@ export function PandaDashPlay() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const renderer = new Renderer(canvas);
+    // Lit with WebGL 2 where the device has it; the plain 2D look otherwise.
+    const renderer = LitRenderer.create(canvas) ?? new Renderer(canvas);
+    if (!(renderer instanceof LitRenderer)) canvas.dataset.renderer = "2d";
     const fx = new Effects();
     let palette: Palette = readPalette();
     const fit = () => renderer.resize(canvas.clientWidth || 300);
