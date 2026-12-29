@@ -340,6 +340,23 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Bamboo Rally: a kart track through the countryside (the same in both themes). */
+  --br-grass: #7fbf55;
+  --br-grass-alt: #76b54d;
+  --br-asphalt: #4a4853;
+  --br-line: #f2ead2;
+  --br-kerb: #e0463c;
+  --br-kerb-alt: #f8f5ee;
+  --br-tree: #3f8f45;
+  --br-tree-dark: #2a6a33;
+  --br-bamboo: #8cc04f;
+  --br-boost: #4fd1ff;
+  --br-ink: #1d1b24;
+  --br-fur: #fbfaf5;
+  --br-kart-1: #e0463c;
+  --br-kart-2: #f2b33c;
+  --br-kart-3: #8a5ad6;
+  --br-kart-you: #3f7fe0;
   /* Panda Raid: a fort on a grassy field (the same in both themes). */
   --pr-grass: #8cc35a;
   --pr-grass-alt: #82ba50;

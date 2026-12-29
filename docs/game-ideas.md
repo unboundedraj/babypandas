@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Bamboo Rally (built)
+
+`src/games/bamboo-rally/`, solo, category `arcade`: top-down kart racing with our own name, tracks and art. Three laps against three AI panda racers on three tracks (Meadow Loop, Lantern Town, Mountain Pass); best time per track in `settings.bestTimes` (`bamboo-rally-<track id>`).
+- `engine.ts`: tracks are closed loops of control points smoothed with Catmull-Rom (`pathOf`, cumulative distance), with a width and boost pads at lap fractions. Karts accelerate on their own; steering grows with speed; grip removes sideways slip (less while drifting); grass caps the speed; a drift held through a turn gives a mini-turbo on release; boost pads; karts bump. Laps count when crossing the start line forwards after the half-way mark; standings by finish time, then progress. AI karts steer at a point ahead on their own lane and slow for bends by their skill. The race ends when you finish (the rest are placed in their current order).
+- `render.ts`: a follow camera over a world baked once per track and theme (striped grass, tufts, flowers, trees and bamboo clumps away from the track, kerbs in red and white, asphalt, centre dashes, a chequered start line); pulsing boost chevrons; karts with panda drivers, shadows, boost flames; skid marks, drift sparks, grass dust; a minimap; the countdown. Colours are `--br-*` tokens.
+- Controls: ← → / A D steer, ↓ / S brake, Space or Shift to drift; on phones Left, Right, Drift and Brake hold buttons. In development, `window.__bambooRally()` returns the race and `window.__bambooRallyPath` the path helper.
+
 ## Panda Raid (built)
 
 `src/games/panda-raid/`, solo, category `strategy`: a raid game inspired by base-attack strategy games (Clash of Clans' idea of deploying troops at a fort), with our own name, units and art. Campaign of 12 forts; stars in `settings.bestScores` (`panda-raid-1` … = stars 1–3); a star opens the next fort.
