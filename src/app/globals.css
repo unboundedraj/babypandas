@@ -340,6 +340,22 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Panda Tanks: a sunlit sandstone courtyard with bamboo-bundle walls. */
+  --tk-floor: #d8c39c;
+  --tk-floor-dark: #bfa77c;
+  --tk-grout: #a48b62;
+  --tk-moss: #7f9a4a;
+  --tk-bamboo: #8fb04f;
+  --tk-bamboo-light: #c4dc7f;
+  --tk-bamboo-dark: #4f7128;
+  --tk-rope: #b48a4f;
+  --tk-shadow: rgba(40, 26, 10, 0.34);
+  --tk-ink: #1d1b22;
+  --tk-fur: #f8f5ee;
+  --tk-tread: #3a3540;
+  --tk-barrel: #4a4352;
+  --tk-spark: #ffd36b;
+  --tk-smoke: #6d6459;
   /* Bamboo Sweeper: a woven bamboo mat over packed earth, in a walnut frame. */
   --bs-frame: #5b3c25;
   --bs-gutter: #3d2716;
@@ -538,6 +554,14 @@
 }
 
 .dark {
+  --tk-floor: #8f7c5e;
+  --tk-floor-dark: #74624a;
+  --tk-grout: #5c4c36;
+  --tk-moss: #5c7636;
+  --tk-bamboo: #6f8f3c;
+  --tk-bamboo-light: #a3bf62;
+  --tk-bamboo-dark: #3a5420;
+  --tk-shadow: rgba(10, 6, 2, 0.45);
   --bs-frame: #3a2616;
   --bs-gutter: #22160c;
   --bs-mat: #a98a45;
@@ -1326,5 +1350,19 @@ html[data-reduce-motion] .bp-bs-cell[data-fresh],
 html[data-reduce-motion] .bp-bs-cell .bp-bs-marker,
 html[data-reduce-motion] .bp-bs-ribbon,
 html[data-reduce-motion] .bp-bs-mud {
+  animation: none;
+}
+
+/* ---- Panda Tanks ---- */
+.bp-tk-banner {
+  animation: bp-tk-banner 1.3s ease-out both;
+}
+@keyframes bp-tk-banner {
+  0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+  15% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+html[data-reduce-motion] .bp-tk-banner {
   animation: none;
 }

@@ -5,7 +5,8 @@
  * connects WebSockets to them, saves state, and cleans up.
  *
  * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE,
- * CharadesRoom → /parties/charades-room/CODE, RockRoom → /parties/rock-room/CODE.
+ * CharadesRoom → /parties/charades-room/CODE, RockRoom → /parties/rock-room/CODE,
+ * TankRoom → /parties/tank-room/CODE.
  */
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import {
@@ -37,6 +38,15 @@ import {
   seatKeyOf,
   type RockRoomState,
 } from "../src/games/rock-blaster/room";
+import {
+  applyTankAction,
+  disconnectTank,
+  newTankRoom,
+  parseTankAction,
+  tankSeatOf,
+  tankViewFor,
+  type TankRoomState,
+} from "../src/games/panda-tanks/room";
 
 type ConnState = { playerId?: string; tokens?: number; refilledAt?: number };
 
@@ -434,6 +444,96 @@ export class RockRoom extends BaseRoom {
     const id = connection.state?.playerId;
     if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
       const next = disconnectRock(this.room, id);
+      if (next !== this.room) {
+        this.room = next;
+        await this.ctx.storage.put("room", this.room);
+        this.sendViews();
+      }
+    }
+    await this.scheduleCleanup(connection);
+  }
+}
+
+export class TankRoom extends BaseRoom {
+  room!: TankRoomState;
+
+  async onStart() {
+    this.room = (await this.ctx.storage.get<TankRoomState>("room")) ?? newTankRoom(this.name, randomSeed());
+  }
+
+  protected reset() {
+    this.room = newTankRoom(this.name, randomSeed());
+  }
+
+  /** GET tells the site whether a code is a Panda Tanks room (for the Join Room box). */
+  async onRequest(request: Request) {
+    const origin = request.headers.get("Origin");
+    const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store", vary: "Origin" };
+    if (origin && this.originAllowed(origin)) headers["access-control-allow-origin"] = origin;
+    if (request.method !== "GET" || !isRoomCode(this.name)) return new Response("{}", { status: 405, headers });
+    const live = this.room.seats.length > 0;
+    return new Response(JSON.stringify({ slug: live ? "panda-tanks" : null, phase: live ? this.room.phase : null }), { headers });
+  }
+
+  private sendViews() {
+    const now = Date.now();
+    for (const c of this.getConnections<ConnState>()) {
+      const id = c.state?.playerId;
+      if (id) this.send(c, { type: "state", room: tankViewFor(this.room, id, now) });
+    }
+  }
+
+  async onMessage(connection: Connection<ConnState>, message: WSMessage) {
+    if (typeof message !== "string" || message.length > 8_000) return;
+    if (!this.allow(connection)) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(message);
+    } catch {
+      return;
+    }
+    const by = connection.state?.playerId;
+    const kind = (data as { type?: unknown } | null)?.type;
+
+    // Live match messages: relayed, never saved. Controls go from the guest to the host; snapshots from the host to everyone else.
+    if ((kind === "input" || kind === "snap") && by && this.room.phase === "playing") {
+      const seat = tankSeatOf(this.room, by);
+      if (!seat) return;
+      const d = data as Record<string, unknown>;
+      const host = by === this.room.hostId;
+      if (kind === "input" && !host) {
+        const text = JSON.stringify({ type: "input", k: seat.key, q: d.q, i: d.i });
+        for (const c of this.others(connection)) if (c.state?.playerId === this.room.hostId) c.send(text);
+        return;
+      }
+      if (kind === "snap" && host) {
+        const text = JSON.stringify({ type: "snap", s: d.s, a: d.a, e: d.e });
+        for (const c of this.others(connection)) c.send(text);
+      }
+      return;
+    }
+
+    const action = parseTankAction(data);
+    if (!action) return;
+    if (action.type === "join") connection.setState({ ...(connection.state ?? {}), playerId: action.playerId });
+    const who = connection.state?.playerId;
+    if (!who) return this.send(connection, { type: "error", message: "Join the room first." });
+
+    const result = applyTankAction(this.room, action, who, Date.now(), randomSeed());
+    this.room = result.state;
+    if (result.error) this.send(connection, { type: "error", message: result.error });
+    if (result.changed) {
+      await this.ctx.storage.put("room", this.room);
+      this.sendViews();
+    } else if (action.type === "join") {
+      this.send(connection, { type: "state", room: tankViewFor(this.room, who, Date.now()) });
+    }
+  }
+
+  async onClose(connection: Connection<ConnState>) {
+    const id = connection.state?.playerId;
+    if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
+      const next = disconnectTank(this.room, id);
       if (next !== this.room) {
         this.room = next;
         await this.ctx.storage.put("room", this.room);

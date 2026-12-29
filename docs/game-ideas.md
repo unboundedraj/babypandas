@@ -11,9 +11,18 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash and Bamboo Sweeper (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Panda Tanks, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash and Bamboo Sweeper (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Panda Tanks (built)
+
+`src/games/panda-tanks/`, 2 players, category `arcade`: a real-time top-down tank duel with our own name and look. Two tanks with pandas in the turrets in a walled bamboo courtyard; shells bounce off the walls.
+- `engine.ts`: 960 × 600, 40 px grid, 60 Hz, deterministic, changes the state in place. Four hand-made arenas, each built from its top half turned round (point symmetry, so both sides are fair); the arena changes every round. Tanks drive, reverse and turn (circle against wall cells and each other); up to 5 shells each, 0.38 s apart, fading after 6 s or 8 bounces; own shells hit their tank after 0.14 s; shells that meet cancel out. A hit wins the round (both at once: no point); 1.8 s pause, then the next round; first to 3, 5 or 7. `snapshot`/`applySnapshot`/`parseSnapshot` for online.
+- `bot.ts`: simulates shells to find a shot (straight; Medium also off one wall, Hard off two), turns and fires; otherwise follows a breadth-first path to the rival; dodges shells about to hit it (Medium sometimes, Hard always); after a few misses it drives somewhere new for a moment. Hard beats Easy most of the time.
+- `render.ts`: arena baked once per map (sandstone slabs with grout, grain, cracks and moss; bamboo-bundle walls with nodes and rope bindings, bevels and blurred shadows; warm light). Tanks: rolling treads, a riveted hull in the player colour, a barrel, a panda's head in the turret. Shells glow with trails; tread marks, muzzle flashes, sparks on bounces, explosions with debris, smoke and a shock ring, screen shake. Player colours are read as CSS and converted to hex by painting a pixel (they are `oklch`).
+- Controls: pass and play on one keyboard (W A S D + Space, arrows + Enter); against the bot either layout. Touch pads (turn, drive, Fire) on phones, two stacked in pass and play. Full screen and pause.
+- Online (`room.ts`, `room-screen.tsx`, party `tank-room`): lobby with two seats and the target; the host's browser runs the world and sends snapshots every 50 ms with the events (sounds and effects) and the last control number it used; the guest sends its controls when they change and every 100 ms, predicts its own tank and replays controls the host hasn't seen (small corrections glide). If a player drops mid-match the other may take the win. If the host reloads mid-match the match restarts at 0–0 (known limit). In development (or a build with `NEXT_PUBLIC_TEST_HOOKS=1`), `window.__pandaTanks()` returns the live world.
 
 ## Bamboo Sweeper (built)
 
@@ -307,7 +316,7 @@ Possible games, grouped by kind. Anything modelled on a branded game gets our ow
 | Bamboo Ninja (slicing) | 1 | Swipe to slice bamboo, avoid bombs |
 | Panda Jump | 1 | Endless jumping between platforms |
 | Bubble shooter | 1 | Match three colours |
-| Tank duel | 2 | Top-down tanks with bouncing shells, one device or online |
+| Tank duel | 2 | Built as Panda Tanks |
 | Paddle duel (Pong-style) | 2 | Quick 1v1 on one phone, a player at each end |
 | Rhythm tap | 1 | Tap to the beat; music made with Web Audio |
 | Tower defence | 1 | Pandas defend the bamboo grove |
