@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Drive (built)
+
+`src/games/panda-drive/`, solo, category `arcade`: a physics hill-climb driving game with our own name and art. A panda drives a bamboo buggy over endless hills.
+- `engine.ts`: the buggy is four points (two hubs, two body corners) joined by sticks (a rigid body, slightly soft struts as suspension), moved by Verlet integration with gravity; wheels collide with a seeded height-field ground along its normal; on the ground gas and brake drive the wheels along the slope (brake reverses slowly), in the air they tip the body. Fuel burns (faster with gas) and fuel cans (about every 250 m) fill it; bamboo coins in rows of five. The run ends if the panda's head (above the body) touches the ground, or when out of fuel and stopped. Score = metres + 5 per coin. Hills grow with distance.
+- `render.ts`: a follow camera; sky with sun and clouds, parallax mountains and bamboo-topped hills, layered earth with pebbles and a thick grass edge, distance posts every 100 m, spinning coins, fuel cans, the buggy (bamboo poles with nodes, struts, spoked wheels that spin, a panda with a scarf and dizzy eyes and stars on a crash), dust and coin sparkles, landing shake. Colours are `--pv-*` tokens.
+- Controls: → / D / ↑ / W / Space gas, ← / A / ↓ / S brake; phones: Gas and Brake pedals or pressing the right / left half of the field. A fuel meter above the field. In development, `window.__pandaDrive()` returns the live state.
+
 ## Bamboo Rally (built)
 
 `src/games/bamboo-rally/`, solo, category `arcade`: top-down kart racing with our own name, tracks and art. Three laps against three AI panda racers on three tracks (Meadow Loop, Lantern Town, Mountain Pass); best time per track in `settings.bestTimes` (`bamboo-rally-<track id>`).

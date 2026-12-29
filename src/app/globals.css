@@ -340,6 +340,22 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Panda Drive: rolling hills under a summer sky (the same in both themes). */
+  --pv-sky-top: #8ccdf0;
+  --pv-sky-bottom: #e9f6f6;
+  --pv-far: #a7bfd4;
+  --pv-mid: #8fb98a;
+  --pv-grass: #6fb04a;
+  --pv-grass-light: #a6d86b;
+  --pv-dirt: #a87a4c;
+  --pv-dirt-dark: #6e4a2c;
+  --pv-bamboo: #9cc95a;
+  --pv-bamboo-dark: #5e8a2e;
+  --pv-gold: #f2c14e;
+  --pv-red: #e0463c;
+  --pv-ink: #1d1b24;
+  --pv-fur: #fbfaf5;
+  --pv-scarf: #3f7fe0;
   /* Bamboo Rally: a kart track through the countryside (the same in both themes). */
   --br-grass: #7fbf55;
   --br-grass-alt: #76b54d;
