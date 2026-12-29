@@ -383,7 +383,9 @@ export const bvEngine: GameEngine<BvState, BvMove> = {
   setup(players: Player[], options?: SetupOptions): BvState {
     const n = players.length;
     const size: Size = n >= 5 ? "large" : "small";
-    let seed = Math.floor(Math.random() * 2 ** 32) >>> 0;
+    // A fixed seed may be passed in tests; games get a random one.
+    const given = (options as { seed?: unknown } | undefined)?.seed;
+    let seed = typeof given === "number" && Number.isInteger(given) ? given >>> 0 : Math.floor(Math.random() * 2 ** 32) >>> 0;
     const dealt = deal(size, seed);
     seed = dealt.seed;
     const ports = harbors(size, seed);

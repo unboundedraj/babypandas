@@ -20,7 +20,7 @@ import {
 } from "./engine";
 
 const players = (n: number): Player[] => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `P${i + 1}`, color: "player-1" }));
-const start = (n = 3) => engine.setup(players(n), { firstSeat: 0 });
+const start = (n = 3) => engine.setup(players(n), { firstSeat: 0, seed: 20261230 } as Parameters<typeof engine.setup>[1]);
 const id = (seat: number) => `p${seat + 1}`;
 function apply(s: BvState, seat: number, m: BvMove) {
   expect(engine.isValidMove(s, m, id(seat)), JSON.stringify(m)).toBe(true);
