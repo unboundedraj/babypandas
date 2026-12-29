@@ -11,9 +11,16 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja and Panda Maze (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze and Panda Dash (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Panda Dash (built)
+
+`src/games/panda-dash/`, solo, category `arcade`: an endless runner with our own name and art. A panda runs a forest path through a bamboo valley, faster and faster.
+- `engine.ts`: field 720 × 360, y down, the path at `GROUND`, 60 Hz, seeded. Jump on a fresh press (holding it lightens gravity for 0.2 s: a higher jump); ducking in the air drops fast. Obstacles: rocks, logs, bamboo stumps (1–3), low branches (from 1,800 px; duck), crows at three heights (from 3,500 px; jump the low, duck the middle, run under the high). The gap to the next obstacle always leaves room to land and jump again (`speed × 0.78…1.38`). Steamed buns 50. Score = distance × 0.025 + buns.
+- `render.ts`: parallax layers baked once and repeated (far ink-wash mountains, misty hills with bamboo, a thin near grove, a dirt path with pebbles and a grassy edge), clouds, a sky that cycles every 700 points through day, sunset, night (moon, stars) and dawn with the sun and moon crossing it. Obstacles baked as sprites (mossy rocks, a log with rings, cut bamboo stumps, a leafy branch, a bun); crows flap live. The panda runs in side view (legs and arm swing, jump and duck poses, dust on landing). Colours are `--pd-*` tokens.
+- Controls: Space/↑/W jump (hold for higher), ↓/S duck; on phones tap the path to jump, swipe down to duck, or hold the Jump and Duck buttons. In development, `window.__pandaDash()` returns the live state for browser tests.
 
 ## Panda Maze (built)
 
