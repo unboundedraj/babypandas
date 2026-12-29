@@ -340,6 +340,18 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Panda Puck: a glossy air-hockey table (the same in both themes). */
+  --pk-surface: #f3f8fc;
+  --pk-surface-edge: #d6e6f2;
+  --pk-hole: #b9cddd;
+  --pk-line: #e0465a;
+  --pk-blue: #3f7fe0;
+  --pk-rail: #2b2f3d;
+  --pk-rail-light: #545b70;
+  --pk-goal: #10121a;
+  --pk-puck: #22242e;
+  --pk-ink: #1d1b24;
+  --pk-fur: #fbfaf5;
   /* Panda Scribble: paper, ink and a pencil (the same in both themes; the pad is paper white). */
   --sc-paper: #fbfaf5;
   --sc-line: #d9d2c1;

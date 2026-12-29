@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Puck (built)
+
+`src/games/panda-puck/`, 1–2 players, category `arcade`: air hockey with our own name and look. Modes: vs Panda Bot and pass and play on one device (no online yet).
+- `engine.ts`: portrait table 400 × 640, goals 150 wide, puck r 15, mallets r 27, 60 Hz with 4 sub-steps. Mallets chase where their player points (capped at 1,700 px/s) inside their own half and pass their speed to the puck; rails bounce (0.88), light friction, puck speed capped. The player who conceded serves. First to 5, 7 or 10. Bot (seat 1, top): guards in front of its goal, meets an incoming puck where it will cross, or comes from behind a puck in its half to strike towards the goal; levels differ by top speed (380 / 650 / 1,100 px/s) and aim error.
+- `render.ts`: table baked per theme and size (rail, ice-white surface with air holes, centre line and circle, blue lines, goal creases, slots, sheen); glossy mallets in the player colours with a panda knob; puck with a glow trail; sparks on hard hits; goal flash and shake; scores painted on the ice. Colours are `--pk-*` tokens.
+- Controls: vs bot, the mouse / a finger / arrow keys move your mallet; pass and play, each touch belongs to the half it starts in (two fingers at once), keyboard arrows (bottom) and W A S D (top). In development, `window.__pandaPuck()` returns the live state.
+
 ## Panda Scribble (built)
 
 `src/games/panda-scribble/`, 2 players, category `party`: a 1v1 draw-and-guess game with our own name and words. Players take turns; the drawer picks one of three words (easy, medium, hard in Mixed) and draws; the other guesses. 3, 5 or 8 rounds each, 60/80/100 s to draw.
