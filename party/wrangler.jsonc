@@ -9,7 +9,8 @@
       { "name": "TurnRoom", "class_name": "TurnRoom" },
       { "name": "CharadesRoom", "class_name": "CharadesRoom" },
       { "name": "RockRoom", "class_name": "RockRoom" },
-      { "name": "TankRoom", "class_name": "TankRoom" }
+      { "name": "TankRoom", "class_name": "TankRoom" },
+      { "name": "ScribbleRoom", "class_name": "ScribbleRoom" }
     ]
   },
   "migrations": [
@@ -19,7 +20,8 @@
     { "tag": "v4", "new_sqlite_classes": ["RelayBudget"] },
     { "tag": "v5", "deleted_classes": ["RelayBudget"] },
     { "tag": "v6", "new_sqlite_classes": ["RockRoom"] },
-    { "tag": "v7", "new_sqlite_classes": ["TankRoom"] }
+    { "tag": "v7", "new_sqlite_classes": ["TankRoom"] },
+    { "tag": "v8", "new_sqlite_classes": ["ScribbleRoom"] }
   ],
   "vars": {
     "ALLOWED_ORIGINS": "https://babypandas.vercel.app,http://localhost:3000,http://localhost:3210"

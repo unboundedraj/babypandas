@@ -9,6 +9,7 @@ import { CharadesRoomScreen } from "@/games/charades/room-screen";
 import { JigsawRoomScreen } from "@/games/jigsaw/room-screen";
 import { RockRoomScreen } from "@/games/rock-blaster/room-screen";
 import { TankRoomScreen } from "@/games/panda-tanks/room-screen";
+import { ScribbleRoomScreen } from "@/games/panda-scribble/room-screen";
 import { isRoomCode } from "@/games/jigsaw/room";
 import { onlineGame } from "@/games/online/engines";
 import { lookupTurnRoom } from "@/lib/rooms/lookup";
@@ -20,6 +21,7 @@ type Found =
   | { kind: "charades" }
   | { kind: "rocks" }
   | { kind: "tanks" }
+  | { kind: "scribble" }
   | { kind: "error" }
   | null;
 
@@ -38,7 +40,9 @@ export function RoomRouter({ code }: { code: string }) {
           ? { kind: "rocks" }
           : wanted === "panda-tanks"
             ? { kind: "tanks" }
-            : onlineGame(wanted)
+            : wanted === "panda-scribble"
+              ? { kind: "scribble" }
+              : onlineGame(wanted)
             ? { kind: "turn", slug: wanted! }
             : null;
   const [found, setFound] = useState<Found>(null);
@@ -61,7 +65,9 @@ export function RoomRouter({ code }: { code: string }) {
                 ? { kind: "rocks" }
                 : slug === "panda-tanks"
                   ? { kind: "tanks" }
-                  : onlineGame(slug)
+                  : slug === "panda-scribble"
+                    ? { kind: "scribble" }
+                    : onlineGame(slug)
                   ? { kind: "turn", slug: slug! }
                   : { kind: "jigsaw" },
           ),
@@ -82,6 +88,7 @@ export function RoomRouter({ code }: { code: string }) {
   if (room?.kind === "charades") return <CharadesRoomScreen code={code} />;
   if (room?.kind === "rocks") return <RockRoomScreen code={code} />;
   if (room?.kind === "tanks") return <TankRoomScreen code={code} />;
+  if (room?.kind === "scribble") return <ScribbleRoomScreen code={code} />;
   if (room?.kind === "error") {
     return (
       <RoomMessage

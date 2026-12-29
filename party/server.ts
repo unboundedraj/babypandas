@@ -6,7 +6,7 @@
  *
  * Parties: JigsawRoom → /parties/jigsaw-room/CODE, TurnRoom → /parties/turn-room/CODE,
  * CharadesRoom → /parties/charades-room/CODE, RockRoom → /parties/rock-room/CODE,
- * TankRoom → /parties/tank-room/CODE.
+ * TankRoom → /parties/tank-room/CODE, ScribbleRoom → /parties/scribble-room/CODE.
  */
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import {
@@ -47,6 +47,15 @@ import {
   tankViewFor,
   type TankRoomState,
 } from "../src/games/panda-tanks/room";
+import {
+  applyScribbleAction,
+  disconnectScribble,
+  isInk,
+  newScribbleRoom,
+  parseScribbleAction,
+  scribbleViewFor,
+  type ScribbleState,
+} from "../src/games/panda-scribble/room";
 
 type ConnState = { playerId?: string; tokens?: number; refilledAt?: number };
 
@@ -534,6 +543,81 @@ export class TankRoom extends BaseRoom {
     const id = connection.state?.playerId;
     if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
       const next = disconnectTank(this.room, id);
+      if (next !== this.room) {
+        this.room = next;
+        await this.ctx.storage.put("room", this.room);
+        this.sendViews();
+      }
+    }
+    await this.scheduleCleanup(connection);
+  }
+}
+
+export class ScribbleRoom extends BaseRoom {
+  room!: ScribbleState;
+
+  async onStart() {
+    this.room = (await this.ctx.storage.get<ScribbleState>("room")) ?? newScribbleRoom(this.name, randomSeed());
+  }
+
+  protected reset() {
+    this.room = newScribbleRoom(this.name, randomSeed());
+  }
+
+  /** GET tells the site whether a code is a Panda Scribble room (for the Join Room box). */
+  async onRequest(request: Request) {
+    const origin = request.headers.get("Origin");
+    const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store", vary: "Origin" };
+    if (origin && this.originAllowed(origin)) headers["access-control-allow-origin"] = origin;
+    if (request.method !== "GET" || !isRoomCode(this.name)) return new Response("{}", { status: 405, headers });
+    const live = this.room.seats.length > 0;
+    return new Response(JSON.stringify({ slug: live ? "panda-scribble" : null, phase: live ? this.room.phase : null }), { headers });
+  }
+
+  private sendViews() {
+    const now = Date.now();
+    for (const c of this.getConnections<ConnState>()) {
+      const id = c.state?.playerId;
+      if (id) this.send(c, { type: "state", room: scribbleViewFor(this.room, id, now) });
+    }
+  }
+
+  async onMessage(connection: Connection<ConnState>, message: WSMessage) {
+    if (typeof message !== "string" || message.length > 8_000) return;
+    if (!this.allow(connection)) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(message);
+    } catch {
+      return;
+    }
+    const action = parseScribbleAction(data);
+    if (!action) return;
+    if (action.type === "join") connection.setState({ ...(connection.state ?? {}), playerId: action.playerId });
+    const who = connection.state?.playerId;
+    if (!who) return this.send(connection, { type: "error", message: "Join the room first." });
+
+    const result = applyScribbleAction(this.room, action, who, Date.now(), randomSeed());
+    this.room = result.state;
+    if (result.error) this.send(connection, { type: "error", message: result.error });
+    if (!result.changed) {
+      if (action.type === "join") this.send(connection, { type: "state", room: scribbleViewFor(this.room, who, Date.now()) });
+      return;
+    }
+    // Drawing is relayed live and kept in memory only (saved with the next real change).
+    if (isInk(action)) {
+      const text = JSON.stringify({ type: "ink", a: action });
+      for (const c of this.others(connection)) c.send(text);
+      return;
+    }
+    await this.ctx.storage.put("room", this.room);
+    this.sendViews();
+  }
+
+  async onClose(connection: Connection<ConnState>) {
+    const id = connection.state?.playerId;
+    if (id && !this.others(connection).some((c) => c.state?.playerId === id)) {
+      const next = disconnectScribble(this.room, id);
       if (next !== this.room) {
         this.room = next;
         await this.ctx.storage.put("room", this.room);

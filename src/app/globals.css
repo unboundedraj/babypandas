@@ -340,6 +340,14 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Panda Scribble: paper, ink and a pencil (the same in both themes; the pad is paper white). */
+  --sc-paper: #fbfaf5;
+  --sc-line: #d9d2c1;
+  --sc-ink: #1f1d26;
+  --sc-pink: #e0468f;
+  --sc-pencil: #f2c14e;
+  --sc-wood: #d8b27a;
+  --sc-bubble: #e3eefc;
   /* Panda Crossing: meadows, roads, rivers and rails seen from above (the same in both themes). */
   --pc2-grass: #9ed46b;
   --pc2-grass-alt: #93cb60;
@@ -1615,4 +1623,10 @@ html[data-reduce-motion] .bp-bm-tile {
 }
 html[data-reduce-motion] .bp-bm-tile .bp-bm-face {
   animation: none;
+}
+
+/* ---- Panda Scribble ---- */
+.bp-sc-paper {
+  background-color: var(--sc-paper);
+  box-shadow: inset 0 0 0 1px var(--sc-line);
 }

@@ -15,6 +15,14 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Scribble (built)
+
+`src/games/panda-scribble/`, 2 players, category `party`: a 1v1 draw-and-guess game with our own name and words. Players take turns; the drawer picks one of three words (easy, medium, hard in Mixed) and draws; the other guesses. 3, 5 or 8 rounds each, 60/80/100 s to draw.
+- `words.ts`: about 540 drawable words written for the game, in Easy / Medium / Hard.
+- `room.ts` (pure, tested): seats p0/p1 (later joiners watch), host settings, start / again, choose (15 s, then the first word), ink (`ink` new stroke, `inkMore` points, `undo`, `clear`; drawer only; strokes are whole numbers 0–1000 on a 4:3 pad, capped), guesses (right: 50–300 for the guesser by speed and 60% of that for the drawer; one letter off: a private "close!"; the drawer can't type the word), letter hints at 50% and 80% of the time (`hintFor`), `timeup` / `tick` / `next` sent by clients and checked against the server clock. Views never contain the word for the guesser or watchers until the reveal.
+- Room server: `ScribbleRoom` (party `scribble-room`, migration `v8`). Drawing actions change the state in memory and are relayed to the others as `ink` messages without a storage write each time (saved with the next real change), to stay inside the free plan's write allowance. `GET /parties/scribble-room/CODE` returns `{ slug: "panda-scribble" }`.
+- `sketch.tsx`: the shared pad (paper, smoothed strokes, 8 colours and an eraser, one brush, undo, clear; points batched every 50 ms; callbacks held in refs so a re-render never drops a stroke). `room-screen.tsx`: lobby, word choice, live pad with hint and timer, chat, reveal, results, Play Again. `play.tsx`: pass and play on one device (hand-off screen, pick a word, hold-to-peek, "Got It" / "Give Up").
+
 ## Panda Crossing (built)
 
 `src/games/panda-crossing/`, solo, category `arcade`: an endless lane-hopping game (the road-crossing idea) with our own name and look, seen from above.
