@@ -340,6 +340,25 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Panda Raid: a fort on a grassy field (the same in both themes). */
+  --pr-grass: #8cc35a;
+  --pr-grass-alt: #82ba50;
+  --pr-dirt: #c9a56a;
+  --pr-stone: #b8b2a7;
+  --pr-stone-dark: #7d776d;
+  --pr-wood: #b07a45;
+  --pr-wood-dark: #6e4826;
+  --pr-roof: #c8452f;
+  --pr-gold: #f2c14e;
+  --pr-bronze: #8a6a3a;
+  --pr-ink: #1d1b24;
+  --pr-fur: #fbfaf5;
+  --pr-red: #e0463c;
+  --pr-blue: #3f7fe0;
+  --pr-green: #4caf50;
+  --pr-orange: #f08a2a;
+  --pr-hp: #5fd35f;
+  --pr-hp-enemy: #ff6b5e;
   /* Panda Puck: a glossy air-hockey table (the same in both themes). */
   --pk-surface: #f3f8fc;
   --pk-surface-edge: #d6e6f2;

@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Raid (built)
+
+`src/games/panda-raid/`, solo, category `strategy`: a raid game inspired by base-attack strategy games (Clash of Clans' idea of deploying troops at a fort), with our own name, units and art. Campaign of 12 forts; stars in `settings.bestScores` (`panda-raid-1` … = stars 1–3); a star opens the next fort.
+- `engine.ts`: 20 × 20 tile field, 30 Hz, seeded forts (`buildFort(level)`: town hall, cannons, archer towers, mortars, storages, huts; wall rings with gaps that close as levels rise, an inner ring from fort 7). Troops: warrior (melee), archer (range 3.3), big panda (lots of hit points, goes for defences), firecracker (runs at walls and blows them up). Army grows with the level (`armyFor`). Pathing is a cost map (Dijkstra on the grid) where walls are passable at a cost of 9 tiles, so troops go round walls when that's short and stop to break the wall in their path when it isn't; diagonal corner-cutting is blocked; failed paths retry after a second. Defences: cannon (single target), tower (fast arrows), mortar (slow arcing splash, minimum range). Deploy only more than 1.2 tiles from standing buildings. Stars: 50%, town hall, 100%. Ends at 2:30, when the army is gone, at 100%, or on End Battle.
+- `render.ts`: grass field, a tiered pagoda hall, cannons that turn to aim, wooden archer towers with a panda archer, stone mortars, storage stacks, huts, walls that join up, rubble and smoke for fallen buildings, health bars, panda troops in their kit, cannonballs, arrows and arcing mortar shells with shadows, hit sparks, a red overlay where you can't deploy while a troop is selected. Colours are `--pr-*` tokens.
+- `setup.tsx` is the campaign map; `play.tsx` the battle (troop tray, tap or hold-and-drag to deploy, stars, percent, clock, result with Next Fort). In development, `window.__pandaRaid()` returns the live battle.
+
 ## Panda Puck (built)
 
 `src/games/panda-puck/`, 1–2 players, category `arcade`: air hockey with our own name and look. Modes: vs Panda Bot and pass and play on one device (no online yet).
