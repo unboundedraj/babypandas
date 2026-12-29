@@ -11,9 +11,15 @@ Status: **next** (being built next), **planned** (decided, has a "Coming soon" c
 
 More ideas are in "Idea bank" at the end of this file. My shortlist from it: Spy among us, Rummy, a daily word guess, Panda Kart; then Draw & guess, Mini golf.
 
-Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Panda Tanks, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash and Bamboo Sweeper (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
+Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers, Sea Battle, 8-Ball Pool, Carrom, Panda Sling, Who's That Panda?, Bamboo Valley (pass and play so far), Ludo, Snakes & Ladders, Panda Bowl, Panda Tanks, Rock Blaster, Jigsaw Puzzle (all with online rooms), Panda Smash, Panda Train, Panda Float, Panda Jump, Bamboo Ninja, Panda Maze, Panda Dash, Bamboo Sweeper and Bamboo Merge (solo), and Dumb Charades (one device, and online rooms with the actor on camera).
 
 ---
+
+## Bamboo Merge (built)
+
+`src/games/bamboo-merge/`, solo, category `classic`: a sliding-merge puzzle (the 2048 idea) with our own name, stages and art. A 4 × 4 bamboo tray; two tiles of the same stage merge into the next: seed, sprout, shoot, stalk, leaf, cane, grove, bao, red panda, baby panda, giant panda (level 11, the goal; "Keep Going" after), then crowned pandas.
+- `engine.ts`: pure and immutable, seeded; tiles keep ids so slides animate; each pair merges once per move; a new seed (10% a sprout) after every real move; points double each stage; over when full with no merges.
+- `play.tsx`: DOM tiles positioned with CSS transforms (slide 120 ms, merge pop, new-tile appear), absorbed tiles slide in then vanish, arrow keys / WASD / swipes, one Undo, New Game, best score, confetti for the giant panda. `art.tsx` draws each stage. Colours are `--bm-*` tokens (the same in both themes). Shared solo screen parts live in `src/components/game/arcade-ui.tsx`. In development, `window.__bambooMerge` gets and sets the game for browser tests.
 
 ## Panda Tanks (built)
 
