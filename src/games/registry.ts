@@ -3,6 +3,7 @@
  * and add its definition here (and remove it from `planned/` if listed).
  * Pages never import games directly; they read `catalog.ts`.
  */
+import { pandaCrossing } from "./panda-crossing";
 import { dumplingDrop } from "./dumpling-drop";
 import { lanternPop } from "./lantern-pop";
 import { pagodaStack } from "./pagoda-stack";
@@ -36,7 +37,7 @@ import { seaBattle } from "./sea-battle";
 import { ticTacToe } from "./tic-tac-toe";
 import type { AnyGameDefinition } from "./types";
 
-export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, memoryMatch, checkers, bambooSweeper, bambooMerge, seaBattle, whosThatPanda, pool, carrom, bambooValley, ludo, snakesAndLadders, pandaSling, pandaTanks, pandaBowl, rockBlaster, pandaSmash, pandaTrain, pandaFloat, pandaJump, bambooNinja, pandaMaze, pandaDash, pagodaStack, lanternPop, dumplingDrop, jigsaw, charades, pandaCam];
+export const games: AnyGameDefinition[] = [ticTacToe, fourInARow, dotsAndBoxes, memoryMatch, checkers, bambooSweeper, bambooMerge, seaBattle, whosThatPanda, pool, carrom, bambooValley, ludo, snakesAndLadders, pandaSling, pandaTanks, pandaBowl, rockBlaster, pandaSmash, pandaTrain, pandaFloat, pandaJump, bambooNinja, pandaMaze, pandaDash, pagodaStack, lanternPop, dumplingDrop, pandaCrossing, jigsaw, charades, pandaCam];
 
 export function getGame(slug: string): AnyGameDefinition | undefined {
   return games.find((g) => g.meta.slug === slug);

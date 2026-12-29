@@ -15,6 +15,13 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Crossing (built)
+
+`src/games/panda-crossing/`, solo, category `arcade`: an endless lane-hopping game (the road-crossing idea) with our own name and look, seen from above.
+- `engine.ts`: 11 tiles of 40 px, 16 rows in view, seeded, 60 Hz. Lanes are generated as the panda goes (meadows with bamboo clumps, rocks and bamboo shoots; roads; rivers with logs or lily pads; railway lines), never more than four hard lanes in a row, harder further on. Moving things are placed from the clock alone (`moversAt`, `trainAt`: a train every 5–10 s after a 1.4 s warning). Hops take 0.11 s and queue one ahead; logs carry the panda. Deaths: traffic, water, swept off the edge, train, and a hawk if the panda falls behind the view, which creeps forward faster with distance. Score = furthest row + 5 per shoot.
+- `render.ts`: lane textures baked per theme and size (striped meadows with flowers, speckled asphalt with dashed lines, water, gravel with sleepers and rails); vehicles from above (rickshaws, cars, vans, buses with windows and headlights), logs with bark and end rings, lily pads, a long train, a flashing signal, bamboo clumps and rocks, a top-down panda that hops (shadow, stretch) and faces its way, splash rings, a hawk that swoops off with the panda. Colours are `--pc2-*` tokens.
+- Controls: arrow keys / WASD (Space hops forward); on phones tap to hop forward, swipe any way, or the arrow pad. In development, `window.__pandaCrossing()` returns the live state.
+
 ## Dumpling Drop (built)
 
 `src/games/dumpling-drop/`, solo, category `arcade`: a drop-and-merge physics game (the fruit-merging idea) with our own name and dim sum. Drop pieces into a bamboo steamer; two of a kind that touch merge into the next: pea, edamame, sesame ball, shumai, har gow, soup dumpling, bao bun, lotus bun, custard tart, mooncake, panda bun (two panda buns clear for 500).

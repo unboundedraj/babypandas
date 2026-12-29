@@ -340,6 +340,34 @@
   --bn-juice-golden: #ffe27a;
   --bn-juice-lotus: #cfeeff;
   --bn-juice-firecracker: #ffcf6b;
+  /* Panda Crossing: meadows, roads, rivers and rails seen from above (the same in both themes). */
+  --pc2-grass: #9ed46b;
+  --pc2-grass-alt: #93cb60;
+  --pc2-flower: #ffffff;
+  --pc2-flower-alt: #f6c2d6;
+  --pc2-road: #56535f;
+  --pc2-road-line: #f2e7c4;
+  --pc2-water: #4fb3e0;
+  --pc2-water-deep: #3a98c8;
+  --pc2-log: #9b6b3f;
+  --pc2-log-dark: #6e4826;
+  --pc2-pad: #4f9a3a;
+  --pc2-gravel: #b3aca0;
+  --pc2-sleeper: #7a5a3a;
+  --pc2-rail: #8d939b;
+  --pc2-car-1: #e0463c;
+  --pc2-car-2: #3f7fe0;
+  --pc2-car-3: #f2b33c;
+  --pc2-car-4: #8a5ad6;
+  --pc2-bus: #2f9a6a;
+  --pc2-train: #f4f2ee;
+  --pc2-train-stripe: #d23b4b;
+  --pc2-bamboo: #5f9e3a;
+  --pc2-rock: #9a958d;
+  --pc2-ink: #1f1d26;
+  --pc2-fur: #fbfaf5;
+  --pc2-signal: #ff4d3d;
+  --pc2-gold: #f2c14e;
   /* Dumpling Drop: a bamboo steamer of dim sum (the same in both themes). */
   --dd-table: #6b4a2e;
   --dd-bamboo: #d8b26e;
