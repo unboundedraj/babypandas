@@ -495,6 +495,25 @@
   /* Bamboo Blocks: a misty grove by day, a carved well, jade and lacquer tiles. */
   /* Panda Push: a stone-walled garden. */
   /* Panda Putt: a garden mini-golf course. */
+  /* Bamboo Defense: a meadow, a dirt path and the pandas' grove. */
+  --bd-grass: #86b95a;
+  --bd-grass-dark: #6c9c45;
+  --bd-path: #d6b77d;
+  --bd-path-edge: #a88653;
+  --bd-rock: #9a958b;
+  --bd-water: #4f9bd0;
+  --bd-bamboo: #7fb24a;
+  --bd-bamboo-dark: #4f7a2a;
+  --bd-wood: #a8743f;
+  --bd-wood-dark: #6b4423;
+  --bd-stone: #8f8a80;
+  --bd-red: #d8483c;
+  --bd-gold: #f2c14e;
+  --bd-frost: #8fd8f2;
+  --bd-bronze: #c8893a;
+  --bd-ink: #23212a;
+  --bd-fur: #fbfaf6;
+  --bd-text: #ffffff;
   --pg-rough: #5d8a47;
   --pg-rough-dark: #456b35;
   --pg-green: #7cc35a;
@@ -814,6 +833,11 @@
 }
 
 .dark {
+  /* Bamboo Defense at dusk. */
+  --bd-grass: #5f8f42;
+  --bd-grass-dark: #4a7533;
+  --bd-path: #b89a64;
+  --bd-path-edge: #8a6c40;
   /* Panda Putt at dusk. */
   --pg-rough: #3d5f32;
   --pg-rough-dark: #2c4724;

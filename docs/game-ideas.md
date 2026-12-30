@@ -15,6 +15,15 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Bamboo Defense (built)
+
+A tower-defence game, solo (`src/games/bamboo-defense/`, category `strategy`).
+- **Rules:** pests (beetle, rabbit, boar, crow that flies, badger boss) walk a path to the pandas' bamboo grove; each that arrives costs lives (boar 2, boss 5) out of 20. Build on grass beside the path: Bamboo Archer (fast single shots), Firecracker Mortar (splash, can't hit crows), Frost Lantern (slows everything in range), Thunder Gong (lightning chains). Two upgrades each; selling refunds 70%. Kills pay coins; each cleared wave pays a bonus. Send waves when ready; 15 waves, bosses on 10 and 15, pest health ×1.22 a wave.
+- **Maps and stars:** three maps (Meadow Bend, River Switchback, Mountain Spiral); saving one opens the next. Stars by lives left (18+ three, 10+ two). Stars in `settings.bestScores` as `bamboo-defense-<map index>`.
+- **Balance:** tests check that a plain build-and-upgrade strategy saves every map, and that three archers with no upgrades lose.
+- **Controls:** tap or click a tile, then the build panel (or 1–4), U upgrade, S sell, Space sends the wave, X doubles the speed, arrows move the picked tile.
+- **Look:** canvas meadow with a worn dirt path, rocks and ponds, a bamboo grove with a munching panda; towers with panda crews (watchtower, stone mortar, paper lantern, bronze gong) and level pips; bobbing pests with health bars; arrows, arcing shells and blasts, lightning, frost rings and coin pops. Colours are `--bd-*` tokens (dusk in dark mode).
+
 ## Panda Putt (built)
 
 Top-down garden mini golf, solo, nine holes (`src/games/panda-putt/`, category `arcade`).
