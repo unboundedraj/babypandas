@@ -15,6 +15,15 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Dim Sum Crush (built)
+
+A match-three puzzle in a bamboo steamer, solo (`src/games/dim-sum-crush/`, category `classic`).
+- **Rules:** swap two neighbours to line up three or more of a kind (dumpling, bao, egg tart, sesame ball, shumai, spring roll); a swap with no line springs back. Cleared pieces score, the rest fall and new ones drop in; chains score more.
+- **Specials:** four in a row makes a striped piece (clears a row or column), an L or T makes a firecracker (clears the 3×3 around it), five in a row makes a rainbow mooncake (swap it with any piece to clear that kind). Specials set each other off.
+- **Levels:** 15, each with moves and a target; one star at the target, two at 1.5×, three at 2×. A star opens the next level. Stars in `settings.bestScores` as `dim-sum-crush-<n>`, best score per level as `dim-sum-crush-<n>-score`. A board with no moves is shuffled.
+- **Controls:** pick a piece then a neighbour, drag a piece, or arrow keys (Space picks, an arrow swaps). A hint wiggles after six idle seconds.
+- **Engine:** pure and seeded; a move returns each clear-and-fall step so the DOM board animates them (tiles keep ids). Colours are `--dc-*` tokens, the same in both themes.
+
 ## Panda Drive (built)
 
 `src/games/panda-drive/`, solo, category `arcade`: a physics hill-climb driving game with our own name and art. A panda drives a bamboo buggy over endless hills.

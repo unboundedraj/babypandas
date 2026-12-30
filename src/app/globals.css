@@ -491,6 +491,24 @@
   --ps2-grass: #6f9a4a;
   --ps2-glow: #ffcf73;
   /* Bamboo Merge: a bamboo tray with glazed tiles, greens to gold (the same in both themes). */
+  /* Dim Sum Crush: a bamboo steamer (the same in both themes, like food). */
+  --dc-steamer: #d9b47a;
+  --dc-steamer-dark: #9c7440;
+  --dc-cell: #f3e6c8;
+  --dc-dough: #fbf3e4;
+  --dc-dough-shade: #c9b08a;
+  --dc-bao: #f7b2c0;
+  --dc-bao-shade: #d77a90;
+  --dc-leaf: #5fa556;
+  --dc-red: #d8483c;
+  --dc-crust: #c98a3c;
+  --dc-custard: #f7c843;
+  --dc-sesame: #a9682c;
+  --dc-shumai: #f2d061;
+  --dc-filling: #e9938a;
+  --dc-roe: #f07c2a;
+  --dc-roll: #e0a446;
+  --dc-gold: #e8a83a;
   --bm-tray: #b98a4e;
   --bm-tray-dark: #8a6232;
   --bm-cell: #e8d6b2;
@@ -1693,4 +1711,121 @@ html[data-reduce-motion] .bp-bm-tile .bp-bm-face {
 .bp-sc-paper {
   background-color: var(--sc-paper);
   box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+
+/* Dim Sum Crush */
+.bp-dc-board {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 11px, rgb(0 0 0 / 0.07) 11px 13px),
+    linear-gradient(180deg, var(--dc-steamer), var(--dc-steamer-dark));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.3), inset 0 -3px 0 rgb(0 0 0 / 0.25);
+  padding: 3%;
+}
+.bp-dc-grid {
+  position: absolute;
+  inset: 3%;
+  border-radius: 1rem;
+  background:
+    repeating-conic-gradient(color-mix(in oklab, var(--dc-cell), white 18%) 0 25%, var(--dc-cell) 0 50%) 0 0 / 25% 25%;
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.25);
+}
+.bp-dc-tile {
+  position: absolute;
+  left: 3%;
+  top: 3%;
+  width: 11.75%;
+  height: 11.75%;
+  padding: 0.3%;
+  transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%));
+  transition: transform 220ms cubic-bezier(0.3, 0.1, 0.4, 1.2);
+  z-index: 1;
+  cursor: pointer;
+  border-radius: 22%;
+}
+.bp-dc-tile:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.bp-dc-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 1.5px rgb(60 30 0 / 0.35));
+  transition: scale 150ms ease-out;
+}
+.bp-dc-face > svg {
+  width: 100%;
+  height: 100%;
+}
+.bp-dc-tile[data-sel] {
+  z-index: 2;
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: 0 0 0 3px var(--dc-gold);
+}
+.bp-dc-tile[data-sel] .bp-dc-face {
+  scale: 1.1;
+}
+.bp-dc-tile[data-fresh] .bp-dc-face {
+  animation: bp-dc-drop 260ms ease-in both;
+}
+.bp-dc-tile[data-ghost] {
+  z-index: 3;
+  pointer-events: none;
+}
+.bp-dc-tile[data-ghost] .bp-dc-face {
+  animation: bp-dc-pop 240ms ease-out both;
+}
+.bp-dc-tile[data-bad] .bp-dc-face {
+  animation: bp-dc-shake 280ms ease-in-out;
+}
+.bp-dc-tile[data-hint] .bp-dc-face {
+  animation: bp-dc-wiggle 900ms ease-in-out infinite;
+}
+.bp-dc-chain {
+  font-family: var(--font-display, serif);
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  color: white;
+  text-shadow: 0 2px 0 var(--dc-red), 0 4px 12px rgb(0 0 0 / 0.4);
+  z-index: 4;
+  animation: bp-dc-chain 600ms ease-out both;
+}
+@keyframes bp-dc-drop {
+  from { translate: 0 -160%; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes bp-dc-pop {
+  0% { scale: 1; opacity: 1; }
+  40% { scale: 1.3; opacity: 1; }
+  100% { scale: 0.2; opacity: 0; }
+}
+@keyframes bp-dc-shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -8% 0; }
+  75% { translate: 8% 0; }
+}
+@keyframes bp-dc-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -9deg; }
+  75% { rotate: 9deg; }
+}
+@keyframes bp-dc-chain {
+  from { scale: 0.6; opacity: 0; }
+  30% { scale: 1.1; opacity: 1; }
+  to { scale: 1; opacity: 0; }
+}
+html[data-reduce-motion] .bp-dc-tile {
+  transition: none;
+}
+html[data-reduce-motion] .bp-dc-face,
+html[data-reduce-motion] .bp-dc-chain {
+  animation: none !important;
+}
+html[data-reduce-motion] .bp-dc-tile[data-ghost],
+html[data-reduce-motion] .bp-dc-chain {
+  display: none;
+}
+html[data-reduce-motion] .bp-dc-tile[data-bad] {
+  box-shadow: 0 0 0 3px var(--dc-red);
+}
+html[data-reduce-motion] .bp-dc-tile[data-hint] {
+  box-shadow: 0 0 0 3px var(--dc-gold);
 }
