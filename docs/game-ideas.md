@@ -15,6 +15,15 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Putt (built)
+
+Top-down garden mini golf, solo, nine holes (`src/games/panda-putt/`, category `arcade`).
+- **Course:** nine holes of our own in `holes.ts` (300 × 480 course units): a straight lane, a dogleg, a bumper grove, sand, a lily pond, a sideways slope, a turning bamboo windmill bar, a zigzag and a mixed finale; par 27.
+- **Physics:** fixed step (1/120 s), rails as segments with sub-stepping, springy drum bumpers, sand slows, slopes push, water returns the ball to where it was hit with a stroke added, the cup takes a slow ball and a fast one lips out once a pass; picked up after nine strokes. A test runs a beam search over putts on every hole and checks each can be holed within one over par.
+- **Controls:** press anywhere, pull back and let go (power by pull length); ← → aim, ↑ ↓ power, Space putts, Shift for fine aim.
+- **Saving:** best round (fewest strokes) in `settings.bestTimes` as `panda-putt`; the scorecard shows each hole against par.
+- **Look:** mown stripes inside wooden rails, stones in the rough, sand with grain and rake lines, rippling water with lily pads, drifting slope chevrons, lacquer drums with gold rims, a waving flag, a ball trail and a panda caddie in a visor who cheers. Colours are `--pg-*` tokens (dusk in dark mode).
+
 ## Panda Push (built)
 
 A box-pushing puzzle with our own name and levels, solo (`src/games/panda-push/`, category `classic`).

@@ -494,6 +494,25 @@
   /* Dim Sum Crush: a bamboo steamer (the same in both themes, like food). */
   /* Bamboo Blocks: a misty grove by day, a carved well, jade and lacquer tiles. */
   /* Panda Push: a stone-walled garden. */
+  /* Panda Putt: a garden mini-golf course. */
+  --pg-rough: #5d8a47;
+  --pg-rough-dark: #456b35;
+  --pg-green: #7cc35a;
+  --pg-green-light: #8fd26c;
+  --pg-rail: #a8743f;
+  --pg-rail-light: #d39b5d;
+  --pg-rail-dark: #6b4423;
+  --pg-sand: #e8d29a;
+  --pg-sand-dark: #c9ad6b;
+  --pg-water: #3f8fc9;
+  --pg-water-light: #8fd0f2;
+  --pg-slope: #4f9a3c;
+  --pg-bumper: #c8452f;
+  --pg-gold: #f2c14e;
+  --pg-flag: #e75a8f;
+  --pg-ink: #23212a;
+  --pg-fur: #fbfaf6;
+  --pg-text: #ffffff;
   --pp-ground: #9bb98a;
   --pp-floor: #e6dcc0;
   --pp-floor-dark: #d3c6a3;
@@ -795,6 +814,12 @@
 }
 
 .dark {
+  /* Panda Putt at dusk. */
+  --pg-rough: #3d5f32;
+  --pg-rough-dark: #2c4724;
+  --pg-green: #5f9e45;
+  --pg-green-light: #6cab51;
+  --pg-water: #2f6f9e;
   /* Panda Push by moonlight. */
   --pp-ground: #2c3a2c;
   --pp-floor: #b9ae92;
