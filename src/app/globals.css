@@ -493,6 +493,25 @@
   /* Bamboo Merge: a bamboo tray with glazed tiles, greens to gold (the same in both themes). */
   /* Dim Sum Crush: a bamboo steamer (the same in both themes, like food). */
   /* Bamboo Blocks: a misty grove by day, a carved well, jade and lacquer tiles. */
+  /* Panda Push: a stone-walled garden. */
+  --pp-ground: #9bb98a;
+  --pp-floor: #e6dcc0;
+  --pp-floor-dark: #d3c6a3;
+  --pp-wall: #8a8f86;
+  --pp-wall-dark: #5f645c;
+  --pp-moss: #6f9a4a;
+  --pp-fur: #fbfaf6;
+  --pp-fur-shade: #cfcac0;
+  --pp-ink: #23212a;
+  --pp-blush: #f2a3b3;
+  --pp-scarf: #3f9a5a;
+  --pp-basket: #d8a85a;
+  --pp-basket-light: #ecc983;
+  --pp-basket-dark: #8a5f26;
+  --pp-pad: #6fb05a;
+  --pp-pad-dark: #3f7a35;
+  --pp-lotus: #f4a3c1;
+  --pp-gold: #e8a83a;
   --bb-bg-top: #cfe0d2;
   --bb-bg-bottom: #9fbfa8;
   --bb-bamboo: #5f8f68;
@@ -776,6 +795,12 @@
 }
 
 .dark {
+  /* Panda Push by moonlight. */
+  --pp-ground: #2c3a2c;
+  --pp-floor: #b9ae92;
+  --pp-floor-dark: #a69a7d;
+  --pp-wall: #5c6159;
+  --pp-wall-dark: #3c403a;
   /* Bamboo Blocks at night. */
   --bb-bg-top: #1b2a26;
   --bb-bg-bottom: #0b1311;
@@ -1852,4 +1877,58 @@ html[data-reduce-motion] .bp-dc-tile[data-bad] {
 }
 html[data-reduce-motion] .bp-dc-tile[data-hint] {
   box-shadow: 0 0 0 3px var(--dc-gold);
+}
+
+/* Panda Push */
+.bp-pp-board {
+  width: min(100%, calc(min(70svh, 34rem) * var(--w) / var(--h)));
+}
+.bp-pp-cell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--w));
+  height: calc(100% / var(--h));
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+}
+.bp-pp-cell > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bp-pp-floor {
+  background:
+    radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.18), transparent 60%),
+    var(--pp-floor);
+  box-shadow: inset 0 0 0 1px var(--pp-floor-dark), inset 0 -2px 0 rgb(0 0 0 / 0.06);
+  cursor: pointer;
+  outline: none;
+}
+.bp-pp-wall {
+  border-radius: 18%;
+  background:
+    radial-gradient(circle at 70% 75%, color-mix(in oklab, var(--pp-moss), transparent 55%) 0 22%, transparent 24%),
+    linear-gradient(160deg, color-mix(in oklab, var(--pp-wall), white 14%), var(--pp-wall) 55%, var(--pp-wall-dark));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -3px 0 rgb(0 0 0 / 0.25), 0 2px 3px rgb(0 0 0 / 0.25);
+  scale: 0.96;
+}
+.bp-pp-piece {
+  transition: transform 110ms ease-out;
+  z-index: 2;
+  outline: none;
+}
+.bp-pp-panda {
+  z-index: 3;
+}
+.bp-pp-piece[data-home] > svg {
+  animation: bp-pp-home 320ms ease-out;
+}
+@keyframes bp-pp-home {
+  50% { scale: 1.12; }
+}
+html[data-reduce-motion] .bp-pp-piece {
+  transition: none;
+}
+html[data-reduce-motion] .bp-pp-piece[data-home] > svg {
+  animation: none;
 }

@@ -15,6 +15,15 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Panda Push (built)
+
+A box-pushing puzzle with our own name and levels, solo (`src/games/panda-push/`, category `classic`).
+- **Rules:** the panda pushes bamboo baskets (one at a time, never pulls) onto lotus mats; every mat covered solves the level. Undo as far back as you like (Z), restart (R).
+- **Levels:** 17 in `levels.ts`, written in the usual text form. The wall layouts are ours; baskets and mats were placed by a search that kept the hardest solvable arrangement on each. `solve()` (breadth-first over panda and baskets, skipping dead corners) finds each level's par, and a test checks every level solves in exactly its par.
+- **Stars:** par moves for three, up to 1.5 × par for two, otherwise one. Fewest moves per level in `settings.bestTimes` as `panda-push-<n>` (lower is better). Solving a level opens the next.
+- **Controls:** arrows or W A S D, swipes on phones, tap a spot to walk there (path search around baskets), tap a basket next to the panda to push it.
+- **Look:** a DOM board: mossy stone walls, sandy flagstones, lotus-pad mats, woven baskets that turn gold on a mat, a panda in a green scarf facing the way it walks. Colours are `--pp-*` tokens (moonlit in dark mode).
+
 ## Bamboo Blocks (built)
 
 A falling-blocks puzzle with our own name and look, solo (`src/games/bamboo-blocks/`, category `arcade`).
