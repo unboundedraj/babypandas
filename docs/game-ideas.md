@@ -15,6 +15,14 @@ Already built: Tic-Tac-Toe, Four-in-a-Row, Dots & Boxes, Memory Match, Checkers,
 
 ---
 
+## Bamboo Blocks (built)
+
+A falling-blocks puzzle with our own name and look, solo (`src/games/bamboo-blocks/`, category `arcade`).
+- **Rules:** seven shapes of four blocks fall into a 10 × 20 well (two hidden rows above); full rows clear. Shapes come from a shuffled bag of seven, turn with standard wall kicks, and lock 0.5 s after landing (moves on the ground reset that up to 15 times). Hold once per shape; the next five show.
+- **Scoring:** 100/300/500/800 × level for 1–4 rows; T-spins 400 (no rows), 800/1200/1600; two big clears in a row ×1.5; combo 50 × combo × level; clearing the whole well adds a bonus. Soft drop 1 a row, hard drop 2 a row. Every 10 rows a level, with the usual speed curve. Best score in `settings.bestScores`.
+- **Controls:** ← → (auto-repeat), ↑/X and Z turn, ↓ faster, Space drop, C/Shift hold, P pause, F full screen. Phones: drag to move, tap to turn, flick down to drop, plus a button row.
+- **Look:** a misty bamboo grove (night in dark mode) behind a carved wooden well with brass corners; jade and lacquer tiles baked once per colour (grain, bevel, gloss); rows flash and shatter into shards and leaves; ghost outline; the top of the well glows red when the stack is high. Colours are `--bb-*` tokens.
+
 ## Dim Sum Crush (built)
 
 A match-three puzzle in a bamboo steamer, solo (`src/games/dim-sum-crush/`, category `classic`).

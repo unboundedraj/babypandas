@@ -492,6 +492,25 @@
   --ps2-glow: #ffcf73;
   /* Bamboo Merge: a bamboo tray with glazed tiles, greens to gold (the same in both themes). */
   /* Dim Sum Crush: a bamboo steamer (the same in both themes, like food). */
+  /* Bamboo Blocks: a misty grove by day, a carved well, jade and lacquer tiles. */
+  --bb-bg-top: #cfe0d2;
+  --bb-bg-bottom: #9fbfa8;
+  --bb-bamboo: #5f8f68;
+  --bb-frame: #8a5c36;
+  --bb-frame-dark: #553620;
+  --bb-well: #17211e;
+  --bb-grid: #222f2b;
+  --bb-text: #f6efe0;
+  --bb-muted: #c7d6cb;
+  --bb-gold: #f2c14e;
+  --bb-danger: #e0533f;
+  --bb-i: #36b5a6;
+  --bb-o: #f0bf45;
+  --bb-t: #9a68d4;
+  --bb-s: #5fae4c;
+  --bb-z: #d6473b;
+  --bb-j: #3e6ece;
+  --bb-l: #e88a33;
   --dc-steamer: #d9b47a;
   --dc-steamer-dark: #9c7440;
   --dc-cell: #f3e6c8;
@@ -757,6 +776,11 @@
 }
 
 .dark {
+  /* Bamboo Blocks at night. */
+  --bb-bg-top: #1b2a26;
+  --bb-bg-bottom: #0b1311;
+  --bb-bamboo: #2c4a3c;
+  --bb-muted: #a9b8ad;
   --tk-floor: #8f7c5e;
   --tk-floor-dark: #74624a;
   --tk-grout: #5c4c36;
